@@ -1339,13 +1339,12 @@ function saveUserSnippets(){
    Saves the base formula and the effect chain so the work in progress is
    restored next time. Debounced on edit, also saved on Apply. */
 const FORMULA_STORE_KEY='formulaLab.formulas.v2';
-const FORMULA_STORE_KEY_V1='formulaLab.formulas.v1';
 
 /* ---- Preset contract seam (canonical serialized shape <-> internal chain) ----
    Canonical Stage (what we persist/share/export): {type:'filter'|'phaser',
    src, isMuted}. The internal chain keeps {type:'filter'|'phase', src, mute};
    convert ONLY here so the domain code never touches the serialized shape.
-   Reads accept legacy inputs ('phase'/'in', mute) as well. */
+   Only the canonical shape is accepted — legacy formats are not supported. */
 const PRESET_FORMAT_VERSION=1;
 function toStoredStage(s){
   return { type: s.type==='phase'?'phaser':'filter', src: s.src, isMuted: !!s.mute };
@@ -1353,11 +1352,8 @@ function toStoredStage(s){
 function toStoredChain(chain){ return (chain||[]).map(toStoredStage); }
 function fromStoredStage(s){
   if(!s || typeof s.src!=='string') return null;
-  const type = (s.type==='filter'||s.type==='in') ? 'filter'
-             : (s.type==='phase'||s.type==='phaser') ? 'phase' : null;
-  if(!type) return null;
-  const mute = ('isMuted' in s) ? !!s.isMuted : !!s.mute;   // canonical | legacy
-  return { type, src: s.src, mute };
+  if(s.type!=='filter' && s.type!=='phaser') return null;
+  return { type: s.type==='phaser'?'phase':'filter', src: s.src, mute: !!s.isMuted };
 }
 function fromStoredChain(arr){
   return Array.isArray(arr) ? arr.map(fromStoredStage).filter(Boolean) : [];
@@ -1371,7 +1367,7 @@ function saveFormulas(){
     }));
   }catch(e){ /* storage unavailable: session-only */ }
 }
-// returns {base, chain} or null. Migrates the old v1 {amp,phase} format.
+// returns {base, chain} or null.
 function loadFormulas(){
   try{
     const raw=localStorage.getItem(FORMULA_STORE_KEY);
@@ -1379,15 +1375,6 @@ function loadFormulas(){
       const o=JSON.parse(raw);
       if(o && typeof o.base==='string'){
         return {base:o.base, chain: fromStoredChain(o.chain)};
-      }
-    }
-    // v1 migration: {amp, phase} -> base + single phase stage
-    const raw1=localStorage.getItem(FORMULA_STORE_KEY_V1);
-    if(raw1){
-      const o=JSON.parse(raw1);
-      if(o && typeof o.amp==='string'){
-        const chain=(typeof o.phase==='string'&&o.phase.trim())?[{type:'phase',src:o.phase,mute:false}]:[];
-        return {base:o.amp, chain};
       }
     }
   }catch(e){}
@@ -2707,14 +2694,6 @@ selectTarget({kind:'base'});      // Editor opens Base by default
 buildBaseSummary(); buildChainUI();
 updateCount(); render();
 if(_urlPreset) saveFormulas();   // adopt the shared preset as the working state
-// one-time cleanup: if we just migrated from the old v1 store, persist as v2
-// and drop the stale v1 key.
-try{
-  if(localStorage.getItem(FORMULA_STORE_KEY_V1)){
-    saveFormulas();
-    localStorage.removeItem(FORMULA_STORE_KEY_V1);
-  }
-}catch(e){}
 
 </script>
 </body>

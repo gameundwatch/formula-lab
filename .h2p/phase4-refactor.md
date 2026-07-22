@@ -25,16 +25,26 @@ Working file: `.h2p/source/refactored/formula_lab.html` (originals untouched).
   persistence code:
   - `toStoredStage` / `toStoredChain`: internal `{type:'phase'|'filter', mute}`
     → canonical `{type:'phaser'|'filter', isMuted}`.
-  - `fromStoredStage` / `fromStoredChain`: canonical **and** legacy inputs
-    (`'phase'`/`'in'`, `mute`) → internal shape; drops invalid entries.
+  - `fromStoredStage` / `fromStoredChain`: **canonical only**
+    (`'phaser'`/`'filter'`, `isMuted`) → internal shape; rejects anything else.
   - `PRESET_FORMAT_VERSION = 1`.
   The 4 boundary functions now route through these: `saveFormulas` +
   `presetPayload` emit canonical (`formatVersion`, `phaser`, `isMuted`);
-  `loadFormulas` + `parsePreset` accept canonical + legacy.
-- **Behavior preserved**: internal chain objects, `generate`, `compile`, and all
-  UI code are **untouched** (still use `'phase'`/`mute`). Old localStorage
-  entries and old shared URLs/files still load (legacy normalization). This is
-  exactly the "only data-access knows serialization" rule from Diagram 1.
+  `loadFormulas` + `parsePreset` accept canonical only.
+- **Legacy support removed (user-directed)**: per the user, carrying legacy
+  compatibility defeats the purpose of the Phase 4 canonicalization. Removed:
+  the legacy-input branches in `fromStoredStage` (`'phase'`/`'in'`/`mute`), the
+  v1 store migration (`formulaLab.formulas.v1` `{amp,phase}`) in `loadFormulas`,
+  the boot-time v1 cleanup, and the now-unused `FORMULA_STORE_KEY_V1`.
+  **Behavior deviation from the original**: presets saved in the old format
+  (legacy chain fields, or the v1 store) no longer load. Recorded in
+  `state.md` `approved_deviations`.
+- **Behavior otherwise preserved**: internal chain objects, `generate`,
+  `compile`, and all UI code are **untouched** (still use `'phase'`/`mute`).
+  This keeps the "only data-access knows serialization" rule from Diagram 1.
+- **Still open (flagged, not changed)**: the *snippet* subsystem keeps its own
+  legacy alias `category:'filter'→'additive'` (separate from the preset format).
+  Left as-is pending the user's word.
 - **Why not the internal rename too**: the `'phase'` token is overloaded (stage
   type vs snippet category `'phase'` vs compile mode vs `PHASE_VARS`);
   renaming it across ~15 domain sites is high blast-radius churn that Phase 7's

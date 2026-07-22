@@ -2,7 +2,7 @@
 
 ## meta
 - created: 2026-07-22T04:43:01Z
-- last_updated: 2026-07-22T05:10:00Z
+- last_updated: 2026-07-22T05:30:00Z
 - current_phase: 4
 - language: ja
 - input_type: A
@@ -35,12 +35,13 @@ Input evacuation / working-copy status and analysis-target confirmation.
 - p8_integration_runs: n/a   # backend: none
 
 ## approved_deviations
-- <empty if none>
+- 2026-07-22 P4: Legacy preset formats no longer load (user-directed). Removed the legacy chain-field normalization ('phase'/'in'/mute) and the v1 localStorage store migration ({amp,phase}). Reason: the user judged that carrying legacy compat defeats the purpose of Phase 4 canonicalization. Only the canonical Preset shape (formatVersion/phaser/isMuted) is accepted.
 
 ## decisions
 - 2026-07-22T04:43:01Z P0: input_type=A (single HTML, no package.json, vanilla JS+Canvas). Dialogue/artifact language=ja per user choice.
 - 2026-07-22T04:43:01Z P0: formula_lab.html moved into origin/ (frozen baseline) with user agreement; working copy at .h2p/source/.
 - 2026-07-22T04:45:00Z P1: analysis_target fixed to source/formula_lab.html (single-page app, only HTML file). Observed: fully client-side, NO backend/fetch traces. Persistence via localStorage (2 keys: userSnippets.v1, formulas.v2). Sharing via URL-hash + clipboard. Vanilla JS (no framework CDN); Web Audio (ScriptProcessorNode, deprecated), Canvas 2D. Deps CDN = Google Fonts + Font Awesome only.
+- 2026-07-22T05:30:00Z P4: Type A focused refactor done + gate. C1 Preset contract seam (canonical formatVersion/phaser/isMuted at data-access boundary; internal domain untouched). C2 CSS tokens (--inset, --accent-grad; pixel-identical) + JS AUDIO_BLOCK_SIZE. Per user: LEGACY FORMAT SUPPORT REMOVED (fromStoredStage canonical-only; v1 store migration + boot cleanup + FORMULA_STORE_KEY_V1 deleted) → recorded in approved_deviations. User confirmed visual/behavior OK. Machine checks: syntax OK, seam round-trip + canonical-only + legacy-rejected tests pass. Layer/state/a11y/i18n + internal 'phase'→'phaser' rename deferred to P7. Snippet category 'filter'→'additive' legacy alias left as-is (flagged).
 - 2026-07-22T05:10:00Z P3 (user review): confirmed WavetablePlayer in data-access layer (external-resource I/O); Seed stays OUT of Preset (status quo — shared links may render different RNG waveforms, accepted). All 4 diagrams agreed. → P4.
 - 2026-07-22T05:05:00Z P3: 4 Mermaid diagrams drafted in phase3-structure.md (+ disposable view .h2p/review/p3-diagrams.html). Layer assignment: UI → Logic(pure: Parser/Compiler/WavetableGenerator/fft/Formatter/CompletionProvider/SerumExporter/PresetBuilder) → Data-access seam (PresetStore/PresetSerializer/SnippetStore/FileIO/ShareLink/WavetablePlayer). Key rule: UI never touches serialization formats; only data-access knows JSON/base64url/localStorage (future-backend swap point). Type/State separation: Preset/Stage/Snippet+enums are the persisted/exchanged contracts (D2); Wavetable/Frame are derived runtime state, kept OUT of D2 and placed in D3 (coupling-prevention). Awaiting user agreement on all 4 diagrams.
 - 2026-07-22T04:58:00Z P2 (user review): Why refined = "extend Serum's Formula text input and raise its usability" (not merely bypass the char limit). Serialization = pure functions over the single canonical Preset type. Rename PhaseStage → PhaserStage, discriminant 'phase' → 'phaser' (legacy 'phase' normalized on load). ubiquitous.md canonical notation = English (JP term column kept); doc JP-localization deferred to Phase 9.
