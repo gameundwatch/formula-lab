@@ -1,0 +1,2721 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formula Lab — Wavetable Editor for Serum 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/solid.min.css">
+<style>
+:root{
+  --bg:#0f0e16; --panel:#181624; --panel2:#1d1a2c; --line:#2a2740;
+  --text:#ece9f4; --dim:#8b86a3; --faint:#5b5673;
+  --vio:#7c5cff; --vio-soft:#7c5cff33; --pink:#ff5cd0;
+  --inset:#0b0a12;                                   /* inset well / canvas bg */
+  --accent-grad:linear-gradient(135deg,#7c5cff,#a44cf0);  /* primary/active */
+  --mono:'JetBrains Mono',monospace; --body:'Space Grotesk',sans-serif; --disp:'Unbounded',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--body);min-height:100vh;padding:20px 16px 60px}
+.wrap{max-width:1060px;margin:0 auto}
+header{margin-bottom:10px}
+.header-top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.header-title{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;flex:1;min-width:0}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(17px,3.4vw,24px);letter-spacing:.02em}
+h1 .grad{background:linear-gradient(90deg,#ff5cd0,#7c5cff,#4cc9f0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--dim);font-size:12.5px}
+.header-top .btn{margin-left:auto;flex:none}
+.header-bar{display:flex;gap:8px;align-items:center}
+.preset-name{flex:1;min-width:0;font-family:var(--mono);font-size:13px;color:var(--text);
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 13px;outline:none;transition:.15s}
+.preset-name:focus{border-color:var(--vio)}
+.preset-name::placeholder{color:var(--faint)}
+.header-actions{display:flex;gap:8px;flex:none;align-items:center}
+.header-sep{width:1px;align-self:stretch;background:var(--line);margin:2px 2px}
+.icon-btn{width:38px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+/* formula hero */
+.formula-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+.formula-row{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.ftarea textarea{background:transparent;border:1px solid var(--line);border-radius:10px;
+  color:transparent;caret-color:#fff;font-family:var(--mono);font-size:14px;line-height:1.55;padding:12px 14px;resize:none;outline:none;
+  position:absolute;inset:0;width:100%;height:100%;overflow:hidden;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;box-sizing:border-box}
+.ftarea textarea::selection{background:#7c5cff55;color:transparent}
+.ftarea textarea::placeholder{color:#5b5673}
+.ftarea textarea:focus{border-color:var(--vio);box-shadow:0 0 0 3px var(--vio-soft)}
+.ftarea{flex:1 1 420px;position:relative;min-height:74px;background:var(--inset);border-radius:10px}
+.fhi{margin:0;background:transparent;border:1px solid transparent;border-radius:10px;color:#d8f0ff;
+  font-family:var(--mono);font-size:14px;line-height:1.55;padding:12px 14px;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;
+  min-height:74px;pointer-events:none;overflow:hidden;box-sizing:border-box}
+.fhi .p0{color:#d8f0ff}
+.fhi .p1{color:#ffd166}
+.fhi .p2{color:#7cf0c1}
+.fhi .p3{color:#ff9ad6}
+.fhi .p4{color:#9ac8ff}
+.fhi .p5{color:#ffae6e}
+.fhi .p6{color:#c4a6ff}
+.fhi .err{color:#ff7a9a;text-decoration:underline wavy}
+.fhi .tk-var{color:#7cf0c1;font-weight:600}
+.fhi .tk-fn{color:#9ac8ff}
+.fhi .tk-num{color:#f5f5fa}
+.fhi .tk-num{pointer-events:auto;cursor:ns-resize;border-radius:3px}
+.fhi .tk-num:hover{background:#ffd16622;outline:1px solid #ffd16688;text-decoration:underline}
+.fhi.scrubbing{cursor:ns-resize}
+.fhi .tk-op{color:#ffd166}
+.fhi .tk-const{color:#ff9ad6;font-style:italic}
+.fhi .tk-id{color:#d8f0ff}
+/* switch bar (target + editor mode + actions) */
+.switch-bar{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.ms-hint{font-size:11px;color:var(--dim)}
+.seg{display:inline-flex;background:var(--inset);border:1px solid var(--line);border-radius:9px;padding:3px;gap:3px}
+.seg-btn{font-family:var(--body);font-size:12.5px;font-weight:600;border:none;background:transparent;color:var(--dim);
+  padding:6px 14px;border-radius:7px;cursor:pointer;transition:.15s;white-space:nowrap}
+.seg-btn:hover{color:var(--text)}
+.seg-btn.active{background:var(--accent-grad);color:#fff}
+.seg-target .seg-btn.active{background:var(--accent-grad)}
+.seg-target .seg-btn[data-target="phase"].active{background:linear-gradient(135deg,#ffb05c,#ff7a4c);color:#1a0e08}
+.seg-btn:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.charcount-overlay{position:absolute;top:6px;right:10px;font-family:var(--mono);font-size:10.5px;color:var(--faint);
+  background:#0b0a12cc;padding:1px 6px;border-radius:5px;pointer-events:none;z-index:6}
+/* advanced layered editor */
+.adv-editor{background:var(--inset);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px}
+/* ===== read-only summary rows (Base / Chain stages) — click to open in Editor
+   Everything outside the Editor is a step smaller: these are references, not
+   editing surfaces. ===== */
+.summary-row{position:relative;display:flex;align-items:center;gap:8px;cursor:pointer;
+  background:var(--inset);border:1px solid var(--line);border-radius:9px;padding:7px 10px;transition:.13s}
+.summary-row .chain-ops{display:flex;align-items:center;gap:6px;flex:none;margin:0}
+.summary-row .adv-btn{display:inline-flex;align-items:center;justify-content:center}
+/* Mute: same chip metrics as the Base/Filter/Phase badge on the left */
+.summary-row .adv-op.mute{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.05em;
+  width:48px;height:auto;padding:4px 0;border-radius:6px;
+  background:transparent;border:1px solid #ff5c7a55;color:#ff5c7a}
+.summary-row .adv-op.mute:hover{background:#ff5c7a1a;border-color:#ff5c7a}
+.summary-row .adv-op.mute.on-mute{background:#ff5c7a;border-color:#ff5c7a;color:#fff}
+/* delete: borderless icon button */
+.summary-row .adv-del{width:24px;height:24px;padding:0;font-size:13px;
+  background:transparent;border:0;color:#4a4468;border-radius:6px}
+.summary-row .adv-del:hover{background:#ff5c7a1a;color:#ff5c7a}
+/* drag & drop reordering */
+.summary-row.dragging{opacity:.45;cursor:grabbing}
+.summary-row.drop-before{box-shadow:0 -2px 0 0 var(--vio)}
+.summary-row.drop-after{box-shadow:0 2px 0 0 var(--vio)}
+.drag-handle{flex:none;display:inline-flex;align-items:center;justify-content:center;width:16px;
+  color:#4a4468;cursor:grab;font-size:11px}
+.drag-handle:active{cursor:grabbing}
+.summary-row:hover .drag-handle{color:#7a739c}
+.summary-row:hover{border-color:#3a3355;background:#100e1a}
+.summary-row.sel{border-color:var(--vio);background:var(--vio-soft)}
+.summary-row:focus-visible{outline:2px solid var(--vio);outline-offset:1px}
+.summary-badge{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.05em;flex:none;
+  padding:4px 0;border-radius:6px;width:48px;text-align:center}
+.summary-badge.base{background:#1d2a3a;color:#9ac8ff;border:1px solid #3d5f88}
+.summary-badge.filter{background:#173226;color:#7cf0c1;border:1px solid #2f7d4f}
+.summary-badge.phase{background:#2a1f38;color:#c9a6ff;border:1px solid #7c5cff}
+.summary-input{position:relative;flex:1;min-width:0;height:22px}
+.summary-code{position:absolute;inset:0;margin:0;font-family:var(--mono);font-size:11.5px;line-height:22px;
+  color:#c6dcea;white-space:pre;overflow:hidden;padding:0 4px;pointer-events:none}
+.summary-ta{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0 4px;background:transparent;
+  border:1px solid transparent;border-radius:5px;resize:none;overflow:hidden;white-space:pre;
+  font-family:var(--mono);font-size:11.5px;line-height:22px;color:transparent;caret-color:#fff;outline:none;
+  cursor:text;transition:.12s}
+.summary-row.sel .summary-ta:hover{border-color:#3a3355}
+/* NB: the textarea sits ON TOP of the highlighted <pre> and its own text is
+   transparent — so it must never get an opaque background, or it would hide
+   the syntax colours underneath. Focus is shown with the border only. */
+.summary-ta:focus{border-color:var(--vio)}
+.summary-ta::placeholder{color:transparent}
+.summary-code .placeholder{color:var(--faint);font-style:italic}
+.summary-row.muted .summary-code{opacity:.4}
+.summary-code .tk-var{color:#7cf0c1;font-weight:600}
+.summary-code .tk-fn{color:#9ac8ff}
+.summary-code .tk-num{color:#f5f5fa;pointer-events:auto;cursor:ns-resize;border-radius:2px}
+.summary-code .tk-num:hover{background:#ffffff1a}
+.summary-code .tk-op{color:#ffd166}
+.summary-code .tk-const{color:#ff9ad6;font-style:italic}
+.summary-code .err{color:#ff7a9a}
+.summary-code .p1{color:#ffd166}.summary-code .p2{color:#7cf0c1}.summary-code .p3{color:#ff9ad6}
+.summary-code .p4{color:#9ac8ff}.summary-code .p5{color:#ffae6e}.summary-code .p6{color:#c4a6ff}
+/* Editor card: the one place you actually type */
+.editor-card .switch-bar{margin-bottom:10px}
+/* Editor chip — colour-matched to the kind of formula it has open */
+.edit-target{font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.03em;
+  border-radius:99px;padding:3px 12px;transition:.15s}
+.edit-target.base{background:#1d2a3a;color:#9ac8ff;border:1px solid #3d5f88}
+.edit-target.filter{background:#173226;color:#7cf0c1;border:1px solid #2f7d4f}
+.edit-target.phase{background:#2a1f38;color:#c9a6ff;border:1px solid #7c5cff}
+/* workbench: signal (Base+Chain) | Editor, side by side */
+.workbench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.workbench .formula-card{margin-top:14px}
+.workbench .editor-card{position:sticky;top:14px}
+@media(max-width:900px){ .workbench{grid-template-columns:1fr} }
+/* card separator (Base | Chain live in one card) */
+.card-sep{height:1px;background:var(--line);margin:14px -14px}
+.signal-card .switch-bar{margin-bottom:8px}
+/* ===== effect chain ===== */
+.chain-section{margin-top:12px}
+.chain-list{display:flex;flex-direction:column}
+.chain-stage{display:flex;gap:8px;align-items:flex-start}
+.chain-stage.muted .ftarea{opacity:.4}
+.chain-badge{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.04em;flex:none;
+  padding:6px 0;border-radius:7px;margin-top:6px;width:56px;text-align:center}
+.chain-badge.filter{background:#173226;color:#7cf0c1;border:1px solid #2f7d4f}
+.chain-badge.phase{background:#2a1f38;color:#c9a6ff;border:1px solid #7c5cff}
+.chain-stage .ftarea{flex:1;min-height:40px}
+.chain-stage .fhi{min-height:40px;padding:9px 12px;font-size:13px}
+.chain-stage textarea{padding:9px 12px;font-size:13px}
+.chain-ops{display:flex;gap:4px;flex:none;margin-top:6px}
+/* signal-flow connector between stages */
+.chain-conn{display:flex;align-items:center;gap:6px;padding:3px 0 3px 22px;color:var(--faint)}
+.chain-conn i{font-size:10px}
+.chain-conn .chain-conn-label{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em}
+.chain-add-row{display:flex;gap:6px;margin-top:8px;align-items:center;padding-left:24px}
+.chip-add{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.05em;cursor:pointer;
+  padding:5px 10px;border-radius:6px;transition:.13s;background:transparent}
+.chip-add i{font-size:8px;margin-right:2px}
+.chip-add.filter{color:#7cf0c1;border:1px dashed #2f7d4f}
+.chip-add.filter:hover{background:#173226;border-style:solid}
+.chip-add.phase{color:#c9a6ff;border:1px dashed #7c5cff}
+.chip-add.phase:hover{background:#2a1f38;border-style:solid}
+.chain-empty{color:var(--faint);font-size:12px;padding:8px 4px}
+.adv-headline{margin-bottom:9px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.adv-headline-note{opacity:.85}
+/* ===== Layer Editor: rich code editor ===== */
+.struct-view{display:block}
+.struct-editor{display:flex;background:#0d0c15;border:1px solid var(--line);border-radius:9px;overflow:auto;max-height:360px}
+.struct-editor:focus-within{border-color:var(--vio);box-shadow:0 0 0 2px var(--vio-soft)}
+.struct-gutter{flex:none;position:sticky;left:0;z-index:3;background:#0d0c15;border-right:1px solid #1c1930;
+  padding:10px 9px 10px 11px;font-family:var(--mono);font-size:13px;line-height:20.15px;color:#453f61;
+  text-align:right;white-space:pre;user-select:none;min-width:2.4em}
+.struct-inner{flex:1;position:relative;min-width:0}
+.struct-active-line{position:absolute;left:0;right:0;background:#ffffff07;z-index:0;pointer-events:none;display:none}
+.struct-pre,.struct-ta{margin:0;padding:10px 14px;font-family:var(--mono);font-size:13px;line-height:20.15px;
+  white-space:pre;tab-size:2}
+.struct-pre{position:relative;z-index:1;color:#d8f0ff;min-height:38px;pointer-events:none;background:transparent}
+.struct-ta{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:0;resize:none;
+  color:transparent;caret-color:#fff;outline:none;overflow:hidden;z-index:2}
+.struct-pre .tk-var{color:#7cf0c1;font-weight:600}
+.struct-pre .tk-fn{color:#9ac8ff}
+.struct-pre .tk-num{color:#f5f5fa;pointer-events:auto;cursor:ns-resize;border-radius:3px}
+.struct-pre .tk-num:hover{background:#ffffff1a;outline:1px solid #ffffff55}
+.struct-pre .tk-op{color:#ffd166}
+.struct-pre .tk-const{color:#ff9ad6;font-style:italic}
+.struct-pre .err{color:#ff7a9a;text-decoration:underline wavy}
+.struct-pre .p1{color:#ffd166}.struct-pre .p2{color:#7cf0c1}.struct-pre .p3{color:#ff9ad6}
+.struct-pre .p4{color:#9ac8ff}.struct-pre .p5{color:#ffae6e}.struct-pre .p6{color:#c4a6ff}
+.struct-pre .mp{background:#7c5cff55;outline:1px solid #7c5cffaa;border-radius:3px}
+.struct-pre .ig{position:relative}
+.struct-pre .ig::before{content:'';position:absolute;left:0;top:-3px;bottom:-3px;border-left:1px solid #ffffff0d}
+/* shared square button base for all layer-row controls (M + icon buttons) */
+.adv-btn{font-family:var(--mono);font-size:12px;width:28px;height:28px;border-radius:6px;cursor:pointer;transition:.12s;padding:0;
+  border:1px solid var(--line);background:var(--inset);color:var(--faint);display:flex;align-items:center;justify-content:center;flex:none}
+.adv-op{font-weight:700;font-size:11px}
+/* Mute: 赤枠赤文字 <-> 赤背景白文字 */
+.adv-op.mute{border-color:#ff5c7a;background:transparent;color:#ff5c7a}
+.adv-op.mute:hover{background:#ff5c7a22}
+.adv-op.mute.on-mute{background:#ff5c7a;color:#fff;border-color:#ff5c7a}
+.adv-del{border-color:#ff5c7a;background:#ff5c7a22;color:#ff5c7a;font-size:13px}
+.adv-del:hover{background:#ff5c7a3a}
+/* multiplicative factor sub-card nested inside the additive layer */
+/* expand(down)/collapse(up) chevron toggle */
+/* nested layer group (recursive expansion) */
+/* parent card with factors: align controls to top */
+/* autocomplete popup */
+.ac-pop{position:fixed;z-index:1000;background:#15131f;border:1px solid var(--line);border-radius:9px;
+  box-shadow:0 8px 28px #000a;padding:4px;max-height:260px;overflow-y:auto;min-width:220px;font-family:var(--mono)}
+.ac-item{display:flex;align-items:baseline;gap:8px;padding:6px 9px;border-radius:6px;cursor:pointer;font-size:12.5px}
+.ac-item.sel{background:var(--vio-soft);outline:1px solid var(--vio)}
+.ac-item:hover{background:#ffffff0c}
+.ac-name{color:#d8f0ff;font-weight:600}
+.ac-kind{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;padding:1px 6px;border-radius:99px;flex:none}
+.ac-kind.fn{background:#9ac8ff22;color:#9ac8ff}
+.ac-kind.var{background:#7cf0c122;color:#7cf0c1}
+.ac-kind.const{background:#ff9ad622;color:#ff9ad6}
+.ac-kind.snip{background:#ffb05c22;color:#ffb05c}
+.ac-desc{color:var(--faint);font-size:10.5px;font-family:var(--body);margin-left:auto;white-space:nowrap}
+.ac-hint{font-size:10px;color:var(--faint);padding:5px 9px 3px;border-top:1px solid var(--line);margin-top:3px;font-family:var(--body)}
+.btn{font-family:var(--body);font-weight:600;font-size:13.5px;border:none;border-radius:10px;cursor:pointer;
+  padding:10px 16px;color:#fff;background:var(--panel2);border:1px solid var(--line);transition:.15s}
+.btn:hover{border-color:var(--vio)}
+.btn.primary{background:var(--accent-grad);border:none}
+.btn.primary:hover{filter:brightness(1.15)}
+.btn:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.btn-col{display:flex;flex-direction:column;gap:8px}
+#err{font-family:var(--mono);font-size:12px;color:#ff7a9a;min-height:16px;margin-top:8px}
+#modebadge{font-size:11px;color:var(--dim);margin-top:2px}
+#modebadge b{color:#4cc9f0;font-weight:600}
+/* panels */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.panel h2{font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--dim);text-transform:uppercase;margin-bottom:10px}
+canvas{width:100%;max-width:100%;display:block;border-radius:8px;background:var(--inset)}
+/* legend */
+.legend{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.legend .key{width:28px;height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px;font-family:var(--mono);color:var(--inset);font-weight:600;border:none;padding:0;cursor:pointer;transition:transform .1s, box-shadow .15s, background .15s}
+.legend .key:hover{transform:translateY(-1px)}
+.legend .key:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.legend .note{font-size:10.5px;color:var(--faint);margin-left:6px}
+/* controls */
+.controls{display:flex;flex-direction:column;gap:14px;margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.controls-section{display:flex;flex-direction:column;gap:9px}
+.section-title{font-family:var(--body);font-size:11px;font-weight:600;color:var(--dim);letter-spacing:.04em;text-transform:uppercase}
+.controls-row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end}
+.export-section{border-top:1px solid var(--line);padding-top:14px}
+.ctl{display:flex;flex-direction:column;gap:5px}
+.ctl label{font-size:10.5px;letter-spacing:.1em;color:var(--faint);text-transform:uppercase}
+.ctl select,.ctl input[type=range]{accent-color:var(--vio)}
+select{background:var(--inset);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-family:var(--body);font-size:13px}
+input[type=range]{width:170px;margin:0;vertical-align:middle}
+.posrow{flex:1 1 260px}
+.posrow input{width:100%;display:block}
+#posval,#framecountlbl{font-family:var(--mono);font-size:11.5px;color:#4cc9f0;display:inline-block;min-width:64px}
+footer{margin-top:18px;color:var(--faint);font-size:12px;line-height:1.7}
+footer code{font-family:var(--mono);color:var(--dim);font-size:11px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+/* ===== modal ===== */
+.modal-overlay{position:fixed;inset:0;background:#05040bcc;backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;z-index:100;padding:24px}
+.modal{background:var(--panel);border:1px solid var(--vio);border-radius:16px;
+  width:min(720px,100%);max-height:85vh;display:flex;flex-direction:column;box-shadow:0 24px 80px #000a}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line)}
+.modal-head-actions{display:flex;align-items:center;gap:8px}
+.modal-body{padding:16px 18px;overflow-y:auto}
+.modal-close{width:30px;height:30px;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--line);background:var(--inset);color:var(--dim);border-radius:7px;cursor:pointer;font-size:14px}
+.modal-close:hover{color:#ff5c7a;border-color:#ff5c7a}
+.modal-empty{color:var(--faint);font-size:13px;text-align:center;padding:30px 10px}
+/* snippet dictionary */
+.snip-add-btn{width:100%;justify-content:center;color:var(--vio);border-color:var(--vio);margin-bottom:14px}
+.snip-add-btn:hover{background:var(--vio);color:#fff}
+.snip-form{background:var(--inset);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:16px;
+  display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.snip-field{display:flex;flex-direction:column;gap:4px}
+.snip-field-wide{grid-column:1 / -1}
+.snip-field label{font-size:10px;letter-spacing:.08em;color:var(--faint);text-transform:uppercase}
+.snip-field input{background:#13111d;border:1px solid var(--line);border-radius:7px;padding:8px 10px;color:var(--text);
+  font-family:var(--mono);font-size:13px;outline:none}
+.snip-field input:focus{border-color:var(--vio);box-shadow:0 0 0 3px var(--vio-soft)}
+.snip-form-actions{grid-column:1 / -1;display:flex;gap:8px;justify-content:flex-end}
+.snip-form-err{grid-column:1 / -1;color:#ff5c7a;font-size:11.5px;min-height:14px}
+.snip-list{display:flex;flex-direction:column;gap:7px}
+.snip-row{display:flex;align-items:center;gap:12px;background:var(--inset);border:1px solid var(--line);border-radius:9px;padding:9px 12px}
+.snip-row.editing{border-color:var(--vio);box-shadow:0 0 0 2px var(--vio-soft)}
+.snip-meta{display:flex;flex-direction:column;gap:2px;min-width:120px;flex:0 0 auto}
+.snip-name{font-family:var(--mono);font-size:13px;color:var(--vio);font-weight:600}
+.snip-cat-group{margin-bottom:14px}
+.snip-cat-head{font-family:var(--body);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--faint);margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.snip-code{flex:1;font-family:var(--mono);font-size:12px;color:#d8f0ff;background:#13111d;border-radius:6px;
+  padding:5px 8px;overflow-x:auto;white-space:nowrap}
+.snip-row-actions{display:flex;gap:6px;flex:0 0 auto}
+.snip-edit{border-color:var(--line);color:var(--dim)}
+.snip-edit:hover{color:var(--vio);border-color:var(--vio)}
+.snip-import-note{background:#13321f;border:1px solid #2f7d4f;color:#7cf0c1;font-size:12px;
+  border-radius:8px;padding:9px 12px;margin-bottom:12px}
+.snip-import-note.err{background:#3a1620;border-color:#ff5c7a;color:#ff9db0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="header-top">
+      <div class="header-title">
+        <h1>FORMULA <span class="grad">LAB</span></h1>
+        <span class="sub">Spectral / Additive Wavetable Editor · Serum 2 formula互換</span>
+      </div>
+      <button class="btn" id="snippetsBtn" title="スニペット辞典を開く"><i class="fa-solid fa-book"></i> Snippets</button>
+    </div>
+    <div class="header-bar">
+      <input type="text" id="presetName" class="preset-name" placeholder="preset name" spellcheck="false" autocomplete="off">
+      <div class="header-actions">
+        <button class="btn icon-btn" id="presetSave" title="Base/Chain を JSON に保存"><i class="fa-solid fa-download"></i></button>
+        <button class="btn icon-btn" id="presetLoad" title="JSON から Base/Chain を読み込み"><i class="fa-solid fa-upload"></i></button>
+        <button class="btn icon-btn" id="presetShare" title="共有URLをコピー(現在のBase/ChainをURLに埋め込み)"><i class="fa-solid fa-link"></i></button>
+        <input type="file" id="presetImportFile" accept="application/json,.json" style="display:none">
+        <span class="header-sep"></span>
+        <button class="btn icon-btn" id="reseed" title="rand()/rrnd()のシードを変更"><i class="fa-solid fa-dice"></i></button>
+        <button class="btn primary" id="refreshBtn" title="式を再評価して波形を更新">Refresh ↵</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- WORKBENCH: signal (Base+Chain) on the left, Editor on the right -->
+  <div class="workbench">
+  <!-- SIGNAL: Base -> Chain (one card, split by a separator) -->
+  <div class="formula-card signal-card">
+    <div class="switch-bar">
+      <span class="section-title">Base — f(x) / A(q)</span>
+      <span class="ms-hint" style="opacity:.7">クリックで Editor に開く</span>
+    </div>
+    <div class="summary-row" id="baseSummary" tabindex="0" role="button" title="Editor で編集">
+      <span class="summary-badge base">Base</span>
+      <pre class="summary-code" id="baseSummaryCode"></pre>
+      <span class="charcount-overlay" id="charcount"></span>
+    </div>
+    <textarea id="formula" spellcheck="false" style="display:none">(q==1)+(q==2)*.7+((q%5==0)*(5/q)^.4+(q%6==0)*(6/q)^.4)*1.3*(.4+.6*(.5+.5*sin(2*pi*y+q*3))^2)</textarea>
+    <pre id="fhi" style="display:none"></pre>
+
+    <div class="card-sep"></div>
+
+    <div class="switch-bar">
+      <span class="section-title">Chain</span>
+      <span class="ms-hint" style="opacity:.7">Filter式(in参照・qでスペクトル領域)/ Phase式(位相 φ(p), 1=360°)を順に適用 · ドラッグで並べ替え</span>
+    </div>
+    <div id="chainList" class="chain-list"></div>
+    <div class="chain-add-row">
+      <button class="chip-add filter" id="addFilterStage" title="Filterステージを追加"><i class="fa-solid fa-plus"></i> Filter</button>
+      <button class="chip-add phase" id="addPhaseStage" title="Phaseステージを追加"><i class="fa-solid fa-plus"></i> Phase</button>
+    </div>
+
+    <div style="display:flex;gap:12px;align-items:baseline;margin-top:10px">
+      <div id="err" style="flex:1"></div>
+    </div>
+    <div id="modebadge"></div>
+  </div>
+
+  <!-- EDITOR: the single editing surface; opens whichever formula is selected -->
+  <div class="formula-card editor-card">
+    <div class="switch-bar">
+      <span class="section-title">Editor</span>
+      <span class="edit-target" id="editTarget"></span>
+      <span class="ms-hint" style="opacity:.7;margin-left:auto"><kbd>Shift+Alt+F</kbd> 整形 · <kbd>Tab</kbd> インデント · <kbd>Alt</kbd>+ドラッグ 数値調整</span>
+    </div>
+    <div id="advLayers" class="struct-view"></div>
+  </div>
+  </div><!-- /workbench -->
+
+  <div class="grid">
+    <div class="panel">
+      <h2 style="display:flex;justify-content:space-between">Waveform — current frame <span id="crest" style="font-family:var(--mono);font-size:11px;color:#ffd9a0;text-transform:none;letter-spacing:0"></span></h2>
+      <canvas id="wave" height="220"></canvas>
+      <h2 style="margin-top:12px">Table overview — all frames</h2>
+      <canvas id="table3d" height="150"></canvas>
+    </div>
+    <div class="panel">
+      <h2 style="display:flex;justify-content:space-between;align-items:center">Spectrum — chroma view
+        <select id="zoom" style="font-size:11px;padding:3px 7px">
+          <option value="64">~64</option><option value="128" selected>~128</option>
+          <option value="256">~256</option><option value="512">~512</option>
+        </select>
+      </h2>
+      <canvas id="spec" height="220"></canvas>
+      <h2 style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">Phase — chroma view
+        <span id="phaseinfo" style="font-family:var(--mono);font-size:10.5px;color:#ffd9a0;text-transform:none;letter-spacing:0"></span>
+      </h2>
+      <canvas id="phasec" height="150"></canvas>
+      <div class="legend" id="legend"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="controls-section">
+      <span class="section-title">Preview</span>
+      <div class="controls-row playback-row">
+        <div class="ctl posrow">
+          <label>WT Position <span id="posval">frame 0</span></label>
+          <input type="range" id="pos" min="0" max="63" value="0" step="1">
+        </div>
+        <div class="ctl">
+          <label>Frames <span id="framecountlbl"></span></label>
+          <select id="frames">
+            <option>1</option><option>16</option><option selected>64</option><option>128</option><option>256</option>
+          </select>
+        </div>
+        <div class="ctl">
+          <label>Note</label>
+          <select id="note">
+            <option value="32.70">C1</option><option value="65.41" selected>C2</option>
+            <option value="98.00">G2</option><option value="130.81">C3</option><option value="261.63">C4</option>
+          </select>
+        </div>
+        <div class="ctl">
+          <label>Scan</label>
+          <select id="scan"><option value="off">Off (slider)</option><option value="1">LFO 1 Hz</option><option value="3">LFO 3 Hz</option><option value="6">LFO 6 Hz</option></select>
+        </div>
+        <button class="btn primary" id="play">▶ Play</button>
+      </div>
+    </div>
+    <div class="controls-section export-section">
+      <span class="section-title">Export to Serum</span>
+      <div class="controls-row">
+        <button class="btn" id="export">⬇ .wav (Serum)</button>
+        <button class="btn" id="exportpng">⬇ .png (Serum Image)</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <b style="color:var(--dim)">変数:</b> <code>x</code>(-1..1, 波形位置) <code>w</code>(0..1) <code>y</code>(0..1, フレーム) <code>z</code>(-1..1, フレーム) <code>q</code>(倍音番号 — 含めるとFFT/加算モード) <code>p</code>(倍音番号 — Phase式用) <code>in</code>(入力波形サンプル — Filter式用)<br>
+    <b style="color:var(--dim)">Serum検証済みの共通構文:</b> <code>sin cos tan asin acos atan sinh cosh tanh asinh acosh atanh log2 log10 log(=底10) ln(=底e) exp sqrt abs sign rint min max sum avg pow rand() rrnd() pi e  + - * / % ^  &lt; &gt; == != &amp;&amp; || ?:</code><br>
+    <b style="color:var(--dim)">変数:</b> <code>min/max/sum/avg</code> は可変長引数。<br>
+    <b style="color:var(--dim)">Filter式(Chain):</b> 前段の波形を <code>in</code> として受け取り変形します(Serumの <code>in</code> と同じ語彙)。<b>q を含めない場合は時間領域</b>(in=サンプル値。例: <code>sin(in*pi)</code> でウェーブシェイパー)、<b>q を含めるとFFTビン領域</b>(in=その倍音の振幅。位相は保持。例: <code>(q%8==3)?in:0</code> で倍音コムフィルタ — Serum実機確認済み)。<br>
+    <b style="color:var(--dim)">Phase式(Chain):</b> 前段の各倍音位相に φ(p) を<b>加算</b>します。<code>in</code> はその倍音の既存位相(サイクル, 0..1, sin基底)を返すため、<code>0-in</code> で位相リセット(置換)も表現できます。<b>単位はサイクル(1 = 2π = 360°)で、Serumの隠し変数 p と同一</b>。本ツールの拡張として負値・1以上の値も数学的に正しく機能します(Serum実機は正のみ)。Disperser実測の位相則は <code>.0048*p^2-.226*p</code>(2次=低域ほど群遅延大、サイクル内チャープ)。<br>
+    <b style="color:var(--dim)">ボイス別ノコギリ包絡:</b> <code>(q%5==0)*(5/q)^.4</code> は第5倍音を基音とする「移調ノコギリ波」1本分。等振幅マスク(オルガン化の原因)と違い、各ボイスが自然な減衰を持つためコードとして溶け合います。<br>
+    <b style="color:var(--dim)">PC Cloud(ピッチクラス量子化):</b> <code>max(0,cos((12*log(q)/log(2)-T)*pi/6))^8</code> は音名がコードトーンT(半音単位: R=0, M3=3.86, P5=7.02, m3=3.16)に近い倍音だけを全帯域から選びます。Pitchmapの「最寄りコードトーンへの量子化」に最も忠実な方式です。<br>
+    <b style="color:var(--dim)">エクスポート:</b> .wav はSerumの <code>clm</code> チャンク(2048/frame)付き。.png はSerumのImage Import仕様(2048×256, 輝度=振幅, 上端=フレーム0)に正確に一致するサイズで出力するため、ピッチ/フレーム認識の揺れが原理的に発生しません。インポートダイアログが出る場合は Method: Brightness / Mono を選択してください(振幅は8bit量子化のためディザを適用済み)。<br>
+    <b style="color:#ffb05c">注意:</b> Serum側のFormula入力欄には文字数の上限があります。長い式はFormula直貼りではなく .png / .wav エクスポート経由でSerumへ持ち込んでください(本ツール側の式長は無制限)。
+    <b style="color:#ffb05c">注意:</b> Serum側のFormula入力欄には文字数の上限があるため、目安100文字を超える式はSerumへのコピペで途中で切れて動かないことがあります(本ツール側は無制限)。<br>
+    書き出した .wav はSerum独自の <code>clm</code> チャンク(フレーム長2048)を含むため、Serum 2のオシレータへ直接ドラッグ&ドロップすれば自動的にウェーブテーブルとして認識されます。
+  </footer>
+</div>
+
+<!-- ===== Snippet dictionary modal (open/close only for now) ===== -->
+<div class="modal-overlay" id="snippetsModal" style="display:none">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="snipModalTitle">
+    <div class="modal-head">
+      <span class="section-title" id="snipModalTitle">Snippet Dictionary</span>
+      <div class="modal-head-actions">
+        <button class="btn" id="snipExport" title="スニペットをJSONファイルに書き出す"><i class="fa-solid fa-download"></i> Export</button>
+        <button class="btn" id="snipImport" title="JSONファイルからスニペットを読み込む"><i class="fa-solid fa-upload"></i> Import</button>
+        <input type="file" id="snipImportFile" accept="application/json,.json" style="display:none">
+        <button class="modal-close" id="snippetsClose" title="閉じる"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+    <div class="modal-body" id="snippetsBody">
+      <!-- list / add / edit UI lands here in the next step -->
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ Serum-compatible formula parser ============ */
+/* single-argument functions -> direct JS mapping */
+/* ============ language definition (single source of truth) ============
+   Every function the parser, compiler, highlighter and autocomplete know about
+   is declared ONCE here. Derived lookup tables (FUNCS/VFUNCS/etc.) are built
+   from this so adding a function means editing exactly one row.
+   kind: 'fn'  = fixed-arity (arity:1, or 2 for pow), js = JS expression head
+         'vfn' = variadic, js = VF helper name
+   desc is shown in the autocomplete popup. */
+const FN_TABLE = [
+  // trig
+  {name:'sin',kind:'fn',arity:1,js:'Math.sin'}, {name:'cos',kind:'fn',arity:1,js:'Math.cos'},
+  {name:'tan',kind:'fn',arity:1,js:'Math.tan'}, {name:'asin',kind:'fn',arity:1,js:'Math.asin'},
+  {name:'acos',kind:'fn',arity:1,js:'Math.acos'}, {name:'atan',kind:'fn',arity:1,js:'Math.atan'},
+  {name:'sinh',kind:'fn',arity:1,js:'Math.sinh'}, {name:'cosh',kind:'fn',arity:1,js:'Math.cosh'},
+  {name:'tanh',kind:'fn',arity:1,js:'Math.tanh'}, {name:'asinh',kind:'fn',arity:1,js:'Math.asinh'},
+  {name:'acosh',kind:'fn',arity:1,js:'Math.acosh'}, {name:'atanh',kind:'fn',arity:1,js:'Math.atanh'},
+  // algebraic
+  {name:'abs',kind:'fn',arity:1,js:'Math.abs'}, {name:'sqrt',kind:'fn',arity:1,js:'Math.sqrt'},
+  {name:'exp',kind:'fn',arity:1,js:'Math.exp'}, {name:'floor',kind:'fn',arity:1,js:'Math.floor'},
+  {name:'ceil',kind:'fn',arity:1,js:'Math.ceil'}, {name:'rint',kind:'fn',arity:1,js:'Math.round'},
+  {name:'round',kind:'fn',arity:1,js:'Math.round'}, {name:'sign',kind:'fn',arity:1,js:'Math.sign'},
+  // logs (Serum: log = base 10, ln = base e)
+  {name:'log2',kind:'fn',arity:1,js:'Math.log2'}, {name:'log10',kind:'fn',arity:1,js:'Math.log10'},
+  {name:'log',kind:'fn',arity:1,js:'Math.log10'}, {name:'ln',kind:'fn',arity:1,js:'Math.log'},
+  {name:'pow',kind:'fn',arity:2,js:'Math.pow'},
+  // variadic
+  {name:'min',kind:'vfn',js:'VF.min',desc:'fn(a,b,…)'}, {name:'max',kind:'vfn',js:'VF.max',desc:'fn(a,b,…)'},
+  {name:'sum',kind:'vfn',js:'VF.sum',desc:'fn(a,b,…)'}, {name:'avg',kind:'vfn',js:'VF.avg',desc:'fn(a,b,…)'},
+];
+const FUNCS = Object.fromEntries(FN_TABLE.filter(f=>f.kind==='fn').map(f=>[f.name,f.js]));
+const VFUNCS = Object.fromEntries(FN_TABLE.filter(f=>f.kind==='vfn').map(f=>[f.name,f.js]));
+const FN_ARITY = Object.fromEntries(FN_TABLE.filter(f=>f.kind==='fn').map(f=>[f.name,f.arity]));
+const RAND_FNS = ['rand','rrnd'];
+const VARS = new Set(['x','w','y','z','q']);
+/* Phase formulas use Serum's hidden variable `p` (harmonic index on the phase
+   plane) instead of q. Same evaluation slot as q; different vocabulary.
+   `in` here = the existing phase of that harmonic (cycles, [0,1), sin-basis),
+   mirroring how `in` in a q-filter reads the existing bin magnitude. */
+const PHASE_VARS = new Set(['x','w','y','z','p','in']);
+/* in-formulas (waveform filter stages) reference the incoming sample as `in`,
+   per Serum's manual. With q present they switch to the FFT-bin domain
+   (verified on Serum: `(q%8)==3? in:0` comb-filters the harmonics, i.e. `in`
+   becomes the existing bin magnitude); without q they are time-domain. */
+const IN_VARS = new Set(['x','w','y','z','q','in']);
+const CONSTS = {pi:'Math.PI',e:'Math.E'};
+
+function tokenize(src){
+  const raw=[]; let i=0;
+  const push=(t,v)=>raw.push({t,v});
+  while(i<src.length){
+    const c=src[i];
+    if(/\s/.test(c)){i++;continue}
+    if(/[0-9.]/.test(c)){
+      let j=i; while(j<src.length && /[0-9.]/.test(src[j]))j++;
+      const num=src.slice(i,j);
+      if((num.match(/\./g)||[]).length>1) throw new Error('数値が不正です: '+num);
+      push('num',num); i=j; continue;
+    }
+    if(/[a-zA-Z_]/.test(c)){
+      let j=i; while(j<src.length && /[a-zA-Z0-9_]/.test(src[j]))j++;
+      push('id',src.slice(i,j)); i=j; continue;
+    }
+    const two=src.slice(i,i+2);
+    if(['||','&&','==','!=','<=','>='].includes(two)){push('op',two);i+=2;continue}
+    if('+-*/%^<>!?:(),'.includes(c)){push('op',c);i++;continue}
+    throw new Error('不明な文字: "'+c+'"');
+  }
+  // implicit multiplication: num/var/`)` followed by num/id/`(`
+  const out=[];
+  for(let k=0;k<raw.length;k++){
+    const cur=raw[k], prev=out[out.length-1];
+    if(prev){
+      const prevEnds = prev.t==='num' || (prev.t==='id') || (prev.t==='op'&&prev.v===')');
+      const curStarts = cur.t==='num' || cur.t==='id' || (cur.t==='op'&&cur.v==='(');
+      const prevIsFuncName = prev.t==='id' && (FUNCS[prev.v.toLowerCase()]!==undefined || VFUNCS[prev.v.toLowerCase()]!==undefined);
+      const prevIsRand = prev.t==='id' && RAND_FNS.includes(prev.v.toLowerCase());
+      const callParen = (prevIsFuncName||prevIsRand) && cur.t==='op' && cur.v==='(';
+      if(prevEnds && curStarts && !callParen) out.push({t:'op',v:'*'});
+    }
+    out.push(cur);
+  }
+  return out;
+}
+
+function parse(tokens, vars){
+  vars = vars || VARS;
+  let p=0, siteId=0;
+  const peek=()=>tokens[p], eat=()=>tokens[p++];
+  const expect=v=>{const t=eat(); if(!t||t.v!==v) throw new Error('"'+v+'" が必要です'); };
+  function ternary(){
+    let c=or();
+    if(peek()&&peek().v==='?'){eat(); const a=ternary(); expect(':'); const b=ternary();
+      return {k:'tern',c,a,b}}
+    return c;
+  }
+  function bin(next,ops){return function(){
+    let l=next();
+    while(peek()&&peek().t==='op'&&ops.includes(peek().v)){const o=eat().v;const r=next();l={k:'bin',o,l,r}}
+    return l;}}
+  const or=bin(()=>and(),['||']);
+  function and(){let l=eq();while(peek()&&peek().v==='&&'){eat();const r=eq();l={k:'bin',o:'&&',l,r}}return l}
+  const eq=bin(()=>rel(),['==','!=']);
+  const rel=bin(()=>add(),['<','>','<=','>=']);
+  const add=bin(()=>mul(),['+','-']);
+  const mul=bin(()=>unary(),['*','/','%']);
+  function unary(){
+    const t=peek();
+    if(t&&t.t==='op'&&(t.v==='-'||t.v==='!')){eat();return{k:'un',o:t.v,a:unary()}}
+    return powr();
+  }
+  function powr(){
+    let b=primary();
+    if(peek()&&peek().v==='^'){eat();const e=unary();return{k:'bin',o:'^',l:b,r:e}}
+    return b;
+  }
+  function primary(){
+    const t=eat();
+    if(!t) throw new Error('式が途中で終わっています');
+    if(t.t==='num') return {k:'num',v:parseFloat(t.v)};
+    if(t.t==='op'&&t.v==='('){const e=ternary();expect(')');return e}
+    if(t.t==='id'){
+      const name=t.v.toLowerCase();
+      if(RAND_FNS.includes(name)){
+        if(peek()&&peek().v==='('){eat();expect(')')}
+        return {k:'rand',f:name,site:siteId++};
+      }
+      if(VFUNCS[name]){
+        expect('(');
+        const args=[ternary()];
+        while(peek()&&peek().v===','){eat();args.push(ternary())}
+        expect(')');
+        if(args.length<1) throw new Error(name+'() は1個以上の引数が必要です');
+        return {k:'vcall',f:name,args};
+      }
+      if(FUNCS[name]){
+        expect('(');
+        const args=[ternary()];
+        while(peek()&&peek().v===','){eat();args.push(ternary())}
+        expect(')');
+        const need = FN_ARITY[name];
+        if(args.length!==need) throw new Error(name+'() の引数は'+need+'個です');
+        return {k:'call',f:name,args};
+      }
+      if(vars.has(name)) return {k:'var',v:name};
+      if(CONSTS[name]) return {k:'const',v:name};
+      throw new Error('未知の識別子: '+t.v);
+    }
+    throw new Error('予期しないトークン: '+t.v);
+  }
+  const ast=ternary();
+  if(p<tokens.length) throw new Error('式の末尾に余分なトークンがあります: '+tokens[p].v);
+  return ast;
+}
+
+function gen(n){
+  switch(n.k){
+    case 'num': return '('+n.v+')';
+    case 'var': return n.v==='p'?'q': n.v==='in'?'IN': n.v;   // p shares q's slot; `in` -> IN (reserved word)
+    case 'const': return CONSTS[n.v];
+    case 'rand': return 'R.'+n.f+'('+n.site+')';
+    case 'call': return FUNCS[n.f]+'('+n.args.map(gen).join(',')+')';
+    case 'vcall': return VFUNCS[n.f]+'(['+n.args.map(gen).join(',')+'])';
+    case 'un': return n.o==='-'?('(-'+gen(n.a)+')'):('(('+gen(n.a)+')===0?1:0)');
+    case 'tern': return '(('+gen(n.c)+')!==0?('+gen(n.a)+'):('+gen(n.b)+'))';
+    case 'bin':{
+      const l=gen(n.l), r=gen(n.r);
+      switch(n.o){
+        case '^': return 'Math.pow('+l+','+r+')';
+        case '&&': return '((('+l+')!==0&&('+r+')!==0)?1:0)';
+        case '||': return '((('+l+')!==0||('+r+')!==0)?1:0)';
+        case '==': return '(('+l+')===('+r+')?1:0)';
+        case '!=': return '(('+l+')!==('+r+')?1:0)';
+        case '<': case '>': case '<=': case '>=':
+          return '((('+l+')'+n.o+'('+r+'))?1:0)';
+        default: return '(('+l+')'+n.o+'('+r+'))';
+      }
+    }
+    default: throw new Error('内部エラー: 未知のノード種別 '+n.k);
+  }
+}
+
+function usesQ(n){
+  if(!n) return false;
+  if(n.k==='var') return n.v==='q'||n.v==='p';
+  if(n.k==='bin') return usesQ(n.l)||usesQ(n.r);
+  if(n.k==='un') return usesQ(n.a);
+  if(n.k==='tern') return usesQ(n.c)||usesQ(n.a)||usesQ(n.b);
+  if(n.k==='call'||n.k==='vcall') return n.args.some(usesQ);
+  return false;
+}
+
+/* variadic function helpers injected as VF into compiled fn */
+const VF = {
+  min:a=>Math.min.apply(null,a),
+  max:a=>Math.max.apply(null,a),
+  sum:a=>a.reduce((s,v)=>s+v,0),
+  avg:a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0
+};
+
+function compile(src, opts){
+  const mode=(opts&&opts.mode)||(opts&&opts.phase?'phase':'base');
+  const vars = mode==='phase'?PHASE_VARS : mode==='filter'?IN_VARS : VARS;
+  const ast=parse(tokenize(src), vars);
+  const body='return ('+gen(ast)+');';
+  const fn=new Function('x','w','y','z','q','R','VF','IN',body);
+  return {fn, spectral:usesQ(ast)};
+}
+
+/* ============ deterministic rand streams ============ */
+let SEED=0xC0FFEE;
+function hash32(a){a|=0;a=Math.imul(a^a>>>16,0x45d9f3b);a=Math.imul(a^a>>>16,0x45d9f3b);return (a^a>>>16)>>>0}
+function makeR(){
+  return {
+    idx:0, frame:0,
+    rand(site){ return (hash32(SEED^Math.imul(site+1,2654435761)^Math.imul(this.idx+7,40503))/4294967295)*2-1 },
+    rrnd(site){ return (hash32(SEED^Math.imul(site+1,2654435761)^Math.imul(this.idx+7,40503)^Math.imul(this.frame+11,83492791))/4294967295)*2-1 }
+  };
+}
+
+/* ============ FFT (radix-2, in-place) ============ */
+function fft(re,im,inv){
+  const n=re.length;
+  for(let i=1,j=0;i<n;i++){
+    let bit=n>>1;
+    for(;j&bit;bit>>=1)j^=bit;
+    j^=bit;
+    if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}
+  }
+  for(let len=2;len<=n;len<<=1){
+    const ang=(inv?2:-2)*Math.PI/len;
+    const wr=Math.cos(ang),wi=Math.sin(ang);
+    for(let i=0;i<n;i+=len){
+      let cr=1,ci=0;
+      for(let k=0;k<len/2;k++){
+        const ur=re[i+k],ui=im[i+k];
+        const vr=re[i+k+len/2]*cr-im[i+k+len/2]*ci;
+        const vi=re[i+k+len/2]*ci+im[i+k+len/2]*cr;
+        re[i+k]=ur+vr;im[i+k]=ui+vi;
+        re[i+k+len/2]=ur-vr;im[i+k+len/2]=ui-vi;
+        const ncr=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=ncr;
+      }
+    }
+  }
+  if(inv){for(let i=0;i<n;i++){re[i]/=n;im[i]/=n}}
+}
+
+/* ============ table generation ============ */
+const N=2048, BINS=512;   // N = samples per frame (matches Serum clm frame length); BINS = spectrum bins
+let table=[], spectra=[], phases=[], isSpectral=false, frameCount=64;
+
+/* synthesise a wavetable: base formula -> chain of in/phase stages -> out.
+   chain = [{type:'filter'|'phase', src:string, mute:bool}, ...]
+   PURE: returns a result object instead of mutating module-level state. */
+function generate(src, chain){
+  let fn, spectral;
+  try{ ({fn,spectral}=compile(src)); }
+  catch(e){ throw new Error('Base: '+e.message); }
+  // compile active stages up-front; report errors with the stage's position
+  // in the chain UI (1-based, counting muted/empty rows too).
+  const stages=[];
+  (chain||[]).forEach((s,ci)=>{
+    if(s.mute || !s.src || !s.src.trim()) return;
+    try{
+      const c=compile(s.src,{mode:s.type});
+      stages.push({type:s.type, fn:c.fn, spectral:c.spectral, si:stages.length});
+    }catch(e){
+      throw new Error('Stage '+(ci+1)+' ('+(s.type==='filter'?'Filter':'Phase')+'): '+e.message);
+    }
+  });
+  const hasPhase=stages.some(s=>s.type==='phase');
+  const F=frameCount;
+  const R=makeR();
+  const frames=[], specs=[], phs=[];
+  for(let f=0;f<F;f++){
+    const y=F>1?f/(F-1):0, z=y*2-1;
+    R.frame=f;
+    let buf=new Float32Array(N);
+    const mag=new Float32Array(BINS+1);
+    // ---- base ----
+    if(spectral){
+      const re=new Float32Array(N), im=new Float32Array(N);
+      for(let q=1;q<=BINS;q++){
+        R.idx=q;
+        let v=fn(0,0,y,z,q,R,VF,0);
+        if(!isFinite(v))v=0;
+        mag[q]=v;
+        const m=v*N/2;
+        re[q]=0; im[q]=-m;        // phase 0 = sine basis
+        re[N-q]=0; im[N-q]=m;
+      }
+      fft(re,im,true);
+      for(let n=0;n<N;n++)buf[n]=re[n];
+    }else{
+      for(let n=0;n<N;n++){
+        const w=n/N, x=-1+2*w;
+        R.idx=n;
+        let v=fn(x,w,y,z,0,R,VF,0);
+        if(!isFinite(v))v=0;
+        buf[n]=v;
+      }
+    }
+    // ---- chain stages, in order ----
+    // cumulative phase (cycles) applied by phase stages, for the phase display
+    const phf=hasPhase?new Float32Array(BINS+1):null;
+    stages.forEach(st=>{
+      // each stage gets decorrelated rand sites
+      const RS={rand:s=>R.rand(s+512*(st.si+1)), rrnd:s=>R.rrnd(s+512*(st.si+1))};
+      if(st.type==='filter'){
+        if(st.spectral){
+          // FFT-bin domain (q present): in = existing bin magnitude of the
+          // incoming waveform (display scale, same as base spectral values).
+          // The formula's output replaces the magnitude; phase is preserved.
+          // Negative outputs flip the bin 180° (scale factor < 0).
+          const re=Float32Array.from(buf), im=new Float32Array(N);
+          fft(re,im,false);
+          for(let q=1;q<=BINS;q++){
+            R.idx=q;
+            const M=Math.hypot(re[q],im[q]);
+            const inVal=2*M/N;                       // display-scale magnitude
+            let v=st.fn(0,0,y,z,q,RS,VF,inVal);
+            if(!isFinite(v))v=0;
+            if(M>1e-12){
+              const k=(v*N/2)/M;                     // rescale, keep phase
+              re[q]*=k; im[q]*=k;
+              re[N-q]*=k; im[N-q]*=k;
+            }else{
+              const m=v*N/2;                         // born-from-zero: sine basis
+              re[q]=0; im[q]=-m;
+              re[N-q]=0; im[N-q]=m;
+            }
+          }
+          fft(re,im,true);
+          for(let n=0;n<N;n++)buf[n]=re[n];
+        }else{
+          // time domain (no q): out[n] = f(in=buf[n], x, w, y, z)
+          const out=new Float32Array(N);
+          for(let n=0;n<N;n++){
+            const w=n/N, x=-1+2*w;
+            R.idx=n;
+            let v=st.fn(x,w,y,z,0,RS,VF,buf[n]);
+            if(!isFinite(v))v=0;
+            out[n]=v;
+          }
+          buf=out;
+        }
+      }else{ // 'phase'
+        // FFT -> add 2π·φ(p) [cycles] to each harmonic 1..BINS -> inverse FFT.
+        // `in` = the harmonic's existing phase in cycles [0,1), sin-basis
+        // (synthesis convention: phase 0 == sine), so e.g. `0-in` cancels the
+        // existing phase (replacement expressed inside the additive model).
+        const re=Float32Array.from(buf), im=new Float32Array(N);
+        fft(re,im,false);
+        for(let q=1;q<=BINS;q++){
+          R.idx=q;
+          const M=Math.hypot(re[q],im[q]);
+          const thRaw=Math.atan2(im[q],re[q]);
+          let inCyc=0;
+          if(M>1e-12){
+            inCyc=(thRaw+Math.PI/2)/(2*Math.PI);   // raw -> sin-basis cycles
+            inCyc-=Math.floor(inCyc);              // normalise to [0,1)
+          }
+          let phi=st.fn(0,0,y,z,q,RS,VF,inCyc); if(!isFinite(phi))phi=0;
+          phf[q]+=phi;
+          const th=thRaw+2*Math.PI*phi;
+          const nr=M*Math.cos(th), ni=M*Math.sin(th);
+          re[q]=nr; im[q]=ni;
+          re[N-q]=nr; im[N-q]=-ni;   // conjugate symmetry (real output)
+        }
+        fft(re,im,true);
+        for(let n=0;n<N;n++)buf[n]=re[n];
+      }
+    });
+    // ---- display magnitude ----
+    // if any stage transformed the waveform, re-analyse the final buffer;
+    // otherwise keep the (exact) base magnitudes for spectral mode.
+    if(stages.length || !spectral){
+      const re=Float32Array.from(buf), im=new Float32Array(N);
+      fft(re,im,false);
+      for(let q=1;q<=BINS;q++)mag[q]=2*Math.hypot(re[q],im[q])/N;
+    }
+    frames.push(buf); specs.push(mag); phs.push(phf);
+  }
+  // global normalize
+  let peak=0;
+  for(const fr of frames)for(let n=0;n<N;n++)peak=Math.max(peak,Math.abs(fr[n]));
+  if(peak>1e-9){
+    const g=1/peak;
+    for(const fr of frames)for(let n=0;n<N;n++)fr[n]*=g;
+    for(const sp of specs)for(let q=1;q<=BINS;q++)sp[q]=Math.abs(sp[q])*g;
+  }
+  return {table:frames, spectra:specs, phases:phs, isSpectral:spectral};
+}
+
+/* ============ chroma colouring ============ */
+const NOTE_NAMES=['R','♭2','2','♭3','3','4','♯4','5','♭6','6','♭7','7'];
+// just-intonation semitone positions (Pitchmap-faithful): 5/4 long3rd, 6/5 short3rd, 3/2 fifth, 7/4 b7
+const PC_TARGETS=[0, 1.117, 2.039, 3.156, 3.863, 4.980, 5.833, 7.020, 8.137, 8.843, 10.175, 11.117];
+const CHORD_ENABLED=new Set([0,4,7]); // default: R / M3 / P5
+
+function chromaOf(q){
+  const st=12*Math.log2(q);
+  return ((st%12)+12)%12;
+}
+function hueOf(pc){return pc/12*360}
+function isChordTone(pc){
+  for(const i of CHORD_ENABLED){
+    const t=PC_TARGETS[i];
+    if(Math.abs(pc-t)<0.25 || Math.abs(pc-t-12)<0.25) return true;
+  }
+  return false;
+}
+
+/* ============ drawing ============ */
+const waveC=document.getElementById('wave'), specC=document.getElementById('spec'), tblC=document.getElementById('table3d');
+function fitCanvas(c){
+  const d=window.devicePixelRatio||1;
+  // Capture the logical (CSS) height ONCE. Assigning c.height below rewrites
+  // the height ATTRIBUTE itself, so re-reading getAttribute('height') every
+  // call would compound by DPR each redraw (220 -> 440 -> 880 ...) on any
+  // DPR>1 display -- the vertical-stretch bug on Retina Macs.
+  if(!c.dataset.h) c.dataset.h=c.getAttribute('height');
+  const hCss=parseInt(c.dataset.h);
+  if(c.style.height!==hCss+'px') c.style.height=hCss+'px';
+  const r=c.getBoundingClientRect();
+  const bw=Math.round(r.width*d), bh=Math.round(hCss*d);
+  if(c.width!==bw) c.width=bw;
+  if(c.height!==bh) c.height=bh;
+  const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);return g}
+/* logical (CSS) height of a canvas — always via the dataset snapshot, never
+   the height attribute (which gets DPR-scaled by fitCanvas). */
+function logicalH(c){
+  if(!c.dataset.h) c.dataset.h=c.getAttribute('height');
+  return parseInt(c.dataset.h);
+}
+
+function drawWave(f){
+  const g=fitCanvas(waveC), W=waveC.getBoundingClientRect().width, H=logicalH(waveC);
+  g.clearRect(0,0,W,H);
+  g.strokeStyle='#23203a';g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.stroke();
+  if(!table.length)return;
+  const buf=table[Math.min(f,table.length-1)];
+  let pk=0,sq=0;
+  for(let n=0;n<N;n++){const a=Math.abs(buf[n]);if(a>pk)pk=a;sq+=buf[n]*buf[n]}
+  const rms=Math.sqrt(sq/N);
+  document.getElementById('crest').textContent=rms>1e-9?('Crest '+(20*Math.log10(pk/rms)).toFixed(2)+' dB'):'';
+  const grad=g.createLinearGradient(0,0,W,0);
+  grad.addColorStop(0,'#ff5cd0');grad.addColorStop(.5,'#7c5cff');grad.addColorStop(1,'#4cc9f0');
+  g.strokeStyle=grad;g.lineWidth=2;g.beginPath();
+  for(let i=0;i<W;i++){
+    const v=buf[Math.floor(i/W*N)];
+    const yv=H/2-v*(H/2-12);
+    i?g.lineTo(i,yv):g.moveTo(i,yv);
+  }
+  g.stroke();
+}
+
+function drawSpec(f){
+  const g=fitCanvas(specC), W=specC.getBoundingClientRect().width, H=logicalH(specC);
+  g.clearRect(0,0,W,H);
+  if(!spectra.length)return;
+  const mag=spectra[Math.min(f,spectra.length-1)];
+  const SHOW=parseInt(document.getElementById('zoom').value);
+  let mx=0;for(let q=1;q<=SHOW;q++)mx=Math.max(mx,Math.abs(mag[q]));
+  if(mx<1e-9)mx=1;
+  const bw=W/SHOW;
+  const lblStep=SHOW<=64?8:SHOW<=128?16:SHOW<=256?32:64;
+  for(let q=1;q<=SHOW;q++){
+    const v=Math.abs(mag[q])/mx;
+    const pc=chromaOf(q), hue=hueOf(pc), chord=isChordTone(pc);
+    const h=Math.pow(v,0.7)*(H-18);
+    g.fillStyle=chord?`hsl(${hue} 95% 62%)`:`hsl(${hue} 28% 34%)`;
+    g.fillRect((q-1)*bw+(bw>2?1:0),H-14-h,Math.max(1,bw-(bw>2?2:0)),h);
+    if(q===1||q%lblStep===0){
+      g.fillStyle='#5b5673';g.font='9px JetBrains Mono';g.textAlign='center';
+      g.fillText(q,(q-0.5)*bw,H-3);
+    }
+  }
+}
+
+/* Table overview camera (orbit angles, draggable). Camera looks at the table
+   centre; yaw/pitch set the projection angle. */
+const tblCam={yaw:-0.6, pitch:0.5};
+function drawTable(){
+  const g=fitCanvas(tblC), W=tblC.getBoundingClientRect().width, H=logicalH(tblC);
+  g.clearRect(0,0,W,H);
+  if(!table.length)return;
+  const total=table.length;
+  const selFrame=Math.max(0,Math.min(total-1,parseInt(posEl.value)||0));
+  const cx=W/2, cy=H/2;
+  const cyaw=Math.cos(tblCam.yaw), syaw=Math.sin(tblCam.yaw);
+  const cpit=Math.cos(tblCam.pitch), spit=Math.sin(tblCam.pitch);
+  const SX=W*0.40, SZ=H*0.62, SY=H*0.34;
+  // project (px:-1..1 wave pos, pz:0..1 frame depth, py: amplitude) to screen
+  function project(px,pz,py){
+    let X=px, Z=pz-0.5, Y=py;
+    let X1=X*cyaw - Z*syaw;
+    let Z1=X*syaw + Z*cyaw;
+    return [cx + X1*SX, cy - Y*SY*cpit - Z1*SZ*spit];
+  }
+  // draw ALL frames (this panel is "All Frames"); fewer line samples per frame
+  // when there are many frames keeps it light without dropping any frame.
+  const items=[];
+  for(let f=0;f<total;f++) items.push({f, t: total>1?f/(total-1):0});
+  // painter's order: far frames first (depth after yaw rotation)
+  items.sort((a,b)=>((b.t-0.5)*cyaw)-((a.t-0.5)*cyaw));
+  const STEPS = total>128 ? 96 : 160;   // adaptive sampling, all frames still drawn
+  for(const {f,t} of items){
+    const buf=table[f]; if(!buf)continue;
+    const isSel=(f===selFrame);
+    if(isSel){
+      g.strokeStyle='rgba(255,255,255,.95)';
+      g.lineWidth=2;
+      g.shadowColor='rgba(255,255,255,.9)'; g.shadowBlur=8;
+    }else{
+      g.strokeStyle=`hsla(${265-t*60} 80% ${45+t*25}% / ${0.25+t*0.55})`;
+      g.lineWidth=1.2; g.shadowBlur=0;
+    }
+    g.beginPath();
+    for(let i=0;i<=STEPS;i++){
+      const px=-1+2*(i/STEPS);
+      const v=buf[Math.floor(i/STEPS*(N-1))];
+      const [sx,sy]=project(px, t, v);
+      i?g.lineTo(sx,sy):g.moveTo(sx,sy);
+    }
+    g.stroke();
+  }
+  g.shadowBlur=0;
+}
+
+/* drag to orbit the Table Overview camera */
+(function(){
+  let dragging=false, lastX=0, lastY=0;
+  tblC.style.cursor='grab';
+  tblC.addEventListener('mousedown',e=>{
+    dragging=true; lastX=e.clientX; lastY=e.clientY; tblC.style.cursor='grabbing';
+    e.preventDefault();
+  });
+  window.addEventListener('mousemove',e=>{
+    if(!dragging)return;
+    const dx=e.clientX-lastX, dy=e.clientY-lastY;
+    lastX=e.clientX; lastY=e.clientY;
+    tblCam.yaw += dx*0.01;
+    tblCam.pitch = Math.max(0.05, Math.min(1.4, tblCam.pitch + dy*0.006));
+    drawTable();
+  });
+  window.addEventListener('mouseup',()=>{ if(dragging){dragging=false; tblC.style.cursor='grab';} });
+  // touch support
+  tblC.addEventListener('touchstart',e=>{
+    if(e.touches.length!==1)return;
+    dragging=true; lastX=e.touches[0].clientX; lastY=e.touches[0].clientY; e.preventDefault();
+  },{passive:false});
+  tblC.addEventListener('touchmove',e=>{
+    if(!dragging||e.touches.length!==1)return;
+    const dx=e.touches[0].clientX-lastX, dy=e.touches[0].clientY-lastY;
+    lastX=e.touches[0].clientX; lastY=e.touches[0].clientY;
+    tblCam.yaw += dx*0.01;
+    tblCam.pitch = Math.max(0.05, Math.min(1.4, tblCam.pitch + dy*0.006));
+    drawTable(); e.preventDefault();
+  },{passive:false});
+  tblC.addEventListener('touchend',()=>{ dragging=false; });
+})();
+
+/* phase data is stored per-frame in `phases[]` next to spectra[] */
+
+function drawPhase(){
+  const c=document.getElementById('phasec');
+  const g=fitCanvas(c), W=c.getBoundingClientRect().width, H=logicalH(c);
+  g.clearRect(0,0,W,H);
+  const info=document.getElementById('phaseinfo');
+  const f=parseInt(posEl.value);
+  const phaseArr=(phases.length && phases[Math.min(f,phases.length-1)])||null;
+  if(!phaseArr){
+    g.fillStyle='#5b5673';g.font='11px JetBrains Mono';g.textAlign='center';
+    g.fillText('— Phaseステージがありません(全倍音サイン整列)—',W/2,H/2);
+    info.textContent='';return;
+  }
+  const SHOW=parseInt(document.getElementById('zoom').value);
+  let lo=Infinity,hi=-Infinity;
+  for(let q=1;q<=SHOW;q++){const p=phaseArr[q];if(p<lo)lo=p;if(p>hi)hi=p}
+  if(!isFinite(lo)||lo===hi){lo=-0.5;hi=0.5}   // default band: ±half cycle
+  const span=Math.max(hi-lo,1e-9);
+  // zero line (where phase=0 maps to within the band)
+  const yZero = H-14-((0-lo)/span)*(H-22);
+  if(yZero>2&&yZero<H-2){
+    g.strokeStyle='#2a2740';g.setLineDash([3,3]);
+    g.beginPath();g.moveTo(0,yZero);g.lineTo(W,yZero);g.stroke();g.setLineDash([]);
+    g.fillStyle='#5b5673';g.font='9px JetBrains Mono';g.textAlign='left';
+    g.fillText('0',2,yZero-2);
+  }
+  const bw=W/SHOW;
+  const lblStep=SHOW<=64?8:SHOW<=128?16:SHOW<=256?32:64;
+  for(let q=1;q<=SHOW;q++){
+    const p=phaseArr[q];
+    const yTop = H-14-((p-lo)/span)*(H-22);
+    const barH = Math.abs(yZero-yTop);
+    const yBar = Math.min(yZero,yTop);
+    const pc=chromaOf(q), hue=hueOf(pc), chord=isChordTone(pc);
+    g.fillStyle=chord?`hsl(${hue} 95% 62%)`:`hsl(${hue} 28% 34%)`;
+    g.fillRect((q-1)*bw+(bw>2?1:0), yBar, Math.max(1,bw-(bw>2?2:0)), Math.max(1,barH));
+    if(q===1||q%lblStep===0){
+      g.fillStyle='#5b5673';g.font='9px JetBrains Mono';g.textAlign='center';
+      g.fillText(q,(q-0.5)*bw,H-3);
+    }
+  }
+  g.fillStyle='#5b5673';g.font='9px JetBrains Mono';g.textAlign='right';
+  g.fillText(hi.toFixed(2)+' cyc',W-3,11);
+  g.fillText(lo.toFixed(2),W-3,H-16);
+  info.textContent=`range ${lo.toFixed(2)}…${hi.toFixed(2)} cyc (1 cyc = 360°)`;
+}
+
+function redraw(){
+  const f=parseInt(posEl.value);
+  document.getElementById('posval').textContent='frame '+f;
+  drawWave(f);drawSpec(f);drawTable();drawPhase();
+}
+
+/* legend / chord-tone toggles */
+(function(){
+  const lg=document.getElementById('legend');
+  for(let pc=0;pc<12;pc++){
+    const d=document.createElement('button');
+    d.className='key';
+    d.type='button';
+    d.dataset.pc=pc;
+    d.textContent=NOTE_NAMES[pc];
+    d.title=`${NOTE_NAMES[pc]}(クリックで切替・現在の和音定義に${CHORD_ENABLED.has(pc)?'含む':'含まない'})`;
+    applyKeyStyle(d,pc);
+    d.onclick=()=>{
+      if(CHORD_ENABLED.has(pc))CHORD_ENABLED.delete(pc);
+      else CHORD_ENABLED.add(pc);
+      applyKeyStyle(d,pc);
+      redraw();
+    };
+    lg.appendChild(d);
+  }
+  const n=document.createElement('span');n.className='note';n.textContent='← クリックで和音構成音を切替(デフォルトはR/3/5)';
+  lg.appendChild(n);
+})();
+function applyKeyStyle(el,pc){
+  const on=CHORD_ENABLED.has(pc);
+  el.style.background = on ? `hsl(${hueOf(PC_TARGETS[pc])} 90% 60%)` : `hsl(${hueOf(PC_TARGETS[pc])} 18% 22%)`;
+  el.style.color = on ? '#0b0a12' : '#7a7593';
+  el.style.boxShadow = on ? '0 0 0 1px hsl('+hueOf(PC_TARGETS[pc])+' 95% 70%)' : 'none';
+}
+
+/* ============ audio (wavetable oscillator) ============ */
+const AUDIO_BLOCK_SIZE=2048;   // ScriptProcessor buffer size (samples); independent of N
+let ac=null, node=null, playing=false;
+let phase=0, scanPhase=0;
+const posEl=document.getElementById('pos');
+
+function startAudio(){
+  if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();
+  ac.resume();
+  node=ac.createScriptProcessor(AUDIO_BLOCK_SIZE,1,1);
+  const gain=ac.createGain();gain.gain.value=0.22;
+  node.onaudioprocess=e=>{
+    const out=e.outputBuffer.getChannelData(0);
+    const freq=parseFloat(noteEl.value);
+    const scanHz=scanEl.value==='off'?0:parseFloat(scanEl.value);
+    const F=table.length;
+    for(let i=0;i<out.length;i++){
+      if(!F){out[i]=0;continue}
+      let posf;
+      if(scanHz>0){
+        scanPhase+=scanHz/ac.sampleRate;
+        const tri=Math.abs(((scanPhase%1)*2)-1); // 0..1..0
+        posf=(1-tri)*(F-1);
+      }else posf=parseInt(posEl.value);
+      const f0=Math.min(F-1,Math.floor(posf)), f1=Math.min(F-1,f0+1), ft=posf-f0;
+      phase+=freq/ac.sampleRate;phase-=Math.floor(phase);
+      const sp=phase*N, s0=Math.floor(sp)%N, s1=(s0+1)%N, st=sp-s0;
+      const a=table[f0][s0]*(1-st)+table[f0][s1]*st;
+      const b=table[f1][s0]*(1-st)+table[f1][s1]*st;
+      out[i]=(a*(1-ft)+b*ft);
+    }
+    if(scanHz>0){ // reflect scan on slider
+      const tri=Math.abs(((scanPhase%1)*2)-1);
+      const fpos=Math.round((1-tri)*(table.length-1));
+      if(parseInt(posEl.value)!==fpos){posEl.value=fpos;requestAnimationFrame(redraw)}
+    }
+  };
+  node.connect(gain);gain.connect(ac.destination);
+}
+function stopAudio(){if(node){node.disconnect();node=null}}
+
+/* ============ PNG export for Serum image import ============ */
+/* Serum imports PNG by stretching to 2048x256 and mapping luminance to amplitude.
+   Rows = frames (top = frame 0), luminance 0..255 = amplitude -1..+1.
+   Export at exactly 2048x256 so no stretching/interpolation occurs on import. */
+function exportPng(){
+  if(!table.length)return;
+  const W=2048, H=256, F=table.length;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const g=cv.getContext('2d');
+  const img=g.createImageData(W,H);
+  for(let row=0;row<H;row++){
+    // map 256 rows onto F frames with linear interpolation between frames.
+    // Serum reads the imported image's frames bottom-to-top, so flip the row
+    // axis to keep PNG frame order consistent with the WAV export (frame 0 first).
+    const rrow=(H-1)-row;
+    const pos=F>1?rrow/(H-1)*(F-1):0;
+    const f0=Math.floor(pos), f1=Math.min(F-1,f0+1), ft=pos-f0;
+    for(let n=0;n<W;n++){
+      const v=table[f0][n]*(1-ft)+table[f1][n]*ft;
+      // dithered 8-bit quantization to reduce banding noise
+      const lum=Math.max(0,Math.min(255,Math.round((v+1)/2*255+(Math.random()-0.5)*0.9)));
+      const o=(row*W+n)*4;
+      img.data[o]=lum;img.data[o+1]=lum;img.data[o+2]=lum;img.data[o+3]=255;
+    }
+  }
+  g.putImageData(img,0,0);
+  cv.toBlob(blob=>{
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='formulalab-wavetable.png';
+    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  },'image/png');
+}
+
+/* ============ WAV export with Serum clm chunk ============ */
+function exportWav(){
+  if(!table.length)return;
+  const F=table.length, total=F*N, sr=44100;
+  const clmText='<!>2048 01000000 wavetable (FormulaLab)';
+  const clmLen=clmText.length+(clmText.length%2); // pad even
+  const dataLen=total*2;
+  const riffLen=4 + 8+16 + 8+clmLen + 8+dataLen;
+  const buf=new ArrayBuffer(8+riffLen), v=new DataView(buf);
+  let o=0;
+  const ws=s=>{for(const ch of s)v.setUint8(o++,ch.charCodeAt(0))};
+  const u32=n=>{v.setUint32(o,n,true);o+=4}, u16=n=>{v.setUint16(o,n,true);o+=2};
+  ws('RIFF');u32(riffLen);ws('WAVE');
+  ws('fmt ');u32(16);u16(1);u16(1);u32(sr);u32(sr*2);u16(2);u16(16);
+  ws('clm ');u32(clmLen);ws(clmText);if(clmText.length%2)v.setUint8(o++,0);
+  ws('data');u32(dataLen);
+  for(let f=0;f<F;f++)for(let n=0;n<N;n++){
+    const s=Math.max(-1,Math.min(1,table[f][n]));
+    u16(s<0?s*0x8000+0x10000&0xFFFF:s*0x7FFF);
+  }
+  const blob=new Blob([buf],{type:'audio/wav'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='formulalab-wavetable.wav';
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+
+/* ============ Advanced layered editor ============ */
+/* split a formula into top-level additive terms, preserving each term's
+   leading sign. respects parenthesis depth so internal +/- are not split. */
+function splitTopLevelTerms(src){
+  const terms=[]; let depth=0, cur='', sign='+', started=false;
+  const push=()=>{ if(cur.trim()!=='') terms.push({sign, body:cur.trim()}); cur=''; };
+  for(let i=0;i<src.length;i++){
+    const ch=src[i];
+    if(ch==='(')depth++;
+    else if(ch===')')depth--;
+    if(depth===0 && (ch==='+'||ch==='-') && started){
+      // a +/- that follows an operator/'(' is unary, part of current token
+      const prev=src.slice(0,i).replace(/\s+$/,'');
+      const lc=prev[prev.length-1];
+      if(lc!==undefined && !'+-*/%^<>=!&|?:,('.includes(lc)){
+        push(); sign=ch; continue;
+      }
+    }
+    if(ch!==' '||cur.length) cur+=ch;
+    if(ch.trim()!=='') started=true;
+  }
+  push();
+  return terms;
+}
+
+/* ============ autocomplete + snippets ============ */
+/* completion dictionary derived from FN_TABLE + variables + snippets (SSOT).
+   each entry: {label, kind, insert, caret, sel} where:
+   - insert: text to insert replacing the typed word
+   - caret: index within insert to place the cursor (default end)
+   - sel: [start,len] within insert to select (overrides caret) for placeholders */
+const COMPLETIONS=[];
+FN_TABLE.forEach(f=>{
+  if(f.kind==='fn' && f.arity===1)
+    COMPLETIONS.push({label:f.name,kind:'fn',desc:'fn(x)',insert:f.name+'()',caret:f.name.length+1});
+  else if(f.kind==='fn')   // multi-arg (pow)
+    COMPLETIONS.push({label:f.name,kind:'fn',desc:'fn(a,b)',insert:f.name+'(,)',caret:f.name.length+1});
+  else                     // variadic
+    COMPLETIONS.push({label:f.name,kind:'fn',desc:f.desc||'fn(a,b,…)',insert:f.name+'(,)',caret:f.name.length+1});
+});
+RAND_FNS.forEach(f=>COMPLETIONS.push({label:f,kind:'fn',desc:'random',insert:f+'()',caret:f.length+2}));
+[['q','倍音番号(振幅)'],['p','倍音番号(位相)'],['in','入力値(Filter:波形/振幅, Phase:位相)'],['y','フレーム0..1'],['z','フレーム-1..1'],['x','-1..1'],['w','0..1']]
+  .forEach(([v,d])=>COMPLETIONS.push({label:v,kind:'var',desc:d,insert:v}));
+Object.keys(CONSTS).forEach(c=>COMPLETIONS.push({label:c,kind:'const',desc:c==='pi'?'π':'e',insert:c}));
+/* snippets: sel selects a placeholder so the user can type over it */
+/* default snippet dictionary (seed). On first run these populate the editable
+   userSnippets store; afterwards the user's edited dictionary (persisted in
+   localStorage) is authoritative. */
+const DEFAULT_SNIPPETS=[
+  // basic: non-q waveform generators (time-domain, x-based)
+  {label:'tri',kind:'snip',category:'basic',insert:'1-2*abs(x)'},
+  {label:'square',kind:'snip',category:'basic',insert:'(x>0)?1:-1'},
+  {label:'fm',kind:'snip',category:'basic',insert:'sin(pi*x+2*sin(pi*x))',sel:[10,1]},
+  {label:'fm_ratio',kind:'snip',category:'basic',insert:'sin(pi*x+3*sin(pi*2*x))',sel:[12,1]},
+  {label:'pd_soft',kind:'snip',category:'basic',insert:'sin(pi*sign(x)*abs(x)^.5)',sel:[22,2]},
+  {label:'pd_hard',kind:'snip',category:'basic',insert:'sin(pi*sign(x)*abs(x)^2)',sel:[22,1]},
+  // spectrum: q-based waveform generators
+  {label:'pccloud',kind:'snip',category:'spectrum',insert:'max(0,cos((12*log2(q)-0)*pi/6))^8',sel:[22,1]},
+  {label:'sub',kind:'snip',category:'spectrum',insert:'(q==1)+(q==2)*.7',caret:16},
+  {label:'spike_rand',kind:'snip',category:'spectrum',insert:'(abs(rand())>.66)*.9',sel:[14,3]},
+  {label:'spike_scale',kind:'snip',category:'spectrum',insert:'max(0,cos((12*log2(q)-round(12*log2(q)))*pi))^4',sel:[46,1]},
+  // additive: q-based spectral shaping (multiply/divide factor)
+  {label:'tilt',kind:'snip',category:'additive',insert:'min(1,8/q)^.5',sel:[6,1]},
+  {label:'mod_sin',kind:'snip',category:'additive',insert:'(.6+.4*sin(2*pi*y+q))'},
+  {label:'lpf',kind:'snip',category:'additive',insert:'1/(1+(q/(8+z*120))^2)',sel:[8,1]},
+  {label:'hpf',kind:'snip',category:'additive',insert:'1-1/(1+(q/(8+z*120))^2)',sel:[10,1]},
+  {label:'formant',kind:'snip',category:'additive',insert:'1/(1+((q-32)/3)^2)',sel:[8,2]},
+  {label:'growl',kind:'snip',category:'additive',insert:'1/(1+((q-(3+2*sin(2*pi*y)))/1.5)^2)+.7/(1+((q-(7+3*sin(2*pi*y+1)))/2)^2)'},
+  // q-map: remap q to another q (substitute into a base formula's q)
+  {label:'pitch_shift',kind:'snip',category:'q-map',insert:'(q-round(12*y))',sel:[9,2]},
+  {label:'pitch_widener',kind:'snip',category:'q-map',insert:'((q-1)*3+1)',sel:[8,1]},
+  // phase: p-based phase shaping, in cycles (1 = 2π = 360°, matches Serum's p)
+  {label:'disperse',kind:'snip',category:'phase',insert:'.008*p^2',sel:[1,3]},
+];
+// canonical category order for grouped display
+const SNIPPET_CATEGORIES=['basic','spectrum','modulator','additive','q-map','phase'];
+
+/* ===== user snippet dictionary (persisted in localStorage) =====
+   Seeded from DEFAULT_SNIPPETS on first run; afterwards the stored dictionary
+   is authoritative and editable via the Snippets modal.
+   Each entry: {label, category, insert, kind?, sel?, caret?}. */
+const SNIP_STORE_KEY='formulaLab.userSnippets.v1';
+let userSnippets=[];
+function loadUserSnippets(){
+  try{
+    const raw=localStorage.getItem(SNIP_STORE_KEY);
+    if(raw){
+      const parsed=JSON.parse(raw);
+      userSnippets = Array.isArray(parsed) ? parsed : DEFAULT_SNIPPETS.slice();
+      // category rename migration: 'filter' -> 'additive' (the Filter chain
+      // stage owns the word "filter" now; these snippets are q-based).
+      let migrated=false;
+      userSnippets.forEach(s=>{ if(s && s.category==='filter'){ s.category='additive'; migrated=true; } });
+      if(migrated) saveUserSnippets();
+    }else{
+      userSnippets = DEFAULT_SNIPPETS.slice();   // first run: seed with defaults
+      saveUserSnippets();
+    }
+  }catch(e){
+    userSnippets = DEFAULT_SNIPPETS.slice();      // private mode / blocked storage
+  }
+}
+function saveUserSnippets(){
+  try{ localStorage.setItem(SNIP_STORE_KEY, JSON.stringify(userSnippets)); }
+  catch(e){ /* storage unavailable: keep in memory for this session */ }
+}
+
+/* ===== formula persistence (base + chain, localStorage) =====
+   Saves the base formula and the effect chain so the work in progress is
+   restored next time. Debounced on edit, also saved on Apply. */
+const FORMULA_STORE_KEY='formulaLab.formulas.v2';
+const FORMULA_STORE_KEY_V1='formulaLab.formulas.v1';
+
+/* ---- Preset contract seam (canonical serialized shape <-> internal chain) ----
+   Canonical Stage (what we persist/share/export): {type:'filter'|'phaser',
+   src, isMuted}. The internal chain keeps {type:'filter'|'phase', src, mute};
+   convert ONLY here so the domain code never touches the serialized shape.
+   Reads accept legacy inputs ('phase'/'in', mute) as well. */
+const PRESET_FORMAT_VERSION=1;
+function toStoredStage(s){
+  return { type: s.type==='phase'?'phaser':'filter', src: s.src, isMuted: !!s.mute };
+}
+function toStoredChain(chain){ return (chain||[]).map(toStoredStage); }
+function fromStoredStage(s){
+  if(!s || typeof s.src!=='string') return null;
+  const type = (s.type==='filter'||s.type==='in') ? 'filter'
+             : (s.type==='phase'||s.type==='phaser') ? 'phase' : null;
+  if(!type) return null;
+  const mute = ('isMuted' in s) ? !!s.isMuted : !!s.mute;   // canonical | legacy
+  return { type, src: s.src, mute };
+}
+function fromStoredChain(arr){
+  return Array.isArray(arr) ? arr.map(fromStoredStage).filter(Boolean) : [];
+}
+function saveFormulas(){
+  try{
+    localStorage.setItem(FORMULA_STORE_KEY, JSON.stringify({
+      formatVersion: PRESET_FORMAT_VERSION,
+      base: AMP?AMP.getText():'',
+      chain: toStoredChain(typeof CHAIN!=='undefined'?CHAIN:[])
+    }));
+  }catch(e){ /* storage unavailable: session-only */ }
+}
+// returns {base, chain} or null. Migrates the old v1 {amp,phase} format.
+function loadFormulas(){
+  try{
+    const raw=localStorage.getItem(FORMULA_STORE_KEY);
+    if(raw){
+      const o=JSON.parse(raw);
+      if(o && typeof o.base==='string'){
+        return {base:o.base, chain: fromStoredChain(o.chain)};
+      }
+    }
+    // v1 migration: {amp, phase} -> base + single phase stage
+    const raw1=localStorage.getItem(FORMULA_STORE_KEY_V1);
+    if(raw1){
+      const o=JSON.parse(raw1);
+      if(o && typeof o.amp==='string'){
+        const chain=(typeof o.phase==='string'&&o.phase.trim())?[{type:'phase',src:o.phase,mute:false}]:[];
+        return {base:o.amp, chain};
+      }
+    }
+  }catch(e){}
+  return null;
+}
+let _saveFormulasTimer=null;
+function saveFormulasDebounced(){
+  clearTimeout(_saveFormulasTimer);
+  _saveFormulasTimer=setTimeout(saveFormulas, 400);
+}
+// normalise dictionary entries to completion shape for autocomplete
+function snippetCompletions(){
+  return userSnippets.map(s=>({label:s.label, kind:'snip', desc:s.category||'snippet',
+    insert:s.insert, sel:s.sel, caret:s.caret}));
+}
+// the live completion list = functions/vars/consts + snippet dictionary
+function allCompletions(){ return COMPLETIONS.concat(snippetCompletions()); }
+loadUserSnippets();
+let ALL_COMP=allCompletions();   // rebuilt via refreshCompletions() when the dictionary changes
+function refreshCompletions(){ ALL_COMP=allCompletions(); }
+
+/* pairs for auto-closing */
+const AUTO_PAIRS={'(':')'};
+
+function attachAutocomplete(ta, onCommit, allowedVars){
+  // allowedVars: optional Set — or a function returning one, for fields whose
+  // target changes (the shared Editor) — of variable names valid in this field;
+  // variables outside the set are hidden (functions/consts/snips remain).
+  const varsOf=()=>typeof allowedVars==='function'?allowedVars():allowedVars;
+  let pop=null, items=[], sel=0, wordStart=0;
+  const close=()=>{ if(pop){pop.remove();pop=null;items=[];} };
+  const curWord=()=>{
+    const v=ta.value, c=ta.selectionStart;
+    let s=c; while(s>0 && /[a-zA-Z0-9_]/.test(v[s-1])) s--;
+    return {word:v.slice(s,c), start:s, end:c};
+  };
+  const place=(insert,caret,selRange)=>{
+    const {start,end}=curWord();
+    const before=ta.value.slice(0,start), after=ta.value.slice(end);
+    ta.value=before+insert+after;
+    if(selRange){
+      ta.selectionStart=before.length+selRange[0];
+      ta.selectionEnd=before.length+selRange[0]+selRange[1];
+    }else{
+      const pos=before.length+(caret!=null?caret:insert.length);
+      ta.selectionStart=ta.selectionEnd=pos;
+    }
+    close();
+    onCommit();
+  };
+  const commit=(it)=>place(it.insert, it.caret, it.sel);
+  const render=()=>{
+    if(!items.length){close();return;}
+    if(!pop){pop=document.createElement('div');pop.className='ac-pop';document.body.appendChild(pop);}
+    pop.innerHTML='';
+    items.forEach((it,i)=>{
+      const row=document.createElement('div');row.className='ac-item'+(i===sel?' sel':'');
+      row.innerHTML='<span class="ac-kind '+it.kind+'">'+it.kind+'</span>'+
+                    '<span class="ac-name">'+it.label+'</span>'+
+                    '<span class="ac-desc">'+(it.desc||'')+'</span>';
+      row.onmousedown=e=>{e.preventDefault();commit(it);};
+      pop.appendChild(row);
+    });
+    const hint=document.createElement('div');hint.className='ac-hint';
+    hint.textContent='Tab/Enter 確定 · Esc 閉じる';
+    pop.appendChild(hint);
+    // position under the caret (approx: use textarea box + line metrics)
+    const r=ta.getBoundingClientRect();
+    const style=getComputedStyle(ta);
+    const lh=parseFloat(style.lineHeight)||18;
+    // crude caret row from text before cursor
+    const before=ta.value.slice(0,ta.selectionStart);
+    const rows=before.split('\n').length-1;
+    let top=r.top+parseFloat(style.paddingTop)+ (rows+1)*lh - ta.scrollTop;
+    let left=r.left+8;
+    pop.style.left=Math.min(left, window.innerWidth-pop.offsetWidth-10)+'px';
+    pop.style.top=Math.min(top, window.innerHeight-pop.offsetHeight-10)+'px';
+  };
+  const refresh=()=>{
+    const {word}=curWord();
+    if(word.length<1){close();return;}
+    const lw=word.toLowerCase();
+    items=ALL_COMP.filter(c=>c.label.toLowerCase().startsWith(lw)
+      && (()=>{const vs=varsOf(); return !(vs && c.kind==='var' && !vs.has(c.label));})());
+    // sort: exact prefix, snippets after builtins of same length
+    items.sort((a,b)=>a.label.length-b.label.length || a.label.localeCompare(b.label));
+    items=items.slice(0,12);
+    sel=0; render();
+  };
+  ta.addEventListener('input',e=>{
+    // auto-close bracket
+    if(e.inputType==='insertText' && e.data && AUTO_PAIRS[e.data]){
+      const c=ta.selectionStart;
+      const next=ta.value[c]||'';
+      // only auto-insert if next char is end/operator/close — avoid doubling
+      if(next==='' || ')+-*/%^,'.includes(next)){
+        ta.value=ta.value.slice(0,c)+AUTO_PAIRS[e.data]+ta.value.slice(c);
+        ta.selectionStart=ta.selectionEnd=c;
+        onCommit();
+      }
+    }
+    refresh();
+  });
+  ta.addEventListener('keydown',e=>{
+    if(pop&&items.length){
+      if(e.key==='ArrowDown'){e.preventDefault();e.stopImmediatePropagation();sel=(sel+1)%items.length;render();return;}
+      if(e.key==='ArrowUp'){e.preventDefault();e.stopImmediatePropagation();sel=(sel-1+items.length)%items.length;render();return;}
+      if(e.key==='Tab'||(e.key==='Enter'&&!e.shiftKey)){e.preventDefault();e.stopImmediatePropagation();commit(items[sel]);return;}
+      if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close();return;}
+    }
+    // wrap selection: typing '(' with a non-empty selection surrounds it
+    if(e.key==='('){
+      const s=ta.selectionStart, en=ta.selectionEnd;
+      if(s!==en){
+        e.preventDefault();
+        const sel=ta.value.slice(s,en);
+        ta.value=ta.value.slice(0,s)+'('+sel+')'+ta.value.slice(en);
+        // keep the original text selected (now inside the parens)
+        ta.selectionStart=s+1; ta.selectionEnd=en+1;
+        onCommit();
+        return;
+      }
+    }
+    if(e.key===')'){
+      const c=ta.selectionStart;
+      if(ta.value[c]===')'&&ta.selectionStart===ta.selectionEnd){
+        e.preventDefault();ta.selectionStart=ta.selectionEnd=c+1;onCommit();return;
+      }
+    }
+  });
+  ta.addEventListener('blur',()=>setTimeout(close,120));
+  ta.addEventListener('scroll',()=>{ if(pop)render(); });
+}
+
+/* ============ number scrubbing (Alt+drag on numeric tokens) ============ */
+/* While Alt is held, the highlight <pre> becomes interactive and numeric
+   tokens can be dragged vertically (up = increase) to change their value.
+   The step follows the PLACE of the hovered digit (0.234: '3' -> 0.01) and
+   tracks that place across carries/sign-flips; Shift = ×10 coarser, Ctrl = finer. */
+/* place-value exponent of the digit at char index ci within numeric string str.
+   returns the exponent E so that the step = 10^E.
+   "0.234": '2'->-1, '3'->-2, '4'->-3 ; "12"(int): '1'->1, '2'->0.
+   On '.'/sign, fall back to the least-significant place of the number. */
+function placeExpForDigit(str, ci){
+  const dot=str.indexOf('.');
+  const lsbExp = dot<0 ? 0 : -(str.length-dot-1);   // least significant place
+  if(ci<0||ci>=str.length) return lsbExp;
+  if(!/[0-9]/.test(str[ci])) return lsbExp;
+  if(dot<0){
+    return (str.length-1)-ci;          // integer: rightmost = 10^0
+  }
+  if(ci<dot){
+    return (dot-ci)-1;                  // integer part of a decimal
+  }
+  return -(ci-dot);                     // fractional part: first frac = 10^-1
+}
+/* format a value to a fixed number of fractional digits, preserving the
+   leading-dot style (.03) of the reference if it had no integer part. */
+function fmtFixed(val, fracDigits, refStr){
+  let s=val.toFixed(Math.max(0,fracDigits));
+  if(fracDigits>0 && /^-?0\./.test(s) && /^-?\./.test(refStr)){
+    s=s.replace(/^(-?)0\./,'$1.');     // 0.03 -> .03 ; -0.03 -> -.03
+  }
+  return s;
+}
+/* which character index within a .tk-num span is at clientX (using Range rects). */
+function charIndexAtX(span, clientX){
+  const txt=span.firstChild;
+  if(!txt || txt.nodeType!==3) return -1;
+  const n=txt.length;
+  for(let i=0;i<n;i++){
+    const r=document.createRange();
+    r.setStart(txt,i); r.setEnd(txt,i+1);
+    const rect=r.getBoundingClientRect();
+    if(clientX>=rect.left && clientX<=rect.right) return i;
+  }
+  // past the end -> last char
+  return n-1;
+}
+/* detect whether the '-' immediately before pos is a unary minus (part of the
+   number) rather than a binary subtraction operator. */
+function unaryMinusBefore(text,pos){
+  let i=pos-1;
+  while(i>=0 && text[i]===' ') i--;
+  if(i<0 || text[i]!=='-') return -1;
+  let j=i-1;
+  while(j>=0 && text[j]===' ') j--;
+  const pc = j<0 ? '' : text[j];
+  if(j<0 || '+-*/%^<>=!&|?:,('.includes(pc)) return i;  // unary
+  return -1;                                            // binary subtraction
+}
+
+/* Shared number-scrub manager. Window-level listeners (Alt, mousemove, mouseup)
+   are registered exactly ONCE for the whole app; per-textarea wiring only adds a
+   mousedown handler on that editor's highlight <pre>. This avoids the listener
+   leak that occurred when buildUI re-created factor editors repeatedly. */
+const Scrub = (()=>{
+  let altDown=false, drag=null, active=null;   // active = {ta,hiPre,onCommit}
+  const registered=new Set();
+  const setInteractive=(rec,on)=>{
+    rec.hiPre.style.pointerEvents=on?'auto':'none';
+    rec.hiPre.style.zIndex=on?'5':'';
+    rec.ta.style.pointerEvents=on?'none':'';
+    rec.hiPre.classList.toggle('scrub-ready',on);
+  };
+  const setAllInteractive=(on)=>{ registered.forEach(rec=>setInteractive(rec,on)); };
+  window.addEventListener('keydown',e=>{ if(e.key==='Alt'&&!altDown){altDown=true;setAllInteractive(true);} });
+  window.addEventListener('keyup',e=>{ if(e.key==='Alt'&&altDown){altDown=false;if(!drag)setAllInteractive(false);} });
+  window.addEventListener('blur',()=>{altDown=false;if(!drag)setAllInteractive(false);});
+  window.addEventListener('mousemove',e=>{
+    if(!drag)return;
+    const dy=drag.startY-e.clientY;          // up = positive (VSTi convention)
+    let exp=drag.placeExp;
+    if(e.shiftKey)exp+=1;                     // coarser ×10
+    if(e.ctrlKey||e.metaKey)exp-=1;           // finer ÷10
+    const step=Math.pow(10,exp);
+    const deltaUnits=Math.round(dy/4);        // 4px per step
+    let val=drag.baseVal+deltaUnits*step;
+    const fd=Math.max(drag.fracDigits, exp<0?-exp:0);
+    val=parseFloat(val.toFixed(Math.min(8,fd+1)));
+    const newStr=fmtFixed(val, fd, drag.orig);
+    const ta=active.ta;
+    ta.value=ta.value.slice(0,drag.pos)+newStr+ta.value.slice(drag.pos+drag.curLen);
+    drag.curLen=newStr.length;
+    active.onCommit();
+  });
+  window.addEventListener('mouseup',()=>{
+    if(drag){drag=null;document.body.style.cursor='';if(!altDown)setAllInteractive(false);}
+  });
+  return {
+    register(ta, hiPre, onCommit){
+      const rec={ta,hiPre,onCommit};
+      registered.add(rec);
+      hiPre.addEventListener('mousedown',e=>{
+        const tok=e.target.closest('.tk-num');
+        if(!tok)return;
+        e.preventDefault();
+        let pos=parseInt(tok.dataset.pos), len=parseInt(tok.dataset.len);
+        const um=unaryMinusBefore(ta.value,pos);
+        if(um>=0){ len+=pos-um; pos=um; }
+        const orig=ta.value.slice(pos,pos+len);
+        const baseVal=parseFloat(orig);
+        if(!isFinite(baseVal))return;
+        const ci=charIndexAtX(tok, e.clientX);
+        const placeExp=placeExpForDigit(tok.textContent, ci);
+        const dot=orig.indexOf('.');
+        const origFrac = dot<0 ? 0 : (orig.length-dot-1);
+        const fracDigits=Math.max(origFrac, placeExp<0?-placeExp:0);
+        active=rec;
+        drag={pos,baseVal,startY:e.clientY,curLen:len,placeExp,fracDigits,orig};
+        document.body.style.cursor='ns-resize';
+      });
+    }
+  };
+})();
+function attachNumberScrub(ta, hiPre, onCommit){ Scrub.register(ta, hiPre, onCommit); }
+
+function makeEditor(opts){
+  // opts: {textarea, hiPre, layerBox, onChange}
+  // A SHARED editing surface: it opens whichever formula is selected (Base or
+  // a Chain stage). The selected formula's text is the single source of truth;
+  // this editor reads/writes it through a swappable accessor (ed.target).
+  const ed={
+    textarea:opts.textarea, hiPre:opts.hiPre, layerBox:opts.layerBox,
+    onChange:opts.onChange,
+    // target: {get, set, vars, label}. Defaults to the hidden Base textarea.
+    target:{
+      get:()=>opts.textarea.value.trim(),
+      set:v=>{opts.textarea.value=v;},
+      vars:VARS, label:'Base'
+    }
+  };
+  ed.getText=()=>ed.target.get();
+  ed.setText=(s)=>{ed.target.set(s); ed.highlight();};
+  ed.highlight=()=>{
+    // the hidden mirror keeps legacy call sites happy; nothing is shown here
+    if(!ed.hiPre) return;
+    ed.hiPre.innerHTML=highlightCode(ed.getText());
+  };
+  // canonical/effective always refer to the BASE formula (used by preset save,
+  // persistence, rendering) regardless of what the editor currently has open.
+  ed.canonical=()=>opts.textarea.value.trim();
+  ed.effective=()=>opts.textarea.value.trim();
+  ed.syncFromText=()=>{};    // no-op: the text IS the model
+  ed.syncToText=()=>{};
+  ed.apply=()=>{ if(ed.onChange) ed.onChange(); };
+
+  // ---- Layer Editor: free-form multi-line code editor -------------------
+  // Layout: [gutter | inner(active-line + pre + textarea)] inside a scrolling
+  // wrap. The user's own line breaks / indentation are preserved: we never
+  // reformat their text (Shift+Alt+F formats on demand). Only when the formula
+  // changes from OUTSIDE (Basic Input, snippet, preset) is the view re-seeded.
+  const wrap=document.createElement('div'); wrap.className='struct-editor';
+  const gut=document.createElement('div');  gut.className='struct-gutter';
+  const inner=document.createElement('div');inner.className='struct-inner';
+  const actLine=document.createElement('div'); actLine.className='struct-active-line';
+  const pre=document.createElement('pre');  pre.className='struct-pre';
+  const ta=document.createElement('textarea'); ta.className='struct-ta';
+  ta.spellcheck=false; ta.wrap='off';
+  inner.appendChild(actLine); inner.appendChild(pre); inner.appendChild(ta);
+  wrap.appendChild(gut); wrap.appendChild(inner);
+  ed.layerBox.appendChild(wrap);
+  ed.structTa=ta;
+
+  // bracket-match marks for the current caret position
+  const matchMarks=()=>{
+    if(document.activeElement!==ta || ta.selectionStart!==ta.selectionEnd) return null;
+    const v=ta.value, c=ta.selectionStart;
+    let idx=-1;
+    if(c>0&&(v[c-1]==='('||v[c-1]===')')) idx=c-1;
+    else if(v[c]==='('||v[c]===')') idx=c;
+    if(idx<0) return null;
+    const m=findMatchParen(v, idx);
+    return m<0?null:new Set([idx,m]);
+  };
+  const lineHeightPx=()=>{
+    const lh=parseFloat(getComputedStyle(pre).lineHeight);
+    return isFinite(lh)?lh:20;
+  };
+  const hl=()=>{
+    const v=ta.value;
+    let out=addIndentGuides(highlightCode(v, matchMarks()));
+    if(v.endsWith('\n')) out+=' ';
+    pre.innerHTML=out;
+    const lines=v.split('\n').length;
+    if(gut._n!==lines){
+      gut._n=lines;
+      gut.textContent=Array.from({length:lines},(_,i)=>i+1).join('\n');
+    }
+    ta.rows=Math.max(1,lines);
+    // active line bar
+    if(document.activeElement===ta){
+      const row=v.slice(0,ta.selectionStart).split('\n').length-1;
+      const padTop=parseFloat(getComputedStyle(pre).paddingTop)||10;
+      actLine.style.display='block';
+      actLine.style.top=(padTop+row*lineHeightPx())+'px';
+      actLine.style.height=lineHeightPx()+'px';
+    }else actLine.style.display='none';
+  };
+  // flatten to one line and adopt (keeps the user's formatting in the view)
+  const commit=()=>{
+    const flat=unformatFormula(ta.value);
+    if(flat!==ed.getText()){
+      ed.setText(flat);
+      if(typeof syncRowInputs==='function') syncRowInputs();
+      ed.apply(); saveFormulas();
+    }
+  };
+  attachAutocomplete(ta, hl, ()=>ed.target.vars);
+  attachNumberScrub(ta, pre, ()=>{hl(); commit();});
+  ta.addEventListener('input',hl);
+  ta.addEventListener('keyup',hl);         // caret moves (arrows etc.)
+  ta.addEventListener('click',hl);
+  ta.addEventListener('focus',hl);
+  ta.addEventListener('blur',()=>{commit(); hl();});
+  ta.addEventListener('keydown',e=>{
+    if(e.defaultPrevented) return;         // autocomplete popup consumed it
+    // --- Shift+Alt+F: format on demand ---
+    if(e.altKey && e.shiftKey && (e.key==='F'||e.key==='f')){
+      e.preventDefault();
+      edReplaceAll(ta, formatFormula(unformatFormula(ta.value)));
+      hl(); return;
+    }
+    // --- Tab: indent (2 spaces) ---
+    if(e.key==='Tab'){
+      e.preventDefault(); edInsert(ta,'  '); hl(); return;
+    }
+    // --- Enter: auto-indent / brace expansion ---
+    if(e.key==='Enter'&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey){
+      e.preventDefault();
+      const v=ta.value, s=ta.selectionStart;
+      const lineStart=v.lastIndexOf('\n', s-1)+1;
+      const lineEnd=v.indexOf('\n', s); const le=lineEnd<0?v.length:lineEnd;
+      const indent=(/^[ ]*/.exec(v.slice(lineStart)))[0];
+      const prevCh=v.slice(0,s).replace(/[ ]+$/,'').slice(-1);
+      const nextCh=v[ta.selectionEnd];
+      // one level shallower when the next char is a closing paren: the ')'
+      // (or ')*.8', etc.) belongs to the enclosing block, not to the inner one.
+      const outdent=indent.length>=2?indent.slice(0,-2):'';
+      // Locate the innermost '(' on this line whose matching ')' is also on
+      // this line AND encloses the caret. Returns [openIdx, closeIdx] or null.
+      const enclosingParenOnLine=()=>{
+        let d=0;
+        for(let i=s-1;i>=lineStart;i--){
+          const ch=v[i];
+          if(ch===')') d++;
+          else if(ch==='('){
+            if(d===0){                        // '(' encloses the caret
+              let dd=1;
+              for(let j=s;j<le;j++){
+                const c=v[j];
+                if(c==='(') dd++;
+                else if(c===')'){ dd--; if(dd===0) return [i,j]; }
+              }
+              return null;                    // no matching ')' on this line
+            } else d--;
+          }
+        }
+        return null;
+      };
+      if(prevCh==='('&&nextCh===')'){
+        // ( | ) -> open the pair across three lines, caret on the middle one
+        edInsert(ta, '\n'+indent+'  \n'+indent);
+        const pos=s+1+indent.length+2;
+        ta.setSelectionRange(pos,pos);
+      }else{
+        const pair=enclosingParenOnLine();
+        if(pair){
+          // caret sits inside (…). Split the group across three lines:
+          // [before '(']
+          //   left | right          (whichever side is empty is omitted)
+          // )[trailing]
+          const [openIdx, closeIdx]=pair;
+          const before=v.slice(0,openIdx+1);        // includes '('
+          const leftInner=v.slice(openIdx+1, s);    // '(' -> caret
+          const rightInner=v.slice(s, closeIdx);    // caret -> ')'
+          const rest=v.slice(closeIdx);             // ')' onward
+          const innerPad=indent+'  ';
+          let inserted, caret;
+          if(leftInner.length===0 && rightInner.length===0){
+            // ( | ) — empty pair: leave a blank inner line, caret on it
+            inserted='\n'+innerPad+'\n'+indent;
+            caret=before.length+1+innerPad.length;
+          }else if(leftInner.length===0){
+            // (|中身) — caret goes to the start of the content line
+            inserted='\n'+innerPad+rightInner+'\n'+indent;
+            caret=before.length+1+innerPad.length;
+          }else if(rightInner.length===0){
+            // (中身|) — caret goes to the end of the content line
+            inserted='\n'+innerPad+leftInner+'\n'+indent;
+            caret=before.length+1+innerPad.length+leftInner.length;
+          }else{
+            // (中|身) — split into two lines, caret at end of the left line
+            inserted='\n'+innerPad+leftInner+'\n'+innerPad+rightInner+'\n'+indent;
+            caret=before.length+1+innerPad.length+leftInner.length;
+          }
+          ta.value=before+inserted+rest;
+          ta.setSelectionRange(caret,caret);
+        }else if(prevCh==='('){
+          edInsert(ta, '\n'+indent+'  ');
+        }else if(nextCh===')'){
+          edInsert(ta, '\n'+outdent);
+        }else{
+          edInsert(ta, '\n'+indent);
+        }
+      }
+      hl(); return;
+    }
+    // --- Backspace between an empty pair deletes both ---
+    if(e.key==='Backspace'&&ta.selectionStart===ta.selectionEnd){
+      const s=ta.selectionStart;
+      if(s>0&&ta.value[s-1]==='('&&ta.value[s]===')'){
+        e.preventDefault(); edDeleteRange(ta, s-1, s+1); hl(); return;
+      }
+    }
+    // --- typing '(' with a selection wraps it ---
+    if(e.key==='('&&ta.selectionStart!==ta.selectionEnd){
+      e.preventDefault();
+      const s=ta.selectionStart, sel=ta.value.slice(s,ta.selectionEnd);
+      edInsert(ta,'('+sel+')');
+      ta.setSelectionRange(s+1, s+1+sel.length);   // keep the selection inside
+      hl(); return;
+    }
+  });
+
+  // sync the view with the selected formula: if it already represents the same
+  // text, leave the user's formatting untouched; otherwise re-seed it.
+  ed.buildUI=()=>{
+    if(unformatFormula(ta.value)===unformatFormula(ed.getText())){ hl(); return; }
+    ta.value=formatFormula(ed.getText());
+    hl();
+  };
+  ed.commitNow=()=>commit();     // flush the editor's text into its target
+  // re-read the target's text into the view. `force` is used when the row input
+  // is the one driving the change: the Editor may hold focus (e.g. right after
+  // adding a stage) but its content is stale and must follow the model.
+  ed.reseedFromTarget=(force)=>{
+    if(!force && document.activeElement===ta) return;  // don't fight the caret
+    const sel=ta.selectionStart;
+    ta.value=formatFormula(ed.getText());
+    if(force && document.activeElement===ta){
+      const p=Math.min(sel, ta.value.length);
+      ta.setSelectionRange(p,p);
+    }
+    hl();
+  };
+  // open a different formula in this editor. Commits the current one first, so
+  // switching never loses an in-flight edit — but not on the very first open,
+  // when the editor is still empty and would wipe the target.
+  ed.opened=false;
+  ed.openTarget=(t)=>{
+    if(ed.opened) commit();
+    ed.target=t;
+    ta.value=formatFormula(ed.getText());
+    ed.opened=true;
+    hl();
+    setEditorChip(t);
+  };
+  return ed;
+}
+// Editor chip: label + colour theme matching the open formula's kind
+function setEditorChip(t){
+  const lbl=document.getElementById('editTarget');
+  if(!lbl) return;
+  lbl.textContent=t.label;
+  lbl.className='edit-target '+(t.kind||'base');
+}
+
+/* ---- Layer Editor helpers ---- */
+// insert text at the caret via execCommand so the native undo stack survives;
+// fall back to direct value surgery (jsdom / exotic browsers).
+function edInsert(ta, text){
+  ta.focus();
+  let ok=false;
+  try{ ok=document.execCommand && document.execCommand('insertText', false, text); }catch(_){ ok=false; }
+  if(ok) return;
+  const s=ta.selectionStart, e=ta.selectionEnd;
+  ta.value=ta.value.slice(0,s)+text+ta.value.slice(e);
+  ta.selectionStart=ta.selectionEnd=s+text.length;
+}
+function edDeleteRange(ta, from, to){
+  ta.focus();
+  ta.setSelectionRange(from, to);
+  let ok=false;
+  try{ ok=document.execCommand && document.execCommand('delete', false); }catch(_){ ok=false; }
+  if(ok) return;
+  ta.value=ta.value.slice(0,from)+ta.value.slice(to);
+  ta.selectionStart=ta.selectionEnd=from;
+}
+function edReplaceAll(ta, text){
+  ta.focus();
+  ta.setSelectionRange(0, ta.value.length);
+  let ok=false;
+  try{ ok=document.execCommand && document.execCommand('insertText', false, text); }catch(_){ ok=false; }
+  if(ok) return;
+  ta.value=text;
+  ta.selectionStart=ta.selectionEnd=text.length;
+}
+// find the matching paren for the one at index idx, or -1.
+function findMatchParen(v, idx){
+  const ch=v[idx];
+  if(ch==='('){
+    let d=1;
+    for(let j=idx+1;j<v.length;j++){ if(v[j]==='(')d++; else if(v[j]===')'){d--; if(!d)return j;} }
+  }else if(ch===')'){
+    let d=1;
+    for(let j=idx-1;j>=0;j--){ if(v[j]===')')d++; else if(v[j]==='('){d--; if(!d)return j;} }
+  }
+  return -1;
+}
+// wrap each 2-space unit of leading whitespace in a guide span (thin left rule)
+function addIndentGuides(html){
+  return html.replace(/(^|\n)( {2,})/g,(m,nl,sp)=>
+    nl+'<span class="ig">  </span>'.repeat(sp.length>>1)+' '.repeat(sp.length&1));
+}
+
+/* ===== formula pretty-printer (Layer Editor) =====
+   Formats a one-line formula as indented multi-line code:
+   - each top-level +/- term on its own line
+   - a parenthesis group (bare or function call) whose inner has 2+ top-level
+     terms and isn't trivially short breaks onto indented lines
+   Flattening (unformat) just strips whitespace, so format/unformat round-trips
+   exactly. */
+
+// split a term body into [{t:'text',s} | {t:'group',head,inner}] segments.
+// head includes a preceding identifier ('sin(') for function calls.
+// unbalanced '(' is kept as plain text (defensive while typing).
+function parseSegments(body){
+  const segs=[]; let cur=''; let i=0;
+  while(i<body.length){
+    const ch=body[i];
+    if(ch==='('){
+      let d=1,j=i+1;
+      while(j<body.length&&d>0){ if(body[j]==='(')d++; else if(body[j]===')')d--; j++; }
+      if(d!==0){ cur+=ch; i++; continue; }
+      const m=/([A-Za-z_][A-Za-z0-9_]*)\s*$/.exec(cur);
+      let head='(', pre=cur;
+      if(m){ head=m[1]+'('; pre=cur.slice(0,m.index); }
+      if(pre) segs.push({t:'text',s:pre});
+      segs.push({t:'group',head,inner:body.slice(i+1,j-1)});
+      cur=''; i=j;
+    }else{ cur+=ch; i++; }
+  }
+  if(cur) segs.push({t:'text',s:cur});
+  return segs;
+}
+// break a group onto its own lines if it has 2+ top-level terms and isn't tiny
+function groupNeedsBreak(inner){
+  return splitTopLevelTerms(inner).length>1 && inner.length>16;
+}
+function formatFormula(src){
+  if(!src||!src.trim()) return '';
+  return fmtBlock(src.trim(), 0);
+}
+function fmtBlock(src, depth){
+  const pad='  '.repeat(depth);
+  const lines=[];
+  splitTopLevelTerms(src).forEach((t,ti)=>{
+    let line=pad+(ti===0?(t.sign==='-'?'-':''):t.sign);
+    const segs=parseSegments(t.body);
+    segs.forEach(sg=>{
+      if(sg.t==='text'){ line+=sg.s; }
+      else if(groupNeedsBreak(sg.inner)){
+        // opening: end the current line with the head '(' (or 'sin(')
+        lines.push(line+sg.head);
+        // inner block, one level deeper
+        lines.push(fmtBlock(sg.inner, depth+1));
+        // closing ')' sits on its OWN line, aligned with the opening line.
+        // anything after it (e.g. '*.8', '^2') starts a fresh continuation
+        // line at the same depth, so the bracket block stands alone.
+        line=pad+')';
+        lines.push(line);
+        line=pad;                       // continuation for trailing text
+      }else{
+        line+=sg.head+sg.inner+')';
+      }
+    });
+    // push the trailing line only if it carries content beyond bare indent
+    if(line.trim()!=='' ) lines.push(line);
+    else if(!segs.some(s=>s.t==='group'&&groupNeedsBreak(s.inner))) lines.push(line);
+  });
+  // drop blank continuation lines that ended up empty
+  return lines.filter((l,i)=> l.trim()!=='' || i===0).join('\n');
+}
+// flatten formatted text back to the canonical one-line formula
+function unformatFormula(s){ return s.replace(/\s+/g,''); }
+
+let AMP;                 // base editor instance
+
+/* ============ wiring ============ */
+const noteEl=document.getElementById('note'), scanEl=document.getElementById('scan');
+const errEl=document.getElementById('err'), modeEl=document.getElementById('modebadge');
+const framesEl=document.getElementById('frames');
+
+/* shared semantic highlighter: returns HTML for a code string.
+   colours bracket depth (p1..p6), variables (q/y/z/x/w), functions, numbers,
+   operators, constants. unmatched ')' flagged as error. */
+const HL_FUNCS=new Set(FN_TABLE.map(f=>f.name).concat(RAND_FNS));
+const HL_VARS=new Set([...VARS,'p','in']);
+const HL_CONSTS=new Set(Object.keys(CONSTS));
+function highlightCode(s, markParens){
+  // markParens: optional Set of source indices of '(' / ')' chars to spotlight
+  // (used by the Layer Editor for bracket-match highlighting).
+  let depth=0, out='', maxDepth=6, i=0;
+  const esc=str=>str.replace(/[<>&]/g,m=>(m==='<'?'&lt;':m==='>'?'&gt;':'&amp;'));
+  const mp=idx=>markParens&&markParens.has(idx);
+  while(i<s.length){
+    const ch=s[i];
+    if(ch==='('){
+      depth++;
+      out+='<span class="p'+(((depth-1)%maxDepth)+1)+'">'+(mp(i)?'<span class="mp">(</span>':'(');
+      i++; continue;
+    }
+    if(ch===')'){
+      if(depth>0){out+=(mp(i)?'<span class="mp">)</span>':')')+'</span>';depth--}
+      else out+='<span class="err">'+(mp(i)?'<span class="mp">)</span>':')')+'</span>';
+      i++; continue;
+    }
+    if(/[0-9.]/.test(ch)){
+      let j=i; while(j<s.length&&/[0-9.]/.test(s[j]))j++;
+      out+='<span class="tk-num" data-pos="'+i+'" data-len="'+(j-i)+'">'+s.slice(i,j)+'</span>'; i=j; continue;
+    }
+    if(/[a-zA-Z_]/.test(ch)){
+      let j=i; while(j<s.length&&/[a-zA-Z0-9_]/.test(s[j]))j++;
+      const w=s.slice(i,j), lw=w.toLowerCase();
+      let cls='tk-id';
+      if(HL_VARS.has(lw))cls='tk-var';
+      else if(HL_FUNCS.has(lw))cls='tk-fn';
+      else if(HL_CONSTS.has(lw))cls='tk-const';
+      out+='<span class="'+cls+'">'+w+'</span>'; i=j; continue;
+    }
+    if('+-*/%^<>=!&|?:,'.includes(ch)){
+      let j=i; while(j<s.length&&'+-*/%^<>=!&|?:,'.includes(s[j]))j++;
+      out+='<span class="tk-op">'+esc(s.slice(i,j))+'</span>'; i=j; continue;
+    }
+    out+=esc(ch); i++;
+  }
+  while(depth>0){out+='</span>';depth--}
+  return out;
+}
+function updateCount(){
+  // counts the AMPLITUDE formula only: it's what gets pasted into Serum's
+  // Formula field (which has a length limit). Phase is export-only, never pasted.
+  const len=AMP.canonical().trim().length;
+  const cc=document.getElementById('charcount');
+  cc.textContent=len+' chars';
+  cc.style.color=len>100?'#ffb05c':'var(--faint)';
+  cc.title=len>100?'長い式はSerum側のFormula欄で途中で切れる可能性があります':'Serum Formula欄に直貼りするBase式の文字数';
+}
+
+function render(){
+  const baseSrc=AMP.effective();
+  errEl.textContent='';
+  if(!baseSrc||!baseSrc.trim()){errEl.textContent='Base式を入力してください';return}
+  try{
+    const fc=parseInt(framesEl.value);
+    frameCount=(isFinite(fc)&&fc>0)?fc:64;
+    const res=generate(baseSrc, CHAIN);
+    table=res.table; spectra=res.spectra; phases=res.phases; isSpectral=res.isSpectral;
+    posEl.max=Math.max(0,table.length-1);
+    if(parseInt(posEl.value)>table.length-1)posEl.value=0;
+    document.getElementById('framecountlbl').textContent='× 2048';
+    const nStages=CHAIN.filter(s=>!s.mute&&s.src.trim()).length;
+    modeEl.innerHTML=(isSpectral
+      ?'Base: <b>Spectral(加算合成)</b> — q により倍音振幅を直接指定(FFTビン 1–512)'
+      :'Base: <b>Time(波形描画)</b> — x / w により1サイクル波形を直接プロット')
+      +(nStages?` / Chain: <b>${nStages} stage${nStages>1?'s':''}</b>`:'');
+    redraw();
+  }catch(e){errEl.textContent='⚠ '+e.message}
+}
+
+/* build the base editor instance */
+AMP=makeEditor({
+  textarea:document.getElementById('formula'),
+  hiPre:document.getElementById('fhi'),
+  layerBox:document.getElementById('advLayers'),
+  onChange:()=>{updateCount();render();}
+});
+
+/* ===== effect chain: [{type:'filter'|'phase', src, mute}] ===== */
+let CHAIN=[];
+
+/* ===== selection: which formula the shared Editor has open =====
+   SEL = {kind:'base'} | {kind:'stage', i:index}. Base always exists, so it is
+   the default and the fallback when a stage disappears. */
+let SEL={kind:'base'};
+
+const BASE_TARGET={
+  get:()=>document.getElementById('formula').value.trim(),
+  set:v=>{document.getElementById('formula').value=v;},
+  vars:VARS, label:'Base', kind:'base',
+  select:()=>selectTarget({kind:'base'})
+};
+function stageTarget(i){
+  const st=CHAIN[i];
+  return {
+    get:()=>st.src,
+    set:v=>{st.src=v;},
+    vars: st.type==='filter'?IN_VARS:PHASE_VARS,
+    label:'Stage '+(i+1)+' — '+(st.type==='filter'?'Filter':'Phase'),
+    kind: st.type,
+    select:()=>selectTarget({kind:'stage', i})
+  };
+}
+function selectTarget(sel){
+  SEL=sel;
+  AMP.openTarget(sel.kind==='base'?BASE_TARGET:stageTarget(sel.i));
+  markSelection();
+}
+function markSelection(){
+  const bs=document.getElementById('baseSummary');
+  if(bs){ const on=SEL.kind==='base'; bs.classList.toggle('sel',on); bs.dataset.sel=on?'1':'0'; }
+  document.querySelectorAll('#chainList .summary-row').forEach(r=>{
+    const on=SEL.kind==='stage' && +r.dataset.idx===SEL.i;
+    r.classList.toggle('sel',on); r.dataset.sel=on?'1':'0';
+  });
+}
+
+/* ===== inline one-line input for a summary row =====
+   A row shows its formula as highlighted text. When the row is the selected
+   one, the overlaid textarea becomes live: typing edits the formula directly
+   (the old "Basic Input" behaviour) and stays in sync with the Editor below. */
+function makeSummaryInput(row, target, placeholder){
+  const box=document.createElement('div'); box.className='summary-input';
+  const pre=document.createElement('pre'); pre.className='summary-code';
+  const ta=document.createElement('textarea'); ta.className='summary-ta';
+  ta.spellcheck=false; ta.rows=1; ta.wrap='off';
+  ta.placeholder=placeholder||'';
+  box.appendChild(pre); box.appendChild(ta);
+  const hl=()=>{
+    const v=ta.value;
+    pre.innerHTML=v.trim()?highlightCode(v)
+      :'<span class="placeholder">'+(placeholder||'')+'</span>';
+    pre.scrollLeft=ta.scrollLeft;
+  };
+  const sync=()=>{ ta.value=target.get(); hl(); };
+  // live edit -> model -> Editor + render (debounced save)
+  const live=()=>{
+    target.set(ta.value.trim());
+    hl();
+    // if the Editor has this same formula open, keep it in step. stageTarget()
+    // returns a fresh object each call, so compare by label, not by reference.
+    if(AMP.target && AMP.target.label===target.label) AMP.reseedFromTarget(true);
+    render(); saveFormulasDebounced();
+  };
+  attachAutocomplete(ta, ()=>{live();}, target.vars);
+  attachNumberScrub(ta, pre, live);
+  ta.addEventListener('input',live);
+  ta.addEventListener('scroll',hl);
+  ta.addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&!e.shiftKey){
+      e.preventDefault();
+      // commit + re-render WITHOUT rebuilding the row DOM (that would destroy
+      // this very input while the caret is in it).
+      target.set(ta.value.trim());
+      hl();
+      if(AMP.target && AMP.target.label===target.label) AMP.reseedFromTarget(true);
+      render(); saveFormulas();
+    }
+  });
+  ta.addEventListener('blur',()=>{ saveFormulas(); });
+  // Focusing a row's input selects that row — but WITHOUT going through a
+  // synthetic click (which would re-enter selectTarget, re-commit the editor
+  // and rebuild this very DOM node out from under the caret).
+  ta.addEventListener('focus',()=>{
+    if(row.dataset.sel==='1') return;              // already the selected row
+    if(typeof target.select==='function') target.select();
+  });
+  sync();
+  row.appendChild(box);
+  return {sync, ta, hl};
+}
+let BASE_INPUT=null;
+function buildBaseSummary(){
+  const row=document.getElementById('baseSummary');
+  if(!BASE_INPUT){
+    const old=document.getElementById('baseSummaryCode');
+    if(old) old.remove();
+    BASE_INPUT=makeSummaryInput(row, BASE_TARGET, '式が空です');
+    row.onclick=e=>{ if(e.target.tagName!=='TEXTAREA') selectTarget({kind:'base'}); };
+    row.addEventListener('keydown',e=>{
+      if((e.key==='Enter'||e.key===' ')&&e.target===row){e.preventDefault();selectTarget({kind:'base'});}
+    });
+  }else BASE_INPUT.sync();
+  markSelection();
+}
+
+/* ===== Chain: read-only summary rows + stage ops ===== */
+function makeStageUI(stage, idx){
+  const row=document.createElement('div');
+  row.className='summary-row'+(stage.mute?' muted':'');
+  row.dataset.idx=idx;
+  row.tabIndex=0; row.setAttribute('role','button');
+  row.title='クリックで Editor に開く · 直接編集も可';
+  row.draggable=false;                 // enabled only while grabbing the handle
+  // drag handle (drag starts here so text selection in the input still works)
+  const grip=document.createElement('span');
+  grip.className='drag-handle'; grip.innerHTML='<i class="fa-solid fa-grip-vertical"></i>';
+  grip.title='ドラッグで並べ替え';
+  grip.addEventListener('mousedown',()=>{row.draggable=true;});
+  grip.addEventListener('mouseup',()=>{row.draggable=false;});
+  row.appendChild(grip);
+  const badge=document.createElement('span');
+  badge.className='summary-badge '+stage.type;
+  badge.textContent=stage.type==='filter'?'Filter':'Phase';
+  row.appendChild(badge);
+  const ph=stage.type==='filter'?'例: sin(in*pi*(1+2*y))':'例: .005*p^2';
+  makeSummaryInput(row, stageTarget(idx), ph);
+  // ops: mute / delete (reordering is drag & drop now)
+  const ops=document.createElement('div');ops.className='chain-ops';
+  const stop=fn=>e=>{e.stopPropagation();fn();};
+  const mute=document.createElement('button');
+  mute.className='adv-btn adv-op mute'+(stage.mute?' on-mute':'');
+  mute.textContent='Mute'; mute.title='Mute(このステージをバイパス)';
+  mute.onclick=stop(()=>{
+    stage.mute=!stage.mute;
+    // toggle in place — rebuilding the row would drop an in-progress edit
+    row.classList.toggle('muted', stage.mute);
+    mute.classList.toggle('on-mute', stage.mute);
+    saveFormulas(); render();
+  });
+  ops.appendChild(mute);
+  const del=document.createElement('button');
+  del.className='adv-btn adv-del'; del.innerHTML='<i class="fa-solid fa-xmark"></i>'; del.title='削除';
+  del.onclick=stop(()=>{
+    AMP.commitNow();                   // flush edits before indices shift
+    CHAIN.splice(idx,1);
+    if(SEL.kind==='stage'){
+      if(SEL.i===idx) SEL={kind:'base'};            // deleted the open one
+      else if(SEL.i>idx) SEL.i--;                   // indices shifted
+    }
+    buildChainUI(); saveFormulas(); render();
+    repointEditor();                   // re-open without re-committing
+  });
+  ops.appendChild(del);
+  row.appendChild(ops);
+  const open=()=>selectTarget({kind:'stage', i:idx});
+  row.onclick=e=>{ if(e.target.tagName!=='TEXTAREA') open(); };
+  row.addEventListener('keydown',e=>{
+    if((e.key==='Enter'||e.key===' ')&&e.target===row){e.preventDefault();open();}
+  });
+  // ---- drag & drop reordering ----
+  row.addEventListener('dragstart',e=>{
+    DRAG_FROM=idx;
+    row.classList.add('dragging');
+    e.dataTransfer.effectAllowed='move';
+    try{ e.dataTransfer.setData('text/plain', String(idx)); }catch(_){}
+  });
+  row.addEventListener('dragend',()=>{ DRAG_FROM=-1; clearDropMarks(); row.classList.remove('dragging'); row.draggable=false; });
+  row.addEventListener('dragover',e=>{
+    if(DRAG_FROM<0 || DRAG_FROM===idx) return;
+    e.preventDefault(); e.dataTransfer.dropEffect='move';
+    const r=row.getBoundingClientRect();
+    const after=(e.clientY-r.top)>r.height/2;
+    clearDropMarks();
+    row.classList.add(after?'drop-after':'drop-before');
+  });
+  row.addEventListener('dragleave',()=>{ row.classList.remove('drop-before','drop-after'); });
+  row.addEventListener('drop',e=>{
+    e.preventDefault(); e.stopPropagation();
+    if(DRAG_FROM<0 || DRAG_FROM===idx){ clearDropMarks(); return; }
+    const r=row.getBoundingClientRect();
+    const after=(e.clientY-r.top)>r.height/2;
+    let to=idx+(after?1:0);
+    if(DRAG_FROM<to) to--;                          // account for the removal
+    moveStage(DRAG_FROM, to);
+    DRAG_FROM=-1; clearDropMarks();
+  });
+  return row;
+}
+let DRAG_FROM=-1;
+function clearDropMarks(){
+  document.querySelectorAll('#chainList .summary-row')
+    .forEach(r=>r.classList.remove('drop-before','drop-after'));
+}
+// Re-open whatever SEL now points at, WITHOUT committing the editor's current
+// text first — used after the CHAIN indices have already shifted (move/delete),
+// where a commit would write stale text into the wrong stage.
+function repointEditor(){
+  AMP.target = SEL.kind==='base' ? BASE_TARGET : stageTarget(SEL.i);
+  AMP.structTa.value = formatFormula(AMP.getText());
+  setEditorChip(AMP.target);
+  markSelection();
+}
+// move a stage, keeping the Editor pointed at the same formula it had open
+function moveStage(from, to){
+  if(from===to || from<0 || to<0 || to>=CHAIN.length) return;
+  AMP.commitNow();                     // flush in-flight edit before indices move
+  const openSrc = SEL.kind==='stage' ? CHAIN[SEL.i] : null;
+  const [st]=CHAIN.splice(from,1);
+  CHAIN.splice(to,0,st);
+  if(openSrc){                                     // re-find the open stage
+    const ni=CHAIN.indexOf(openSrc);
+    SEL = ni>=0 ? {kind:'stage', i:ni} : {kind:'base'};
+  }
+  buildChainUI(); saveFormulas(); render();
+  repointEditor();
+}
+// re-point the Editor at whatever SEL now refers to (after add/move/delete)
+function resyncSelection(){ selectTarget(SEL); }
+
+function buildChainUI(){
+  const box=document.getElementById('chainList');
+  box.innerHTML='';
+  if(!CHAIN.length){
+    const em=document.createElement('div');em.className='chain-empty';
+    em.textContent='ステージなし — Base波形がそのまま出力されます。';
+    box.appendChild(em);
+    markSelection();
+    return;
+  }
+  const conn=label=>{
+    const c=document.createElement('div');c.className='chain-conn';
+    c.innerHTML='<i class="fa-solid fa-arrow-down"></i>'+(label?'<span class="chain-conn-label">'+label+'</span>':'');
+    return c;
+  };
+  box.appendChild(conn('Base'));
+  CHAIN.forEach((s,i)=>{
+    box.appendChild(makeStageUI(s,i));
+    box.appendChild(conn(i===CHAIN.length-1?'Out':''));
+  });
+  markSelection();
+}
+const addStage=type=>{
+  CHAIN.push({type,src:'',mute:false});
+  buildChainUI(); saveFormulas();
+  selectTarget({kind:'stage', i:CHAIN.length-1});   // open the new stage
+  AMP.structTa.focus();
+};
+document.getElementById('addFilterStage').onclick=()=>addStage('filter');
+document.getElementById('addPhaseStage').onclick=()=>addStage('phase');
+
+/* Refresh (button): re-evaluate and refresh every view. Uses the light row
+   sync — rebuilding the row DOM here would destroy an input the user may be
+   typing into. */
+function refreshActive(){
+  AMP.buildUI();
+  syncRowInputs();
+  updateCount(); render();
+  saveFormulas();
+}
+document.getElementById('refreshBtn').onclick=refreshActive;
+
+document.getElementById('reseed').onclick=()=>{SEED=(Math.random()*0xFFFFFFFF)>>>0;render();};
+
+/* ===== preset: Save/Load/Share current Base + Chain =====
+   The name field is the download filename and is filled from the file/URL on
+   load. Save/Load use a JSON file; Share encodes the same payload into the URL
+   hash (#p=<base64url>). */
+function sanitizeFilename(s){
+  return (s||'').trim().replace(/[^\w\-. ]+/g,'_').replace(/\s+/g,'_').slice(0,80);
+}
+function presetPayload(){
+  const name=document.getElementById('presetName').value.trim();
+  return {
+    format:'formula-lab.preset', formatVersion:PRESET_FORMAT_VERSION,
+    name: name||undefined,
+    base: AMP.canonical(),
+    chain: toStoredChain(CHAIN)
+  };
+}
+/* base64url over UTF-8 (no external deps). */
+function b64urlEncode(str){
+  const bytes=new TextEncoder().encode(str);
+  let bin=''; for(const b of bytes) bin+=String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function b64urlDecode(s){
+  s=s.replace(/-/g,'+').replace(/_/g,'/');
+  while(s.length%4) s+='=';
+  const bin=atob(s);
+  const bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+const URL_SAFE_LIMIT=2000;   // practical safe URL length across browsers/servers
+
+function exportPreset(){
+  const name=document.getElementById('presetName').value.trim();
+  const fname=(sanitizeFilename(name)||'formula-lab-preset')+'.formula.json';
+  const blob=new Blob([JSON.stringify(presetPayload(),null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=fname;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function sharePreset(){
+  const encoded=b64urlEncode(JSON.stringify(presetPayload()));
+  const shareUrl=location.origin+location.pathname+'#p='+encoded;
+  if(shareUrl.length>URL_SAFE_LIMIT){
+    errEl.textContent='⚠ 共有URLが長すぎます('+shareUrl.length+'字)。Save(JSONファイル)をご利用ください';
+    return;
+  }
+  // reflect into the address bar without adding a history entry
+  history.replaceState(null,'','#p='+encoded);
+  const btn=document.getElementById('presetShare');
+  const done=(ok)=>{ btn.innerHTML='<i class="fa-solid fa-'+(ok?'check':'link')+'"></i>';
+    if(ok) setTimeout(()=>btn.innerHTML='<i class="fa-solid fa-link"></i>',1400); };
+  try{ await navigator.clipboard.writeText(shareUrl); done(true); }
+  catch(_){ done(false); }   // clipboard blocked: URL is still in the address bar
+}
+// parse + validate a preset object; returns {base, chain, name} or null
+function parsePreset(text){
+  let data;
+  try{ data=JSON.parse(text); }catch(e){ return null; }
+  if(!data || typeof data!=='object') return null;
+  if(typeof data.base!=='string' || !data.base.trim()) return null;
+  const chain=fromStoredChain(data.chain);
+  return {base:data.base, chain, name:typeof data.name==='string'?data.name:''};
+}
+// read a preset from the URL hash (#p=...). Returns parsed preset or null.
+function presetFromHash(){
+  const m=/[#&]p=([^&]+)/.exec(location.hash);
+  if(!m) return null;
+  try{ return parsePreset(b64urlDecode(m[1])); }catch(e){ return null; }
+}
+function applyPreset(p){
+  document.getElementById('formula').value=p.base;
+  CHAIN=p.chain;
+  SEL={kind:'base'};
+  selectTarget(SEL);                  // Editor re-opens Base with the new text
+  buildBaseSummary(); buildChainUI();
+  updateCount(); render(); saveFormulas();
+}
+// refresh the summary rows from the current model (full rebuild)
+function refreshSummaries(){ buildBaseSummary(); buildChainUI(); }
+// light sync: update the row inputs' text in place (keeps DOM & focus)
+function syncRowInputs(){
+  if(BASE_INPUT) BASE_INPUT.sync();
+  document.querySelectorAll('#chainList .summary-row').forEach(r=>{
+    const i=+r.dataset.idx, t=r.querySelector('.summary-ta');
+    if(t && CHAIN[i] && document.activeElement!==t){
+      t.value=CHAIN[i].src;
+      const pre=r.querySelector('.summary-code');
+      if(pre) pre.innerHTML=CHAIN[i].src.trim()?highlightCode(CHAIN[i].src)
+        :'<span class="placeholder">'+(CHAIN[i].type==='filter'?'例: sin(in*pi*(1+2*y))':'例: .005*p^2')+'</span>';
+    }
+  });
+}
+document.getElementById('presetSave').onclick=exportPreset;
+document.getElementById('presetShare').onclick=sharePreset;
+document.getElementById('presetLoad').onclick=()=>document.getElementById('presetImportFile').click();
+document.getElementById('presetImportFile').onchange=function(){
+  const file=this.files&&this.files[0];
+  if(!file){ return; }
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const p=parsePreset(String(reader.result));
+    if(!p){ errEl.textContent='⚠ 有効な preset JSON ではありません(base 必須)'; return; }
+    applyPreset(p);
+    // fill the name field: prefer the preset's stored name, else the filename
+    const nm=p.name || file.name.replace(/\.formula\.json$/i,'').replace(/\.json$/i,'');
+    document.getElementById('presetName').value=nm;
+  };
+  reader.readAsText(file);
+  this.value='';   // reset so the same file can be re-selected
+};
+
+
+/* ===== snippet dictionary modal (list / add / edit / delete) ===== */
+const snippetsModal=document.getElementById('snippetsModal');
+let snipEditIndex=-1;   // -1 = adding new; >=0 = editing existing
+
+function snipFormHTML(s){
+  const v=k=>s&&s[k]?String(s[k]).replace(/"/g,'&quot;'):'';
+  const curCat=(s&&s.category)||'spectrum';
+  const opts=SNIPPET_CATEGORIES.map(c=>'<option value="'+c+'"'+(c===curCat?' selected':'')+'>'+c+'</option>').join('');
+  return '<div class="snip-form">'
+    +'<div class="snip-field"><label>名前</label><input id="snipName" type="text" placeholder="例: mytilt" value="'+v('label')+'"></div>'
+    +'<div class="snip-field"><label>カテゴリ</label><select id="snipCategory">'+opts+'</select></div>'
+    +'<div class="snip-field snip-field-wide"><label>式</label><input id="snipInsert" type="text" spellcheck="false" placeholder="例: min(1,8/q)^.5" value="'+v('insert')+'"></div>'
+    +'<div class="snip-form-actions">'
+      +'<button class="btn" id="snipCancel">キャンセル</button>'
+      +'<button class="btn primary" id="snipSave">'+(snipEditIndex>=0?'更新':'追加')+'</button>'
+    +'</div>'
+    +'<div class="snip-form-err" id="snipFormErr"></div>'
+  +'</div>';
+}
+
+function renderSnippetsModal(){
+  const body=document.getElementById('snippetsBody');
+  let html='';
+  // --- add/edit form ---
+  if(snipEditIndex===-2){            // -2 = form hidden, show "add new" trigger
+    html+='<button class="btn snip-add-btn" id="snipAddNew"><i class="fa-solid fa-plus"></i> 新しいスニペットを追加</button>';
+  }else{
+    html+=snipFormHTML(snipEditIndex>=0?userSnippets[snipEditIndex]:null);
+  }
+  // --- list, grouped by category ---
+  if(!userSnippets.length){
+    html+='<div class="modal-empty">スニペットがありません。上のフォームから追加できます。</div>';
+  }else{
+    const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    // index entries by category, preserving original indices for edit/delete
+    const byCat={};
+    userSnippets.forEach((s,i)=>{ const c=s.category||'spectrum'; (byCat[c]||(byCat[c]=[])).push(i); });
+    // show known categories in canonical order, then any unknown ones
+    const cats=SNIPPET_CATEGORIES.filter(c=>byCat[c]).concat(Object.keys(byCat).filter(c=>!SNIPPET_CATEGORIES.includes(c)));
+    cats.forEach(c=>{
+      html+='<div class="snip-cat-group"><div class="snip-cat-head">'+esc(c)+'</div><div class="snip-list">';
+      byCat[c].forEach(i=>{
+        const s=userSnippets[i];
+        html+='<div class="snip-row'+(i===snipEditIndex?' editing':'')+'">'
+          +'<div class="snip-meta"><span class="snip-name">'+esc(s.label)+'</span></div>'
+          +'<code class="snip-code">'+esc(s.insert)+'</code>'
+          +'<div class="snip-row-actions">'
+            +'<button class="adv-btn snip-edit" data-i="'+i+'" title="編集"><i class="fa-solid fa-pen"></i></button>'
+            +'<button class="adv-btn adv-del snip-del" data-i="'+i+'" title="削除"><i class="fa-solid fa-xmark"></i></button>'
+          +'</div></div>';
+      });
+      html+='</div></div>';
+    });
+  }
+  body.innerHTML=html;
+  wireSnippetsModal();
+}
+
+function wireSnippetsModal(){
+  const body=document.getElementById('snippetsBody');
+  const addNew=body.querySelector('#snipAddNew');
+  if(addNew) addNew.onclick=()=>{ snipEditIndex=-1; renderSnippetsModal(); };
+  const save=body.querySelector('#snipSave');
+  if(save){
+    const cancel=body.querySelector('#snipCancel');
+    const errEl=body.querySelector('#snipFormErr');
+    cancel.onclick=()=>{ snipEditIndex=-2; renderSnippetsModal(); };
+    save.onclick=()=>{
+      const name=body.querySelector('#snipName').value.trim();
+      const category=body.querySelector('#snipCategory').value;
+      const insert=body.querySelector('#snipInsert').value;
+      if(!name){ errEl.textContent='名前を入力してください'; return; }
+      if(!/^[A-Za-z][A-Za-z0-9_]*$/.test(name)){ errEl.textContent='名前は英字で始まる英数字/アンダースコアのみ(補完で打てる形)'; return; }
+      if(!insert.trim()){ errEl.textContent='式を入力してください'; return; }
+      // name collision check (excluding the row being edited)
+      const dup=userSnippets.findIndex((s,idx)=>s.label===name && idx!==snipEditIndex);
+      if(dup>=0){ errEl.textContent='同名のスニペットが既にあります'; return; }
+      const entry={label:name, category, insert};
+      if(snipEditIndex>=0){
+        // preserve any sel/caret from the original (advanced placeholder info)
+        const old=userSnippets[snipEditIndex];
+        if(old.sel) entry.sel=old.sel; if(old.caret!=null) entry.caret=old.caret;
+        userSnippets[snipEditIndex]=entry;
+      }else{
+        userSnippets.push(entry);
+      }
+      saveUserSnippets(); refreshCompletions();
+      snipEditIndex=-2; renderSnippetsModal();
+    };
+  }
+  body.querySelectorAll('.snip-edit').forEach(b=>{
+    b.onclick=()=>{ snipEditIndex=+b.dataset.i; renderSnippetsModal(); };
+  });
+  body.querySelectorAll('.snip-del').forEach(b=>{
+    b.onclick=()=>{
+      const i=+b.dataset.i;
+      userSnippets.splice(i,1);
+      if(snipEditIndex===i) snipEditIndex=-2;
+      else if(snipEditIndex>i) snipEditIndex--;
+      saveUserSnippets(); refreshCompletions();
+      renderSnippetsModal();
+    };
+  });
+}
+
+function openSnippets(){ snipEditIndex=-2; renderSnippetsModal(); snippetsModal.style.display='flex'; }
+function closeSnippets(){ snippetsModal.style.display='none'; }
+document.getElementById('snippetsBtn').onclick=openSnippets;
+document.getElementById('snippetsClose').onclick=closeSnippets;
+snippetsModal.addEventListener('mousedown',e=>{ if(e.target===snippetsModal) closeSnippets(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && snippetsModal.style.display!=='none') closeSnippets(); });
+
+/* ----- snippet JSON export / import ----- */
+// export: serialise the dictionary to a downloadable JSON file
+function exportSnippets(){
+  const clean=userSnippets.map(s=>{
+    const o={label:s.label, category:s.category||'spectrum', insert:s.insert};
+    if(Array.isArray(s.sel)) o.sel=s.sel;
+    if(s.caret!=null) o.caret=s.caret;
+    return o;
+  });
+  const payload={format:'formula-lab.snippets', version:1, snippets:clean};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download='formula-lab-snippets.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+// validate + normalise a single incoming entry; returns null if invalid
+function normalizeImportedSnippet(s){
+  if(!s||typeof s!=='object') return null;
+  const label=typeof s.label==='string'?s.label.trim():'';
+  const insert=typeof s.insert==='string'?s.insert:'';
+  if(!/^[A-Za-z][A-Za-z0-9_]*$/.test(label)) return null;  // must be a typable identifier
+  if(!insert.trim()) return null;
+  const rawCat = s.category==='filter' ? 'additive' : s.category;   // legacy alias
+  const category=SNIPPET_CATEGORIES.includes(rawCat)?rawCat:'spectrum';  // fallback
+  const o={label, category, insert};
+  if(Array.isArray(s.sel)&&s.sel.length===2&&s.sel.every(n=>Number.isFinite(n))) o.sel=[s.sel[0],s.sel[1]];
+  if(Number.isFinite(s.caret)) o.caret=s.caret;
+  return o;
+}
+// import: accept either {snippets:[...]} envelope or a bare array; merge by name
+// (same-name entries overwrite, new ones are appended). Returns a summary.
+function importSnippets(text){
+  let data;
+  try{ data=JSON.parse(text); }catch(e){ return {ok:false, msg:'JSONとして解析できませんでした'}; }
+  const arr = Array.isArray(data) ? data : (data && Array.isArray(data.snippets) ? data.snippets : null);
+  if(!arr) return {ok:false, msg:'スニペット配列が見つかりません(配列 または {snippets:[...]})'};
+  let added=0, updated=0, skipped=0;
+  arr.forEach(raw=>{
+    const s=normalizeImportedSnippet(raw);
+    if(!s){ skipped++; return; }
+    const i=userSnippets.findIndex(u=>u.label===s.label);
+    if(i>=0){ userSnippets[i]=s; updated++; }
+    else { userSnippets.push(s); added++; }
+  });
+  saveUserSnippets(); refreshCompletions();
+  return {ok:true, added, updated, skipped};
+}
+document.getElementById('snipExport').onclick=exportSnippets;
+document.getElementById('snipImport').onclick=()=>document.getElementById('snipImportFile').click();
+document.getElementById('snipImportFile').onchange=function(){
+  const file=this.files&&this.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const res=importSnippets(String(reader.result));
+    const body=document.getElementById('snippetsBody');
+    if(res.ok){
+      snipEditIndex=-2; renderSnippetsModal();
+      // show a transient summary at the top of the body
+      const note=document.createElement('div');
+      note.className='snip-import-note';
+      note.textContent=`インポート完了: ${res.added}件追加 / ${res.updated}件更新`+(res.skipped?` / ${res.skipped}件スキップ(無効)`:'');
+      body.prepend(note);
+      setTimeout(()=>note.remove(),4000);
+    }else{
+      const err=document.createElement('div');
+      err.className='snip-import-note err';
+      err.textContent='インポート失敗: '+res.msg;
+      body.prepend(err);
+      setTimeout(()=>err.remove(),5000);
+    }
+  };
+  reader.readAsText(file);
+  this.value='';   // reset so the same file can be re-selected
+};
+document.getElementById('zoom').onchange=redraw;
+framesEl.onchange=render;
+posEl.oninput=redraw;
+document.getElementById('export').onclick=exportWav;
+document.getElementById('exportpng').onclick=exportPng;
+
+document.getElementById('play').onclick=function(){
+  playing=!playing;
+  if(playing){startAudio();this.textContent='■ Stop'}
+  else{stopAudio();this.textContent='▶ Play'}
+};
+window.addEventListener('resize',redraw);
+
+// initial: URL hash preset takes precedence (shared link), else localStorage
+const _urlPreset=presetFromHash();
+if(_urlPreset){
+  AMP.setText(_urlPreset.base);
+  CHAIN=_urlPreset.chain;
+  if(_urlPreset.name) document.getElementById('presetName').value=_urlPreset.name;
+}else{
+  const _saved=loadFormulas();
+  if(_saved){
+    AMP.setText(_saved.base);
+    CHAIN=_saved.chain;
+  }
+}
+selectTarget({kind:'base'});      // Editor opens Base by default
+buildBaseSummary(); buildChainUI();
+updateCount(); render();
+if(_urlPreset) saveFormulas();   // adopt the shared preset as the working state
+// one-time cleanup: if we just migrated from the old v1 store, persist as v2
+// and drop the stale v1 key.
+try{
+  if(localStorage.getItem(FORMULA_STORE_KEY_V1)){
+    saveFormulas();
+    localStorage.removeItem(FORMULA_STORE_KEY_V1);
+  }
+}catch(e){}
+
+</script>
+</body>
+</html>
