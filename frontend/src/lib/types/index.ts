@@ -18,13 +18,7 @@ export interface Preset {
   chain: Stage[]
 }
 
-export type SnippetCategory =
-  | 'basic'
-  | 'spectrum'
-  | 'modulator'
-  | 'additive'
-  | 'q-map'
-  | 'phase'
+export type SnippetCategory = 'basic' | 'spectrum' | 'modulator' | 'additive' | 'q-map' | 'phase'
 
 /** A reusable formula fragment insertable via completion. */
 export interface Snippet {
