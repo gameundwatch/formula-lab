@@ -30,7 +30,7 @@ Input evacuation / working-copy status and analysis-target confirmation.
 | 9 | Documentation | pending | CLAUDE.md, README.md, documents/ |
 
 ## gates
-- p4_html_behaves: not_checked
+- p4_html_behaves: passed (commit 6da722d)
 - p7_frontend_behaves: not_checked
 - p8_integration_runs: n/a   # backend: none
 
