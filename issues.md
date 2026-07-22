@@ -1,0 +1,80 @@
+# Issues & deferred work
+
+既知の問題と、意図的に後回しにした改善の台帳。**h2p 移行中は第一原則により挙動を
+変えない**ため、ここに積んだ項目は原則 **引き渡し後(CLAUDE.md 統治下)** で着手する。
+移行はこれらを直接解決しないが、**着手が安くなる「継ぎ目」を用意する**(各エントリの
+"provisioned seams" 参照)。
+
+記法: 1エントリ = 1見出し。`status: deferred | in-progress | done`。追記していく。
+
+---
+
+## Priority: high
+
+### ISSUE-001 — Play 中の高速スクラブでオーディオが途切れる
+- **symptom**: 数値スクラブ(Alt+ドラッグ)等で値を高速に変えながら再生すると、Play 音が
+  プチッと途切れる。
+- **repro**: Play 中に Base/Chain の数値をドラッグで連続的に動かす。
+- **root cause(FFT の速さではない)**: **メインスレッド競合**。
+  1. 試聴音を作る `ScriptProcessorNode.onaudioprocess` が **メインスレッド**で回る(非推奨API)。
+  2. スクラブのたび 再コンパイル → `generate()`(最大 256×2048 + 複数FFT)を **メインスレッドで同期実行**。
+  3. generate が数十ms 走る間にオーディオコールバックが starve → バッファ枯渇(underrun)。
+     2048サンプル ≈ 44.1kHz で約46ms なので 20–40ms のブロックで一発枯渇圏。
+  4. ドラッグ中は pointermove ごとに毎回フル再生成(スロットル無し)。
+- **why NOT a DSP library (dsp.js 等)**: 置換できるのは FFT だけで、generate がメイン
+  スレッドを塞ぐ構造は不変 → 途切れは残る。dsp.js は未メンテ・型なし・同等 radix-2 で
+  速度差も小さく、差し替えると DSP パリティ(忠実性)が崩れるだけ。棄却。
+- **proposed fix(軽量化ではなくスレッド分離。効く順)**:
+  1. **AudioWorklet 化(最有効)**: オーディオを専用スレッドへ。メインが詰まっても無音断
+     しない。新テーブルは postMessage の transfer で渡し、**届くまで旧テーブルで鳴らし
+     続ける**(ドロップアウト無し・変化の可聴まで僅かな遅延のみ)。
+  2. **`generate()` を Web Worker へ**: 重い計算をメインから退避(純関数+Float32Array
+     出力なので transferable で移せる)。
+  3. **スクラブのスロットル/コアレス**: pointermove を requestAnimationFrame 単位に間引く
+     (ドラッグ中は低フレーム数で暫定→離してフル、も可)。
+- **provisioned seams (migration が用意)**:
+  - `generate()` を framework 非依存の純 TS + Float32Array 出力で実装 → **Worker 化がそのまま可能**。
+  - 音エンジン `WavetablePlayer` を data-access 層に隔離 → **AudioWorklet 差し替えが UI/logic を触らず可能**。
+- **scope**: 引き渡し後(挙動改善 = 第一原則の対象外)。h2p 決定 = **A(忠実再現、後で修正)**。
+- **priority**: high(実用体感に直結)
+- **status**: deferred
+
+---
+
+## Priority: medium
+
+### ISSUE-002 — ScriptProcessorNode は非推奨 → AudioWorklet
+- ISSUE-001 の fix#1 と同一。単体でも「非推奨API からの脱却」という価値がある。
+- **status**: deferred(ISSUE-001 に内包)
+
+### ISSUE-003 — CSP: `new Function` は `unsafe-eval` を要求
+- 数式は codegen(`new Function`)で評価。高速だが公開Web で CSP `script-src 'unsafe-eval'`
+  が必要 → XSS 防御が一段弱い(eval対象は検証済みAST生成物なので実害は限定的)。
+- **option**: CSP を厳格化したい場合、クロージャツリー型インタプリタ(eval不使用・数倍遅い)へ。
+- **status**: deferred(現状は `new Function` 維持)
+
+### ISSUE-004 — i18n: 文字列は日本語ハードコード
+- 移行では「文字列外部化の readiness」までが範囲。翻訳カタログ + 言語切替UI は機能なので未実装。
+- **status**: deferred
+
+---
+
+## Priority: low
+
+### ISSUE-005 — CDN(フォント/アイコン)のセルフホスト
+- Google Fonts / Font Awesome を CDN 取得。オフライン/プライバシー/可用性の観点でセルフホスト検討余地。
+- **status**: deferred
+
+### ISSUE-006 — import バリデーションの Zod 化
+- 現状は手書きバリデータで十分。import/信頼境界が増えたら Zod 導入を検討。
+- **status**: deferred
+
+### ISSUE-007 — レスポンシブ/モバイル対応
+- 現状デスクトップ前提レイアウト。モバイル拡張は未対応(機能追加として後日)。
+- **status**: deferred
+
+---
+
+## Roadmap-level(機能: 別枠。CLAUDE.md のロードマップと連動)
+- クラウド保存 / アカウント / スニペット共有サーバ: 追加時は data-access 層の継ぎ目が
+  差し替え点(mock backend への昇格)。h2p スコープ外。
