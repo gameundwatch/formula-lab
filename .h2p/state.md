@@ -35,6 +35,7 @@ Input evacuation / working-copy status and analysis-target confirmation.
 - p8_integration_runs: n/a   # backend: none
 
 ## approved_deviations
+- 2026-07-22 P4: Snippet legacy category alias removed (user-directed). Dropped 'filter'→'additive' migration in loadUserSnippets and normalizeImportedSnippet. Snippet dictionaries/imports using the old 'filter' category now fall back to 'spectrum' instead of remapping to 'additive'.
 - 2026-07-22 P4: Legacy preset formats no longer load (user-directed). Removed the legacy chain-field normalization ('phase'/'in'/mute) and the v1 localStorage store migration ({amp,phase}). Reason: the user judged that carrying legacy compat defeats the purpose of Phase 4 canonicalization. Only the canonical Preset shape (formatVersion/phaser/isMuted) is accepted.
 
 ## decisions

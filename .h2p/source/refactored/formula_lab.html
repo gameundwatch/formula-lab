@@ -1317,11 +1317,6 @@ function loadUserSnippets(){
     if(raw){
       const parsed=JSON.parse(raw);
       userSnippets = Array.isArray(parsed) ? parsed : DEFAULT_SNIPPETS.slice();
-      // category rename migration: 'filter' -> 'additive' (the Filter chain
-      // stage owns the word "filter" now; these snippets are q-based).
-      let migrated=false;
-      userSnippets.forEach(s=>{ if(s && s.category==='filter'){ s.category='additive'; migrated=true; } });
-      if(migrated) saveUserSnippets();
     }else{
       userSnippets = DEFAULT_SNIPPETS.slice();   // first run: seed with defaults
       saveUserSnippets();
@@ -2611,8 +2606,7 @@ function normalizeImportedSnippet(s){
   const insert=typeof s.insert==='string'?s.insert:'';
   if(!/^[A-Za-z][A-Za-z0-9_]*$/.test(label)) return null;  // must be a typable identifier
   if(!insert.trim()) return null;
-  const rawCat = s.category==='filter' ? 'additive' : s.category;   // legacy alias
-  const category=SNIPPET_CATEGORIES.includes(rawCat)?rawCat:'spectrum';  // fallback
+  const category=SNIPPET_CATEGORIES.includes(s.category)?s.category:'spectrum';  // fallback
   const o={label, category, insert};
   if(Array.isArray(s.sel)&&s.sel.length===2&&s.sel.every(n=>Number.isFinite(n))) o.sel=[s.sel[0],s.sel[1]];
   if(Number.isFinite(s.caret)) o.caret=s.caret;
