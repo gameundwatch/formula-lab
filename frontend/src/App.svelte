@@ -5,6 +5,7 @@
   import Legend from '$lib/components/Legend.svelte'
   import PhaseView from '$lib/components/PhaseView.svelte'
   import SignalCard from '$lib/components/SignalCard.svelte'
+  import SnippetModal from '$lib/components/SnippetModal.svelte'
   import SpectrumView from '$lib/components/SpectrumView.svelte'
   import TableView from '$lib/components/TableView.svelte'
   import WaveView from '$lib/components/WaveView.svelte'
@@ -102,7 +103,7 @@
         <h1>FORMULA <span class="grad">LAB</span></h1>
         <span class="sub">Spectral / Additive Wavetable Editor · Serum 2 formula互換</span>
       </div>
-      <button class="btn" id="snippetsBtn" title="スニペット辞典を開く"><i class="fa-solid fa-book"></i> Snippets</button>
+      <button class="btn" id="snippetsBtn" title="スニペット辞典を開く" onclick={() => (app.showSnippets = true)}><i class="fa-solid fa-book"></i> Snippets</button>
     </div>
     <div class="header-bar">
       <input
@@ -202,3 +203,5 @@
     <b style="color:#ffb05c">注意:</b> Serum側のFormula入力欄には文字数上限があります。長い式は .png / .wav エクスポート経由でSerumへ持ち込んでください(本ツール側の式長は無制限)。書き出した .wav はSerum独自の <code>clm</code> チャンク(フレーム長2048)を含むため、Serum 2のオシレータへ直接ドラッグ&ドロップすればウェーブテーブルとして認識されます。
   </footer>
 </div>
+
+<SnippetModal />

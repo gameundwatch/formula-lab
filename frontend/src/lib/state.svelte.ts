@@ -30,6 +30,7 @@ class AppState {
   chordVersion = $state(0)
   // snippet dictionary
   snippets = $state<Snippet[]>([])
+  showSnippets = $state(false)
 
   // derived wavetable (+ error) — recomputes when base/chain/seed/frameCount change
   private result = $derived.by(() => {
