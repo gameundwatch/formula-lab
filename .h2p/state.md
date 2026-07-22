@@ -2,8 +2,8 @@
 
 ## meta
 - created: 2026-07-22T04:43:01Z
-- last_updated: 2026-07-22T05:30:00Z
-- current_phase: 4
+- last_updated: 2026-07-22T05:55:00Z
+- current_phase: 5
 - language: ja
 - input_type: A
 - backend: none   # settled P2: fully client-side, no server traces. Phase 8 skipped.
@@ -22,8 +22,8 @@ Input evacuation / working-copy status and analysis-target confirmation.
 | 1 | Analysis (A: observe / B: inventory & diagnose) | done | .h2p/phase1-analysis.md (incl. behavior checklist) |
 | 2 | Requirements & contract elevation | done | .h2p/phase2-requirements.md, .h2p/ubiquitous.md |
 | 3 | Structure (A: give / B: redesign & migration plan) | done | .h2p/phase3-structure.md |
-| 4 | Structural refactoring | in_progress | .h2p/phase4-refactor.md, source/refactored/ (A) |
-| 5 | Tech stack selection | pending | .h2p/phase5-stack.md |
+| 4 | Structural refactoring | done | .h2p/phase4-refactor.md, source/refactored/ (A) |
+| 5 | Tech stack selection | in_progress | .h2p/phase5-stack.md |
 | 6 | Development workflow design | pending | .h2p/phase6-workflow.md |
 | 7 | Frontend implementation / migration | pending | frontend/ |
 | 8 | Backend implementation | skipped | backend/, shared/ (n/a — backend: none) |
@@ -42,6 +42,7 @@ Input evacuation / working-copy status and analysis-target confirmation.
 - 2026-07-22T04:43:01Z P0: input_type=A (single HTML, no package.json, vanilla JS+Canvas). Dialogue/artifact language=ja per user choice.
 - 2026-07-22T04:43:01Z P0: formula_lab.html moved into origin/ (frozen baseline) with user agreement; working copy at .h2p/source/.
 - 2026-07-22T04:45:00Z P1: analysis_target fixed to source/formula_lab.html (single-page app, only HTML file). Observed: fully client-side, NO backend/fetch traces. Persistence via localStorage (2 keys: userSnippets.v1, formulas.v2). Sharing via URL-hash + clipboard. Vanilla JS (no framework CDN); Web Audio (ScriptProcessorNode, deprecated), Canvas 2D. Deps CDN = Google Fonts + Font Awesome only.
+- 2026-07-22T05:55:00Z P5: Stack settled. ADOPTED: TypeScript(strict), Vite (plain Svelte+Vite, svelte-ts — NOT SvelteKit), Svelte 5 (runes), shadcn-svelte (+bits-ui) for chrome/theming, Tailwind v4, Vitest, Biome, pnpm. CSR/SPA static. State = Svelte built-ins (no dedicated lib). REJECTED (recorded): Router (single page), dedicated state lib (small shared state), heavy UI libs/MUI, networking libs (backend none), SSR/meta-frameworks, Zod (hand-written validators suffice; deferred to backlog). shadcn note: initial Stage-1 lean against component libs updated — shadcn-svelte is copy-in/headless (owned), matches user's planned visual work (foundations A/F); P7 MUST theme it to reproduce current bespoke look (appearance parity gate). DSP/Canvas/Audio core = framework-agnostic TS in logic layer. Ubiquitous Part 2 idioms added (Svelte/Tailwind/theme-tokens).
 - 2026-07-22T05:30:00Z P4: Type A focused refactor done + gate. C1 Preset contract seam (canonical formatVersion/phaser/isMuted at data-access boundary; internal domain untouched). C2 CSS tokens (--inset, --accent-grad; pixel-identical) + JS AUDIO_BLOCK_SIZE. Per user: LEGACY FORMAT SUPPORT REMOVED (fromStoredStage canonical-only; v1 store migration + boot cleanup + FORMULA_STORE_KEY_V1 deleted) → recorded in approved_deviations. User confirmed visual/behavior OK. Machine checks: syntax OK, seam round-trip + canonical-only + legacy-rejected tests pass. Layer/state/a11y/i18n + internal 'phase'→'phaser' rename deferred to P7. Snippet category 'filter'→'additive' legacy alias left as-is (flagged).
 - 2026-07-22T05:10:00Z P3 (user review): confirmed WavetablePlayer in data-access layer (external-resource I/O); Seed stays OUT of Preset (status quo — shared links may render different RNG waveforms, accepted). All 4 diagrams agreed. → P4.
 - 2026-07-22T05:05:00Z P3: 4 Mermaid diagrams drafted in phase3-structure.md (+ disposable view .h2p/review/p3-diagrams.html). Layer assignment: UI → Logic(pure: Parser/Compiler/WavetableGenerator/fft/Formatter/CompletionProvider/SerumExporter/PresetBuilder) → Data-access seam (PresetStore/PresetSerializer/SnippetStore/FileIO/ShareLink/WavetablePlayer). Key rule: UI never touches serialization formats; only data-access knows JSON/base64url/localStorage (future-backend swap point). Type/State separation: Preset/Stage/Snippet+enums are the persisted/exchanged contracts (D2); Wavetable/Frame are derived runtime state, kept OUT of D2 and placed in D3 (coupling-prevention). Awaiting user agreement on all 4 diagrams.
@@ -50,6 +51,7 @@ Input evacuation / working-copy status and analysis-target confirmation.
 
 ## backlog
 - Cloud save / accounts / snippet-sharing server: deferred; if added later, the data-access seam is the swap point (promote to mock backend). Not built now.
+- Zod (validation library): deferred (P5). Hand-written validators cover the small import surface; adopt Zod only if the import/trust-boundary surface grows.
 - i18n: only string-externalization readiness in P4; translation catalogs + language-switch UI are features, not built (stays JP).
 - ScriptProcessorNode → AudioWorklet: tech decision deferred to P5 (behavior unchanged).
 - CDN (fonts/icons) self-hosting: P5 decision.

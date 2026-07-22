@@ -103,4 +103,17 @@ code**; never mass-rename existing code.
 
 ### Project-specific idioms (the only section extended in Phase 5/6)
 Add only conventions that stem from the chosen tech stack.
-- <Phase 5/6 で技術スタック確定後に追記>
+- **Components**: `PascalCase.svelte` (one component per file). Non-component
+  logic/util modules: `kebab-case.ts`.
+- **State (Svelte 5 runes)**: `$state` for local mutable state, `$derived` for
+  derived values (e.g. the Wavetable), `$effect` for side effects. No dedicated
+  state library.
+- **Event handlers**: `handleXxx` (e.g. `handleAddStage`); wired as Svelte 5
+  attribute handlers (`onclick={handleAddStage}`).
+- **shadcn-svelte** components live under `$lib/components/ui/`; app components
+  under `$lib/components/`. Pure logic (parser/compiler/generator/exporter/seam)
+  under `$lib/` as framework-agnostic TS (no Svelte imports in the logic layer).
+- **Theme tokens**: color/spacing live as CSS variables in the shadcn theme layer
+  (seeded from the original `:root` custom properties); Tailwind utilities reference
+  them. Do not hardcode hex in components.
+- **Boolean props/state**: `is/has/can/should` (per the modifier rules above).
