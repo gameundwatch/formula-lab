@@ -7,6 +7,34 @@
     return app.editTarget.kind === 'stage' && app.editTarget.i === i
   }
 
+  // drag & drop reordering
+  let dragIndex = $state(-1)
+  let dropTarget = $state<{ i: number; after: boolean } | null>(null)
+
+  function onDragStart(e: DragEvent, i: number) {
+    dragIndex = i
+    e.dataTransfer?.setData('text/plain', String(i))
+    if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'
+  }
+  function onDragOver(e: DragEvent, i: number) {
+    e.preventDefault()
+    const row = e.currentTarget as HTMLElement
+    const after = e.clientY - row.getBoundingClientRect().top > row.offsetHeight / 2
+    dropTarget = { i, after }
+  }
+  function onDrop(i: number) {
+    if (dragIndex < 0 || !dropTarget) return
+    let to = dropTarget.after ? dropTarget.i + 1 : dropTarget.i
+    if (dragIndex < to) to--
+    app.moveStage(dragIndex, to)
+    dragIndex = -1
+    dropTarget = null
+  }
+  function onDragEnd() {
+    dragIndex = -1
+    dropTarget = null
+  }
+
   const charCount = $derived(app.canonicalBase.trim().length)
   const activeStages = $derived(app.chain.filter((s) => !s.isMuted && s.src.trim()).length)
   const modeHtml = $derived.by(() => {
@@ -57,12 +85,21 @@
         class="summary-row"
         class:sel={selStage(i)}
         class:muted={stage.isMuted}
+        class:dragging={dragIndex === i}
+        class:drop-before={dropTarget?.i === i && !dropTarget.after}
+        class:drop-after={dropTarget?.i === i && dropTarget.after}
         data-idx={i}
         role="button"
         tabindex="0"
+        draggable="true"
+        ondragstart={(e) => onDragStart(e, i)}
+        ondragover={(e) => onDragOver(e, i)}
+        ondrop={() => onDrop(i)}
+        ondragend={onDragEnd}
         onclick={() => (app.editTarget = { kind: 'stage', i })}
         onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && (app.editTarget = { kind: 'stage', i })}
       >
+        <span class="drag-handle" title="ドラッグで並べ替え"><i class="fa-solid fa-grip-vertical"></i></span>
         <span class="summary-badge {stage.type === 'filter' ? 'filter' : 'phase'}">
           {stage.type === 'filter' ? 'Filter' : 'Phase'}
         </span>

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { app } from '$lib/state.svelte'
   import { formatFormula, highlightCode, unformatFormula } from '$lib/logic/format'
+  import { numberScrub } from '$lib/render/number-scrub'
 
   const src = $derived(app.activeSrc)
   const html = $derived(highlightCode(src)) // escapes <>& internally — safe for {@html}
@@ -39,6 +40,10 @@
   <span class="ms-hint" style="opacity:.7;margin-left:auto"><kbd>Shift+Alt+F</kbd> 整形 · <kbd>Tab</kbd> インデント</span>
 </div>
 <div class="ftarea">
-  <pre class="fhi" aria-hidden="true">{@html html || '&nbsp;'}</pre>
+  <pre
+    class="fhi"
+    aria-hidden="true"
+    use:numberScrub={{ getText: () => app.activeSrc, setText: (s) => app.setActiveSrc(s) }}
+  >{@html html || '&nbsp;'}</pre>
   <textarea spellcheck="false" autocomplete="off" value={src} oninput={onInput} onkeydown={onKeydown}></textarea>
 </div>
