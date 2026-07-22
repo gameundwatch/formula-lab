@@ -6,6 +6,7 @@ import { loadWorkingState, saveWorkingState } from '$lib/data/preset'
 import { parsePresetFromHash } from '$lib/data/share-link'
 import { loadSnippets } from '$lib/data/snippet-store'
 import { generate } from '$lib/logic/dsp/generate'
+import { unformatFormula } from '$lib/logic/format'
 import type { EditTarget, Snippet, Stage, Wavetable } from '$lib/types'
 
 const DEFAULT_BASE =
@@ -50,6 +51,11 @@ class AppState {
   }
   get error(): string {
     return this.result.err
+  }
+
+  /** Canonical (whitespace-stripped) Base — what gets pasted into Serum / serialized. */
+  get canonicalBase(): string {
+    return unformatFormula(this.base)
   }
 
   /** The formula currently open in the Editor. */
@@ -100,7 +106,7 @@ class AppState {
   }
 
   persist(): void {
-    saveWorkingState(this.base, this.chain)
+    saveWorkingState(this.canonicalBase, this.chain)
   }
 
   /** Boot: URL hash preset takes precedence, else localStorage, else defaults. */

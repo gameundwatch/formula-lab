@@ -6,6 +6,17 @@
   function selStage(i: number) {
     return app.editTarget.kind === 'stage' && app.editTarget.i === i
   }
+
+  const charCount = $derived(app.canonicalBase.trim().length)
+  const activeStages = $derived(app.chain.filter((s) => !s.isMuted && s.src.trim()).length)
+  const modeHtml = $derived.by(() => {
+    const wt = app.wavetable
+    if (!wt) return ''
+    const base = wt.isSpectral
+      ? 'Base: <b>Spectral(加算合成)</b> — q により倍音振幅を直接指定(FFTビン 1–512)'
+      : 'Base: <b>Time(波形描画)</b> — x / w により1サイクル波形を直接プロット'
+    return base + (activeStages ? ` / Chain: <b>${activeStages} stage${activeStages > 1 ? 's' : ''}</b>` : '')
+  })
 </script>
 
 <div class="formula-card signal-card">
@@ -25,8 +36,12 @@
   >
     <span class="summary-badge base">Base</span>
     <div class="summary-input">
-      <pre class="summary-code">{@html highlightCode(app.base)}</pre>
+      <pre class="summary-code">{@html highlightCode(app.canonicalBase)}</pre>
     </div>
+    <span
+      class="charcount-overlay"
+      style={charCount > 100 ? 'color:#ffb05c' : ''}
+      title="Serum Formula欄に直貼りするBase式の文字数">{charCount} chars</span>
   </div>
 
   <div class="card-sep"></div>
@@ -83,4 +98,5 @@
   <div style="display:flex;gap:12px;align-items:baseline;margin-top:10px">
     <div id="err" style="flex:1;color:#ff7a9a;font-family:var(--mono);font-size:12px">{app.error}</div>
   </div>
+  <div id="modebadge">{@html modeHtml}</div>
 </div>

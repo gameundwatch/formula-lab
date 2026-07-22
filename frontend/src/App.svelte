@@ -34,7 +34,7 @@
   }
 
   function savePreset() {
-    const p = buildPreset(app.presetName, app.base, app.chain)
+    const p = buildPreset(app.presetName, app.canonicalBase, app.chain)
     const fname = (sanitizeFilename(app.presetName) || 'formula-lab-preset') + '.formula.json'
     downloadText(presetToJson(p), fname)
   }
@@ -56,7 +56,7 @@
   }
 
   async function sharePreset() {
-    await copyShareUrl(buildPreset(app.presetName, app.base, app.chain))
+    await copyShareUrl(buildPreset(app.presetName, app.canonicalBase, app.chain))
   }
 
   function exportWav() {
@@ -154,7 +154,7 @@
           <input type="range" id="pos" min="0" max={app.frameCount - 1} step="1" bind:value={app.pos} />
         </div>
         <div class="ctl">
-          <label for="frames">Frames</label>
+          <label for="frames">Frames <span id="framecountlbl">× 2048</span></label>
           <select id="frames" bind:value={app.frameCount}>
             <option value={1}>1</option>
             <option value={16}>16</option>
@@ -193,4 +193,12 @@
       </div>
     </div>
   </div>
+
+  <footer>
+    <b style="color:var(--dim)">変数:</b> <code>x</code>(-1..1, 波形位置) <code>w</code>(0..1) <code>y</code>(0..1, フレーム) <code>z</code>(-1..1, フレーム) <code>q</code>(倍音番号 — 含めるとFFT/加算モード) <code>p</code>(倍音番号 — Phase式用) <code>in</code>(入力波形サンプル — Filter式用)<br />
+    <b style="color:var(--dim)">Serum検証済みの共通構文:</b> <code>sin cos tan asin acos atan sinh cosh tanh asinh acosh atanh log2 log10 log(=底10) ln(=底e) exp sqrt abs sign rint min max sum avg pow rand() rrnd() pi e + - * / % ^ &lt; &gt; == != &amp;&amp; || ?:</code><br />
+    <b style="color:var(--dim)">Filter式(Chain):</b> 前段の波形を <code>in</code> として受け取り変形します。<b>q を含めない場合は時間領域</b>(in=サンプル値。例: <code>sin(in*pi)</code>)、<b>q を含めるとFFTビン領域</b>(in=その倍音の振幅。例: <code>(q%8==3)?in:0</code>)。<br />
+    <b style="color:var(--dim)">Phase式(Chain):</b> 前段の各倍音位相に φ(p) を<b>加算</b>します。<code>in</code> はその倍音の既存位相(サイクル, 0..1)を返すため、<code>0-in</code> で位相リセットも表現できます。<b>単位はサイクル(1 = 2π = 360°)</b>。<br />
+    <b style="color:#ffb05c">注意:</b> Serum側のFormula入力欄には文字数上限があります。長い式は .png / .wav エクスポート経由でSerumへ持ち込んでください(本ツール側の式長は無制限)。書き出した .wav はSerum独自の <code>clm</code> チャンク(フレーム長2048)を含むため、Serum 2のオシレータへ直接ドラッグ&ドロップすればウェーブテーブルとして認識されます。
+  </footer>
 </div>
