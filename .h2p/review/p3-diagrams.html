@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>Formula Lab — P3 構造図(確認用ビュー)</title>
+<style>
+  body{background:#0f0e16;color:#ece9f4;font-family:'Space Grotesk',system-ui,sans-serif;max-width:1100px;margin:0 auto;padding:24px 16px 80px}
+  h1{font-size:20px}h2{font-size:16px;margin-top:36px;border-bottom:1px solid #2a2740;padding-bottom:6px}
+  p{color:#8b86a3;font-size:13px;line-height:1.6}
+  .note{background:#181624;border:1px solid #2a2740;border-radius:8px;padding:10px 14px;font-size:12.5px}
+  .mermaid{background:#12101c;border:1px solid #2a2740;border-radius:10px;padding:16px;margin:12px 0;overflow-x:auto}
+</style>
+</head>
+<body>
+<h1>Formula Lab — Phase 3 構造図(確認用・破棄可能ビュー)</h1>
+<p class="note">正準は <code>.h2p/phase3-structure.md</code> の Mermaid コード。この HTML は閲覧用で、消しても情報は失われません。</p>
+
+<h2>Diagram 1: Application structure(3層と依存方向)</h2>
+<pre class="mermaid">
+graph TD
+  subgraph UI["UI layer (render + handle events)"]
+    Header["PresetBar / Toolbar"]
+    Editor["FormulaEditor"]
+    Autocomplete["Autocomplete"]
+    ChainView["ChainView -> StageRow*"]
+    BaseSummary["BaseSummary"]
+    Visuals["Visualizers: FrameWaveform / Overview3D / Spectrum / Phase"]
+    Preview["PreviewControls"]
+    ExportUI["ExportControls"]
+    SnippetModal["SnippetDictionaryModal -> SnippetRow*"]
+  end
+  subgraph LOGIC["Logic / domain layer (pure)"]
+    Parser["FormulaParser"]
+    Compiler["FormulaCompiler"]
+    Generator["WavetableGenerator"]
+    FFT["fft"]
+    Formatter["FormulaFormatter"]
+    CompletionProvider["CompletionProvider"]
+    Exporter["SerumExporter"]
+    PresetBuilder["PresetBuilder"]
+  end
+  subgraph DATA["Data-access layer (persistence / share / files seam)"]
+    PresetStore["PresetStore"]
+    PresetSerializer["PresetSerializer"]
+    SnippetStore["SnippetStore"]
+    FileIO["FileIO"]
+    ShareLink["ShareLink"]
+    Player["WavetablePlayer (Web Audio)"]
+  end
+  Editor --> Compiler
+  Editor --> Formatter
+  Editor --> Autocomplete
+  Autocomplete --> CompletionProvider
+  ChainView --> Generator
+  BaseSummary --> Generator
+  Visuals --> Generator
+  Preview --> Player
+  ExportUI --> Exporter
+  Header --> PresetBuilder
+  Compiler --> Parser
+  Generator --> Compiler
+  Generator --> FFT
+  Exporter --> Generator
+  Header --> PresetStore
+  Header --> ShareLink
+  Header --> FileIO
+  SnippetModal --> SnippetStore
+  SnippetModal --> FileIO
+  ExportUI --> FileIO
+  PresetStore --> PresetSerializer
+  ShareLink --> PresetSerializer
+  FileIO --> PresetSerializer
+  PresetBuilder --> PresetStore
+  CompletionProvider --> SnippetStore
+</pre>
+
+<h2>Diagram 2: Data types(永続化・交換される形のみ)</h2>
+<pre class="mermaid">
+classDiagram
+  class Preset {
+    +int formatVersion
+    +string name
+    +string base
+    +Stage[] chain
+  }
+  class Stage {
+    +StageType type
+    +string src
+    +bool isMuted
+  }
+  class StageType {
+    &lt;&lt;enumeration&gt;&gt;
+    filter
+    phaser
+  }
+  class Snippet {
+    +string label
+    +SnippetCategory category
+    +string insert
+    +int[2] sel
+    +int caret
+  }
+  class SnippetCategory {
+    &lt;&lt;enumeration&gt;&gt;
+    spectrum
+    additive
+  }
+  class SnippetDictionary {
+    +Snippet[] snippets
+  }
+  Preset "1" *-- "0..*" Stage : chain
+  Stage --> StageType
+  SnippetDictionary "1" *-- "0..*" Snippet
+  Snippet --> SnippetCategory
+</pre>
+
+<h2>Diagram 3: State structure(状態の分類と所有)</h2>
+<pre class="mermaid">
+flowchart TD
+  subgraph DOMAIN["domain state (in-memory Preset)"]
+    Base["base: string"]
+    Chain["chain: Stage[]"]
+    Name["presetName: string"]
+  end
+  subgraph DERIVED["derived state"]
+    Wavetable["Wavetable {frames, spectra, phases, isSpectral, frameCount}"]
+    Completions["completions"]
+  end
+  subgraph UILOCAL["ui-local / transient"]
+    EditTarget["editTarget (SEL)"]
+    ViewCtl["zoom / wtPosition / note / frames / scan"]
+    View3D["overview 3D rotation"]
+    ModalUI["modal open / snipEditIndex / autocomplete"]
+  end
+  subgraph RUNTIME["runtime / session"]
+    Seed["seed"]
+    Audio["audio nodes / playing / phase / scanPhase"]
+  end
+  subgraph PERSISTED["persisted / shared"]
+    LSPreset["localStorage: Preset"]
+    LSSnip["localStorage: SnippetDictionary"]
+    UrlHash["URL hash: shared Preset"]
+  end
+  DOMAIN -->|generate| Wavetable
+  Seed --> Wavetable
+  ViewCtl -->|frameCount| Wavetable
+  Wavetable --> Audio
+  DOMAIN -->|save / share| PERSISTED
+  PERSISTED -->|load on boot| DOMAIN
+  LSSnip --> Completions
+</pre>
+
+<h2>Diagram 4: Flow chart(主要動線 / 💾=データアクセス境界)</h2>
+<pre class="mermaid">
+flowchart TD
+  Start([起動]) --> HasHash{URL に #p= ?}
+  HasHash -- yes --> LoadHash["parsePresetFromHash 💾"]
+  HasHash -- no --> LoadLS["loadPreset from localStorage 💾"]
+  LoadHash --> OpenBase["Editor に Base を開く"]
+  LoadLS --> OpenBase
+  OpenBase --> Edit["数式編集 / スニペット挿入"]
+  Edit --> Gen["WavetableGenerator"]
+  Gen --> Show["Visualizers + PreviewControls"]
+  Show --> Preview["Play: WavetablePlayer"]
+  Edit --> ChainOp["Chain: add / reorder / mute / delete"]
+  ChainOp --> Gen
+  Show --> Branch{出力する?}
+  Branch -- Export --> Exp["SerumExporter -> .wav/.png / FileIO 💾"]
+  Branch -- Save --> Save["PresetBuilder -> PresetStore 💾"]
+  Branch -- Share --> Share["encodePresetToHash -> ShareLink 💾"]
+  Branch -- 続行 --> Edit
+  SnipOpen["Snippets を開く"] --> SnipCrud["add/edit/delete/import/export / SnippetStore 💾"]
+  SnipCrud --> Edit
+</pre>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true,theme:'dark'});</script>
+</body>
+</html>
