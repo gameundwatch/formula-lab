@@ -1,15 +1,18 @@
 # ubiquitous.md — canonical language of the project
 
-This file is the project's **canon of meaning and naming**. Diagram element
-names in Phase 3, code identifiers in Phase 7, and document terminology in
-Phase 9 all follow it. Canonical notation is **English**; per-doc Japanese
-localization is deferred to Phase 9. The "Term (日本語)" column is retained
-because fixing the Japanese-term ⇄ English-identifier correspondence is the
-whole point of the ledger.
+This file is the project's **canon of meaning and naming** — the single source
+of truth for terminology. Diagram element names, code identifiers, and document
+terms all follow it. Canonical notation is **English** (this file lives at the
+en-US docs root; the `ja-JP/` docs reference it rather than duplicating it). The
+"Term (日本語)" column is retained because fixing the Japanese-term ⇄
+English-identifier correspondence is the whole point of the ledger.
+
+**When adding a concept**, register it here first (append-only); renaming an
+existing term is a design change — do it deliberately.
 
 ---
 
-## Part 1: Term Ledger (created in Phase 2)
+## Part 1: Term Ledger
 
 | Term (日本語) | Definition | Code identifier (English) | Origin |
 |----------------|-----------|---------------------------|--------|
@@ -49,11 +52,9 @@ Naming cautions:
 - Booleans start with `is/has/can/should` (e.g. `isMuted`) — per Part 2.
 
 ### Operating rules
-- **Append-only.** When a downstream Phase needs a new concept, confirm with
-  the user and register it before use (also add one line to `state.md`
-  decisions).
-- **Renaming an existing term is treated as a rollback to Phase 2.** No silent
-  paraphrasing.
+- **Append-only.** When new code needs a new concept, register it here before
+  use.
+- **Renaming an existing term is a design change.** No silent paraphrasing.
 
 ---
 
@@ -61,9 +62,8 @@ Naming cautions:
 
 The ledger provides the vocabulary; this grammar provides the construction.
 **Dictionary-style naming** — names whose meaning is clear on sight — makes
-explanatory comments unnecessary. This tool assumes 0→1 construction, so
-there is no requirement to match a pre-existing convention; follow this fixed
-dictionary. For Type B, the grammar applies **only to new and modified
+explanatory comments unnecessary. Follow this fixed
+dictionary. The grammar applies **only to new and modified
 code**; never mass-rename existing code.
 
 ### Verb dictionary (function names start with a verb used in this sense)
@@ -101,8 +101,8 @@ code**; never mass-rename existing code.
   in module-level / exported names are not (except conventional ones like
   URL, ID).
 
-### Project-specific idioms (the only section extended in Phase 5/6)
-Add only conventions that stem from the chosen tech stack.
+### Project-specific idioms
+Conventions that stem from the chosen tech stack.
 - **Components**: `PascalCase.svelte` (one component per file). Non-component
   logic/util modules: `kebab-case.ts`.
 - **State (Svelte 5 runes)**: `$state` for local mutable state, `$derived` for

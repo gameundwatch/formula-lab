@@ -35,7 +35,7 @@ Formula Lab は HTML プロトタイプから h2p(html-to-project)で移行さ�
 ## 2. アーキテクチャ(Architecture)
 
 frontend 単体(backend なし)。**3層 + 一方向依存**。詳細図は
-`documents/architecture.md`(Mermaid 4図)。
+`documents/ja-JP/architecture.md`(Mermaid 4図)。
 
 ```
 UI 層 (Svelte components)  →  Logic 層 (framework 非依存 TS)  →  Data-access 層 (継ぎ目)
@@ -69,7 +69,7 @@ UI 層 (Svelte components)  →  Logic 層 (framework 非依存 TS)  →  Data-a
 
 採用: **TypeScript(strict)/ Vite(素 Svelte+Vite、SvelteKit ではない)/ Svelte 5(runes)
 / Tailwind v4 / shadcn-svelte(後述)/ Vitest / Biome / pnpm**。CSR/SPA・静的ホスティング。
-詳細と根拠は `documents/tech-stack.md`。
+詳細と根拠は `documents/ja-JP/tech-stack.md`。
 
 **意図的に入れていないもの(将来、無駄に足さないこと)**:
 - **Router** — 単一ページ。ルート無し。URLハッシュは共有プリセット運搬のみ。
@@ -88,12 +88,12 @@ UI 層 (Svelte components)  →  Logic 層 (framework 非依存 TS)  →  Data-a
 
 ## 4. 開発ワークフロー(Workflow)
 
-ソロ・長期成長前提。詳細は `documents/workflow.md`。
+ソロ・長期成長前提。詳細は `documents/ja-JP/workflow.md`。
 - `main` は常時リリース可能。短命トピックブランチ、セルフレビュー(PR必須にしない)。
 - 変更ごとに **`pnpm check`(型)+ `pnpm lint`(Biome)+ `pnpm test`(Vitest)** を green に。
 - push で CI(typecheck/biome/test)を回す想定(ワークフローファイルは導入時に追加)。
 - logic 層は単体テスト、可能なら origin 出力パリティで DSP 忠実性を担保。UI は
-  振る舞い(`documents/behavior-checklist.md` の40項目)で確認。
+  振る舞い(`documents/ja-JP/behavior-checklist.md` の40項目)で確認。
 
 ---
 
@@ -103,7 +103,7 @@ UI 層 (Svelte components)  →  Logic 層 (framework 非依存 TS)  →  Data-a
   シリアライズを知るのは data-access 層のみ。**UI に契約を持ち込まない**。
 - **レイヤを混ぜない**。logic に Svelte/DOM を import しない。UI にネットワーク/永続化
   ロジックを書かない。
-- **命名は用語台帳に従う**(`documents/ubiquitous.md`)。Part 1(台帳)= 概念↔英語識別子、
+- **命名は用語台帳に従う**(`documents/ubiquitous.md` — 英語正準の単一ソース)。Part 1(台帳)= 概念↔英語識別子、
   Part 2(命名文法)= 動詞辞書・修飾規則。**新概念は使う前に台帳へ登録**。既存語の改名は
   設計変更(慎重に)。
   - 注意: 段の **PhaserStage**(`type:'phaser'`)と倍音の **phase**(量)を識別子で区別。
@@ -144,8 +144,9 @@ pnpm format     # Biome 自動整形
 ---
 
 ## 参照
-- 設計記録: `documents/`(architecture / requirements / tech-stack / workflow /
-  ubiquitous / behavior-checklist)
+- 設計記録: **`documents/ja-JP/`(日本語)** と **`documents/`(en-US, 英語)**
+  — architecture / requirements / tech-stack / workflow / behavior-checklist。
+  用語台帳 `documents/ubiquitous.md` は英語正準の単一ソース(ja-JP からは参照)。
 - 課題台帳: `issues.md`
 - 移行の決定記録: `.h2p-archive/`
 - 元本(凍結): `origin/`

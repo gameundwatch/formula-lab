@@ -42,7 +42,7 @@ formula-lab/
 │       │   ├── state.svelte.ts  状態(Svelte 5 runes)
 │       │   └── types/   ドメイン型
 │       └── App.svelte
-├── documents/           設計記録(architecture/requirements/tech-stack/…)
+├── documents/           設計記録(ja-JP/ = 日本語, ルート = en-US, ubiquitous.md = 用語台帳)
 ├── issues.md            既知の課題・後回し事項の台帳
 ├── origin/              元 HTML プロトタイプ(凍結・参照用)
 ├── CLAUDE.md            開発の統治ドキュメント(まず読む)
