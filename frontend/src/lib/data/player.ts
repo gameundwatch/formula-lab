@@ -39,19 +39,13 @@ export class WavetablePlayer {
       (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
     if (!this.ac) this.ac = new Ctor()
     const ac = this.ac
-    // Mark playing synchronously so the UI reflects intent immediately.
+    if (this.node) return // already playing
     this.playing = true
-    // Safari: the context starts 'suspended' and must be resumed WITHIN the user
-    // gesture AND allowed to finish before the ScriptProcessor will output sound.
-    // resume() is invoked here synchronously (still inside the click), then awaited.
-    if (ac.state !== 'running') {
-      try {
-        await ac.resume()
-      } catch {
-        /* resume rejected (no gesture / blocked) */
-      }
-    }
-    if (!this.playing || this.node) return // stopped (or already started) during the await
+
+    // Safari/iOS: build and connect the audio graph SYNCHRONOUSLY inside the
+    // user gesture — WebKit will not fire onaudioprocess for a ScriptProcessor
+    // created in a later microtask (after `await`). Then unlock with a silent
+    // buffer + resume, both still within the gesture.
     const node = ac.createScriptProcessor(AUDIO_BLOCK_SIZE, 1, 1)
     const gain = ac.createGain()
     gain.gain.value = 0.22
@@ -96,6 +90,27 @@ export class WavetablePlayer {
     node.connect(gain)
     gain.connect(ac.destination)
     this.node = node
+
+    // silent 1-frame buffer kick — unlocks WebKit audio where resume() alone won't
+    try {
+      const buf = ac.createBuffer(1, 1, ac.sampleRate)
+      const kick = ac.createBufferSource()
+      kick.buffer = buf
+      kick.connect(ac.destination)
+      kick.start(0)
+    } catch {
+      /* ignore */
+    }
+    // resume the (possibly suspended) context; called in-gesture, then awaited
+    if (ac.state !== 'running') {
+      try {
+        await ac.resume()
+      } catch {
+        /* resume blocked */
+      }
+    }
+    // torn down while awaiting? clean up.
+    if (!this.playing) this.stop()
   }
 
   stop(): void {
