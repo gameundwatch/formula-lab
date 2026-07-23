@@ -45,9 +45,7 @@ formula-lab/
 ├── documents/           設計記録 + 課題台帳(ja-JP/ = 日本語, ルート = en-US)
 │   ├── issues.md        既知の課題・後回し事項の台帳(英語)/ ja-JP/ に日本語版
 │   └── ubiquitous.md    用語台帳(英語正準)
-├── origin/              元 HTML プロトタイプ(凍結・参照用)
-├── CLAUDE.md            開発の統治ドキュメント(まず読む)
-└── .h2p-archive/        移行(html-to-project)の決定記録
+└── CLAUDE.md            開発の統治ドキュメント(まず読む)
 ```
 
 ## 既知の制約
