@@ -31,7 +31,7 @@ Input evacuation / working-copy status and analysis-target confirmation.
 
 ## gates
 - p4_html_behaves: passed (commit 6da722d)
-- p7_frontend_behaves: not_checked
+- p7_frontend_behaves: passed (commit 5a86056)
 - p8_integration_runs: n/a   # backend: none
 
 ## approved_deviations
