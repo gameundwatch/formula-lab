@@ -43,9 +43,24 @@
 
 ## Priority: medium
 
-### ISSUE-002 — ScriptProcessorNode は非推奨 → AudioWorklet
-- ISSUE-001 の fix#1 と同一。単体でも「非推奨API からの脱却」という価値がある。
-- **status**: deferred(ISSUE-001 に内包)
+### ISSUE-002 — Safari で試聴が鳴らない(ScriptProcessorNode)★要 AudioWorklet
+- **symptom**: Safari(WebKit)で ▶Play しても**音が出ない**。Chrome/Chromium 系は
+  正常。(2026-07-23 確認、実機テスト by user)
+- **root cause**: Safari の **ScriptProcessorNode(非推奨API)が不安定**で、
+  onaudioprocess が発火しない/無音になるケースがある。以下の定番対策を投入したが
+  **Safari では解決せず**:
+  1. `resume()` をジェスチャ内で呼び await(→ Chrome は改善)
+  2. 音声グラフをジェスチャ内で同期生成(await 前)
+  3. 無音1フレーム BufferSource による unlock
+  Chrome ではいずれも有効だが、Safari は ScriptProcessorNode 自体が要因のため
+  これらでは根治しない。
+- **fix(確実な解決)**: **AudioWorklet へ移行**(ISSUE-001 の fix#1 と同一)。
+  AudioWorklet は Safari でも安定動作し、再生途切れ(ISSUE-001)も同時に解消する。
+- **note**: 元本 `origin/formula_lab.html` も同じ ScriptProcessorNode を使うため、
+  この Safari 制約は**元本と共通(移行による退行ではない)**と考えられる。
+- **scope**: 引き渡し後(音エンジンの実装変更)。現状 Chrome 系で動作。user 判断で保留。
+- **priority**: high(Safari サポートのブロッカー)
+- **status**: deferred(AudioWorklet 移行で ISSUE-001 と同時解決)
 
 ### ISSUE-003 — CSP: `new Function` は `unsafe-eval` を要求
 - 数式は codegen(`new Function`)で評価。高速だが公開Web で CSP `script-src 'unsafe-eval'`
