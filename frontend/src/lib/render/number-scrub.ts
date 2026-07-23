@@ -68,11 +68,15 @@ export const numberScrub: Action<HTMLElement, ScrubOptions> = (pre, options) => 
   let opts = options as ScrubOptions
   let altDown = false
   let drag: DragState | null = null
+  // the editable textarea sits on top of the highlight <pre>; while Alt is held
+  // we must disable ITS pointer events so mousedown reaches the .tk-num spans.
+  const ta = pre.parentElement?.querySelector('textarea') as HTMLTextAreaElement | null
 
   const setInteractive = (on: boolean) => {
     pre.style.pointerEvents = on ? 'auto' : 'none'
     pre.style.zIndex = on ? '5' : ''
     pre.classList.toggle('scrub-ready', on)
+    if (ta) ta.style.pointerEvents = on ? 'none' : ''
   }
 
   const onKeyDown = (e: KeyboardEvent) => {
