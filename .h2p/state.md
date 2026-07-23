@@ -2,7 +2,7 @@
 
 ## meta
 - created: 2026-07-22T04:43:01Z
-- last_updated: 2026-07-23T03:30:00Z
+- last_updated: 2026-07-23T04:00:00Z
 - current_phase: 9
 - language: ja
 - input_type: A
@@ -27,7 +27,7 @@ Input evacuation / working-copy status and analysis-target confirmation.
 | 6 | Development workflow design | done | .h2p/phase6-workflow.md |
 | 7 | Frontend implementation / migration | done | frontend/ |
 | 8 | Backend implementation | skipped | backend/, shared/ (n/a — backend: none) |
-| 9 | Documentation | in_progress | CLAUDE.md, README.md, documents/ |
+| 9 | Documentation | done | CLAUDE.md, README.md, documents/ |
 
 ## gates
 - p4_html_behaves: passed (commit 6da722d)
@@ -43,6 +43,7 @@ Input evacuation / working-copy status and analysis-target confirmation.
 - 2026-07-22T04:43:01Z P0: input_type=A (single HTML, no package.json, vanilla JS+Canvas). Dialogue/artifact language=ja per user choice.
 - 2026-07-22T04:43:01Z P0: formula_lab.html moved into origin/ (frozen baseline) with user agreement; working copy at .h2p/source/.
 - 2026-07-22T04:45:00Z P1: analysis_target fixed to source/formula_lab.html (single-page app, only HTML file). Observed: fully client-side, NO backend/fetch traces. Persistence via localStorage (2 keys: userSnippets.v1, formulas.v2). Sharing via URL-hash + clipboard. Vanilla JS (no framework CDN); Web Audio (ScriptProcessorNode, deprecated), Canvas 2D. Deps CDN = Google Fonts + Font Awesome only.
+- 2026-07-23T04:00:00Z P9 DONE + MIGRATION COMPLETE. Generated CLAUDE.md (governing), README.md, documents/ (architecture w/ Mermaid, requirements, tech-stack, workflow, ubiquitous, behavior-checklist). Startup verified (pnpm dev = HTTP 200, build ok). All 9 phases complete (P8 skipped: backend none). Working dir .h2p/ archived to .h2p-archive/ (kept in git). User will handle final disposal of .h2p-archive/ themselves.
 - 2026-07-23T03:30:00Z P7 GATE PASSED (user "GATE OK"). Full frontend reproduced in Svelte 5 (3 layers, logic parity-locked). Feature audit gaps (6) all restored. Machine checks green (build/typecheck/biome/33 tests incl DSP parity/dev-server 200). User confirmed visual/interaction in Chrome. One accepted deviation: Safari playback silent (ISSUE-002, deferred). → Phase 8 SKIPPED (backend none) → Phase 9.
 - 2026-07-23T02:30:00Z P7 UI COMPLETE (awaiting gate = user visual confirm): Full UI shell built in Svelte 5. Components: App, SignalCard (Base summary + chain + drag-drop reorder + charcount + modebadge), Editor (highlight overlay + Tab/Shift+Alt+F format + Alt+drag number-scrub + autocomplete popup w/ caret positioning), Wave/Spectrum/Table(3D orbit)/Phase views + Legend (chord toggles), Controls (pos/frames/note/scan/play/zoom), Export (.wav/.png), PresetBar (save/load/share/reseed/refresh), SnippetModal (add/edit/delete/import/export). render/draw.ts (canvas), render/number-scrub.ts + render/caret.ts (actions). state.svelte.ts (runes store; derived Wavetable). CSS: original ported verbatim (parity). shadcn-svelte init DEFERRED to follow-up theming task (reproduction uses bespoke CSS; user framed shadcn for later visual work). All 40 checklist items functionally implemented. Machine checks green: build, typecheck 0, biome 0, 33 vitest (incl 3 DSP parity), dev-server boots. NEXT: generate .h2p/review/p7-compare.html + user runs `pnpm dev` and confirms visuals/interaction against the 40-item checklist → then commit `h2p: P7 gate passed`.
 - 2026-07-23T01:30:00Z P7 PROGRESS (frontend/ under construction; gate NOT yet passed): Scaffold done (Vite+Svelte5+TS, Tailwind v4, Biome, Vitest, pnpm, $lib alias). LOGIC layer ported+tested (framework-agnostic TS in src/lib/logic): formula language/parser/compiler, dsp fft/rand/generate(pure, seed+frameCount params, canonical 'phaser')/chroma, completion, serum-export(wav/png byte builders). DATA-ACCESS layer done (src/lib/data): preset serializer+working-store (canonical Stage = serialized shape, P4 DTO collapsed to validation), share-link (base64url hash+clipboard), file-io, snippet-store, player (WavetablePlayer ScriptProcessor isolated for ISSUE-001). 27 vitest tests green incl. 3 DSP PARITY cases locked to exact origin output. build/typecheck/biome all green. REMAINING: logic/format+highlight (editor support), UI SHELL (all Svelte components reproducing look + shadcn theme), then P7 gate (40-item checklist + user visual confirm). Commits: 385ce3f(logic) 65999e8(data) f79434b(export/player).
