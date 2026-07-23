@@ -90,15 +90,21 @@
 
 ---
 
-## 欠落一覧(優先度順)
-- **GAP-1(大): サマリ行のインライン編集**(Base + 各ステージ)。行内一行エディタ +
-  autocomplete + 数値スクラブ + placeholder + Enter確定 + focusで行選択。
-  → 現状は表示専用。元本の「直接編集も可」機能が丸ごと欠落。
-- **GAP-3(中): チェーンのコネクタ表示 + 空チェーンメッセージ**。
-- **GAP-2(中/correctness): 補完の変数を対象(Base/Filter/Phaser)の許可変数で絞る**。
-  例: Phaser ステージ編集中は `q` を候補に出さない(x/w/y/z/p/in のみ)。
-- **GAP-4(小): ドラッグはグリップからのみ開始**(GAP-1 で行が編集可能になると必須)。
-- **GAP-5(小): プリセット読込時の名前フォールバック**(ファイル名から)。
-- **GAP-6(小): 補完ポップアップの並び順 + ヒント脚注**。
+## 欠落一覧(優先度順)— すべて修正済み ✓
+- **GAP-1(大) ✓: サマリ行のインライン編集**(Base + 各ステージ)。`SummaryInput.svelte`
+  = 行内一行エディタ + autocomplete + 数値スクラブ + placeholder + Enter確定 +
+  focusで行選択。モデルを canonical(一行)に統一し、Editor は整形ビューとして
+  再シード(origin buildUI 準拠)。
+- **GAP-3(中) ✓: チェーンのコネクタ表示 + 空チェーンメッセージ**(`.chain-conn`
+  Base/Out ラベル + `.chain-empty`)。
+- **GAP-2(中/correctness) ✓: 補完の変数を対象の許可変数で絞る**。`Autocomplete`
+  コントローラ + `app.activeVars`/`varsForStage`。Phaser 編集中は q 非表示。
+- **GAP-4(小) ✓: ドラッグはグリップからのみ**(grip mousedown で row.draggable を
+  同期 DOM 設定)。moveStage は選択ステージを保持。
+- **GAP-5(小) ✓: プリセット読込時の名前フォールバック**(ファイル名から)。
+- **GAP-6(小) ✓: 補完ポップアップの並び順(kind→name→desc)+ ヒント脚注**
+  (`AcPopup.svelte`)。
 
-すべて元本に存在し、リファクタリング/再実装で抜け落ちたもの(機能追加ではない)。
+新規部品: `render/autocomplete.svelte.ts`(共有コントローラ)、`AcPopup.svelte`、
+`SummaryInput.svelte`。Editor はモデル(canonical)/ 整形ビュー分離に再設計。
+すべて元本に存在した機能の再現(機能追加ではない)。

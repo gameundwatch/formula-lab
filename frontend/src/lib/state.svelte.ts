@@ -7,6 +7,7 @@ import { parsePresetFromHash } from '$lib/data/share-link'
 import { loadSnippets } from '$lib/data/snippet-store'
 import { generate } from '$lib/logic/dsp/generate'
 import { unformatFormula } from '$lib/logic/format'
+import { IN_VARS, PHASE_VARS, VARS } from '$lib/logic/formula/language'
 import type { EditTarget, Snippet, Stage, Wavetable } from '$lib/types'
 
 const DEFAULT_BASE =
@@ -59,6 +60,19 @@ class AppState {
     return unformatFormula(this.base)
   }
 
+  /** Allowed variables for a stage's formula (autocomplete filtering). */
+  varsForStage(type: Stage['type']): Set<string> {
+    return type === 'filter' ? IN_VARS : PHASE_VARS
+  }
+
+  /** Allowed variables for the formula currently open in the Editor. */
+  get activeVars(): Set<string> {
+    const t = this.editTarget
+    if (t.kind === 'base') return VARS
+    const s = this.chain[t.i]
+    return s ? this.varsForStage(s.type) : VARS
+  }
+
   /** The formula currently open in the Editor. */
   get activeSrc(): string {
     const t = this.editTarget
@@ -70,6 +84,19 @@ class AppState {
     if (t.kind === 'base') this.base = src
     else if (this.chain[t.i]) this.chain[t.i].src = src
     this.persist()
+  }
+
+  /** Set a specific formula's source (used by the inline summary-row inputs). */
+  setBaseSrc(src: string): void {
+    this.base = src
+    this.persist()
+  }
+  setStageSrc(i: number, src: string): void {
+    const s = this.chain[i]
+    if (s) {
+      s.src = src
+      this.persist()
+    }
   }
 
   reseed(): void {
@@ -93,9 +120,14 @@ class AppState {
 
   moveStage(from: number, to: number): void {
     if (from === to) return
+    // keep the Editor pointed at the same stage after indices shift
+    const openStage = this.editTarget.kind === 'stage' ? this.chain[this.editTarget.i] : null
     const [s] = this.chain.splice(from, 1)
     this.chain.splice(to, 0, s)
-    this.editTarget = { kind: 'base' }
+    if (openStage) {
+      const ni = this.chain.indexOf(openStage)
+      this.editTarget = ni >= 0 ? { kind: 'stage', i: ni } : { kind: 'base' }
+    }
     this.persist()
   }
 

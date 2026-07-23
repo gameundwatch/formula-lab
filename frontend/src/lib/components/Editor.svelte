@@ -1,29 +1,39 @@
 <script lang="ts">
   import { app } from '$lib/state.svelte'
   import { addIndentGuides, findMatchParen, formatFormula, highlightCode, unformatFormula } from '$lib/logic/format'
-  import { allCompletions, type Completion } from '$lib/logic/completion'
   import { numberScrub } from '$lib/render/number-scrub'
-  import { caretCoords } from '$lib/render/caret'
+  import { Autocomplete } from '$lib/render/autocomplete.svelte'
+  import AcPopup from './AcPopup.svelte'
 
   let ta: HTMLTextAreaElement
   let caret = $state(0)
   let focused = $state(false)
+  const ac = new Autocomplete()
 
   const LINE_HEIGHT_PX = 20.15
   const PAD_TOP_PX = 10
 
-  const src = $derived(app.activeSrc)
   const targetLabel = $derived(app.editTarget.kind === 'base' ? 'Base' : `Stage ${app.editTarget.i + 1}`)
 
+  // Local FORMATTED view of the formula. The model (app.activeSrc) stays
+  // canonical (one-line); the Editor formats for display and commits the
+  // unformatted form. Re-seed only when the model changes from OUTSIDE (target
+  // switch, summary-row edit, preset load) — never from our own commits.
+  let text = $state(formatFormula(app.activeSrc))
+  $effect(() => {
+    const model = app.activeSrc
+    if (unformatFormula(text) !== unformatFormula(model)) text = formatFormula(model)
+  })
+
   // struct-editor chrome
-  const lineCount = $derived(src.split('\n').length)
+  const lineCount = $derived(text.split('\n').length)
   const gutterText = $derived(Array.from({ length: lineCount }, (_, i) => i + 1).join('\n'))
-  const activeRow = $derived(src.slice(0, caret).split('\n').length - 1)
+  const activeRow = $derived(text.slice(0, caret).split('\n').length - 1)
   const activeTop = $derived(PAD_TOP_PX + activeRow * LINE_HEIGHT_PX)
 
   // bracket-match marks at the caret (only for a collapsed selection)
   const marks = $derived.by(() => {
-    const v = app.activeSrc
+    const v = text
     const c = caret
     let idx = -1
     if (c > 0 && (v[c - 1] === '(' || v[c - 1] === ')')) idx = c - 1
@@ -32,16 +42,18 @@
     const m = findMatchParen(v, idx)
     return m < 0 ? undefined : new Set([idx, m])
   })
-  // trailing space keeps the last blank line visible (origin behaviour)
-  const preHtml = $derived(addIndentGuides(highlightCode(src, marks)) + (src.endsWith('\n') ? ' ' : '')) // escapes <>& — safe
+  const preHtml = $derived(addIndentGuides(highlightCode(text, marks)) + (text.endsWith('\n') ? ' ' : '')) // escapes <>& — safe
 
-  // ---- textarea edit helpers (manipulate value + selection, then sync state) ----
   function syncCaret() {
     caret = ta.selectionStart
   }
   function commit() {
-    app.setActiveSrc(ta.value)
+    text = ta.value
+    app.setActiveSrc(unformatFormula(text))
     syncCaret()
+  }
+  function onAcCommit() {
+    commit()
   }
   function edInsert(text: string) {
     const s = ta.selectionStart
@@ -67,108 +79,27 @@
     commit()
   }
 
-  // ---- autocomplete ----
-  let acOpen = $state(false)
-  let acItems = $state<Completion[]>([])
-  let acIndex = $state(0)
-  let acWord = ''
-  let acLeft = $state(0)
-  let acTop = $state(0)
-  const WORD_RE = /[A-Za-z_][A-Za-z0-9_]*$/
-
-  function refreshAc() {
-    const c = ta.selectionStart
-    const word = (ta.value.slice(0, c).match(WORD_RE) || [''])[0]
-    if (!word) {
-      acOpen = false
-      return
-    }
-    const lw = word.toLowerCase()
-    const items = allCompletions(app.snippets)
-      .filter((x) => x.label.toLowerCase().startsWith(lw))
-      .slice(0, 10)
-    if (!items.length) {
-      acOpen = false
-      return
-    }
-    acItems = items
-    acIndex = 0
-    acWord = word
-    const rect = ta.getBoundingClientRect()
-    const cc = caretCoords(ta)
-    acLeft = rect.left + cc.left
-    acTop = rect.top + cc.top + cc.height
-    acOpen = true
-  }
-
-  function commitCompletion(item: Completion) {
-    const c = ta.selectionStart
-    const before = ta.value.slice(0, c - acWord.length)
-    const after = ta.value.slice(c)
-    const base = before.length
-    let selStart: number
-    let selEnd: number
-    if (item.sel) {
-      selStart = base + item.sel[0]
-      selEnd = base + item.sel[0] + item.sel[1]
-    } else if (item.caret != null) {
-      selStart = selEnd = base + item.caret
-    } else {
-      selStart = selEnd = base + item.insert.length
-    }
-    acOpen = false
-    ta.value = before + item.insert + after
-    ta.setSelectionRange(selStart, selEnd)
-    app.setActiveSrc(ta.value)
-    caret = ta.selectionStart
-  }
-
   function onInput() {
-    app.setActiveSrc(ta.value)
-    syncCaret()
-    refreshAc()
+    commit()
+    ac.refresh(ta, app.snippets, app.activeVars)
   }
 
   function onKeydown(e: KeyboardEvent) {
-    // --- autocomplete navigation ---
-    if (acOpen) {
-      if (e.key === 'ArrowDown') {
-        e.preventDefault()
-        acIndex = (acIndex + 1) % acItems.length
-        return
-      }
-      if (e.key === 'ArrowUp') {
-        e.preventDefault()
-        acIndex = (acIndex - 1 + acItems.length) % acItems.length
-        return
-      }
-      if (e.key === 'Enter' || e.key === 'Tab') {
-        e.preventDefault()
-        commitCompletion(acItems[acIndex])
-        return
-      }
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        acOpen = false
-        return
-      }
-    }
+    if (ac.handleKeydown(e, ta, onAcCommit)) return
 
-    // --- Shift+Alt+F: format on demand ---
+    // Shift+Alt+F: format on demand
     if (e.altKey && e.shiftKey && (e.key === 'F' || e.key === 'f')) {
       e.preventDefault()
       edReplaceAll(formatFormula(unformatFormula(ta.value)))
       return
     }
-
-    // --- Tab: indent (2 spaces) ---
+    // Tab: indent (2 spaces)
     if (e.key === 'Tab') {
       e.preventDefault()
       edInsert('  ')
       return
     }
-
-    // --- Enter: auto-indent / brace expansion ---
+    // Enter: auto-indent / brace expansion
     if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
       e.preventDefault()
       const v = ta.value
@@ -183,7 +114,6 @@
         .slice(-1)
       const nextCh = v[ta.selectionEnd]
       const outdent = indent.length >= 2 ? indent.slice(0, -2) : ''
-      // innermost '(' on this line whose matching ')' is also on this line and encloses the caret
       const enclosingParenOnLine = (): [number, number] | null => {
         let d = 0
         for (let i = s - 1; i >= lineStart; i--) {
@@ -209,8 +139,7 @@
       }
       if (prevCh === '(' && nextCh === ')') {
         edInsert('\n' + indent + '  \n' + indent)
-        const pos = s + 1 + indent.length + 2
-        setValueCaret(ta.value, pos)
+        setValueCaret(ta.value, s + 1 + indent.length + 2)
         return
       }
       const pair = enclosingParenOnLine()
@@ -246,8 +175,7 @@
       }
       return
     }
-
-    // --- Backspace between an empty pair deletes both ---
+    // Backspace between an empty pair deletes both
     if (e.key === 'Backspace' && ta.selectionStart === ta.selectionEnd) {
       const s = ta.selectionStart
       if (s > 0 && ta.value[s - 1] === '(' && ta.value[s] === ')') {
@@ -256,16 +184,14 @@
         return
       }
     }
-
-    // --- typing '(' with a selection wraps it ---
+    // typing '(' with a selection wraps it
     if (e.key === '(' && ta.selectionStart !== ta.selectionEnd) {
       e.preventDefault()
       const s = ta.selectionStart
       const sel = ta.value.slice(s, ta.selectionEnd)
       ta.value = ta.value.slice(0, s) + '(' + sel + ')' + ta.value.slice(ta.selectionEnd)
-      ta.setSelectionRange(s + 1, s + 1 + sel.length) // keep the selection inside
-      app.setActiveSrc(ta.value)
-      caret = ta.selectionStart
+      ta.setSelectionRange(s + 1, s + 1 + sel.length)
+      commit()
     }
   }
 </script>
@@ -283,7 +209,13 @@
       <pre
         class="struct-pre"
         aria-hidden="true"
-        use:numberScrub={{ getText: () => app.activeSrc, setText: (s) => app.setActiveSrc(s) }}
+        use:numberScrub={{
+          getText: () => text,
+          setText: (s) => {
+            text = s
+            app.setActiveSrc(unformatFormula(s))
+          },
+        }}
       >{@html preHtml}</pre>
       <textarea
         bind:this={ta}
@@ -292,7 +224,7 @@
         autocomplete="off"
         wrap="off"
         rows={lineCount}
-        value={src}
+        value={text}
         oninput={onInput}
         onkeydown={onKeydown}
         onkeyup={syncCaret}
@@ -303,30 +235,11 @@
         }}
         onblur={() => {
           focused = false
-          setTimeout(() => (acOpen = false), 120)
+          setTimeout(() => ac.close(), 120)
         }}
       ></textarea>
     </div>
   </div>
 </div>
 
-{#if acOpen}
-  <ul class="ac-pop" role="listbox" aria-label="completions" style="left:{acLeft}px;top:{acTop}px">
-    {#each acItems as item, idx (item.label)}
-      <li
-        class="ac-item"
-        class:sel={idx === acIndex}
-        role="option"
-        aria-selected={idx === acIndex}
-        onmousedown={(e) => {
-          e.preventDefault()
-          commitCompletion(item)
-        }}
-      >
-        <span class="ac-name">{item.label}</span>
-        <span class="ac-kind {item.kind}">{item.kind}</span>
-        <span class="ac-desc">{item.desc}</span>
-      </li>
-    {/each}
-  </ul>
-{/if}
+<AcPopup {ac} oncommit={(idx) => ac.commit(ta, ac.items[idx], onAcCommit)} />

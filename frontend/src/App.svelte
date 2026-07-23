@@ -48,7 +48,8 @@
       if (p) {
         app.base = p.base
         app.chain = p.chain
-        if (p.name) app.presetName = p.name
+        // name: prefer the preset's stored name, else derive from the filename
+        app.presetName = p.name || file.name.replace(/\.formula\.json$/i, '').replace(/\.json$/i, '')
         app.editTarget = { kind: 'base' }
         app.persist()
       }
