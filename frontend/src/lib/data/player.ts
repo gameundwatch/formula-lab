@@ -33,13 +33,25 @@ export class WavetablePlayer {
     return this.playing
   }
 
-  start(): void {
+  async start(): Promise<void> {
     const Ctor =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
     if (!this.ac) this.ac = new Ctor()
     const ac = this.ac
-    ac.resume()
+    // Mark playing synchronously so the UI reflects intent immediately.
+    this.playing = true
+    // Safari: the context starts 'suspended' and must be resumed WITHIN the user
+    // gesture AND allowed to finish before the ScriptProcessor will output sound.
+    // resume() is invoked here synchronously (still inside the click), then awaited.
+    if (ac.state !== 'running') {
+      try {
+        await ac.resume()
+      } catch {
+        /* resume rejected (no gesture / blocked) */
+      }
+    }
+    if (!this.playing || this.node) return // stopped (or already started) during the await
     const node = ac.createScriptProcessor(AUDIO_BLOCK_SIZE, 1, 1)
     const gain = ac.createGain()
     gain.gain.value = 0.22
@@ -84,7 +96,6 @@ export class WavetablePlayer {
     node.connect(gain)
     gain.connect(ac.destination)
     this.node = node
-    this.playing = true
   }
 
   stop(): void {

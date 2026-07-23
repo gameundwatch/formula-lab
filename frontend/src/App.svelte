@@ -14,34 +14,23 @@
   import { copyShareUrl } from '$lib/data/share-link'
   import { WavetablePlayer } from '$lib/data/player'
   import { buildPngPixels, buildWavBytes } from '$lib/logic/serum-export'
-  import type { Frame } from '$lib/types'
 
   let playing = $state(false)
   let presetFile: HTMLInputElement
 
-  // Plain snapshot of the live params, kept fresh by an effect. The audio
-  // callback must NOT read Svelte reactive values ($state/$derived) directly.
-  const live = { table: [] as Frame[], freqHz: 65.41, scanHz: 0, pos: 0 }
-  $effect(() => {
-    live.table = app.wavetable?.table ?? []
-    live.freqHz = app.noteHz
-    live.scanHz = app.scan === 'off' ? 0 : parseFloat(app.scan)
-    live.pos = app.pos
-  })
-
   const player = new WavetablePlayer({
-    getTable: () => live.table,
-    getFreqHz: () => live.freqHz,
-    getScanHz: () => live.scanHz,
-    getPos: () => live.pos,
+    getTable: () => app.wavetable?.table ?? [],
+    getFreqHz: () => app.noteHz,
+    getScanHz: () => (app.scan === 'off' ? 0 : parseFloat(app.scan)),
+    getPos: () => app.pos,
     onScanPos: (p) => {
       app.pos = p
     },
   })
 
   function togglePlay() {
-    if (playing) player.stop()
-    else player.start()
+    if (player.isPlaying) player.stop()
+    else void player.start() // async (awaits AudioContext.resume for Safari); playing set synchronously inside
     playing = player.isPlaying
   }
 
