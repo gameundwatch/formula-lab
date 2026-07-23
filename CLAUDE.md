@@ -1,7 +1,8 @@
 # CLAUDE.md — Formula Lab
 
 このファイルはプロジェクト全体の**統治ドキュメント**。移行後の開発はここが定める
-規律に従う。設計判断の詳細は `documents/` を、既知の課題は `issues.md` を参照。
+規律に従う。設計判断の詳細は `documents/` を、既知の課題は `documents/ja-JP/issues.md`
+(英語版 `documents/issues.md`)を参照。
 
 Formula Lab は HTML プロトタイプから h2p(html-to-project)で移行された。**機能は
 一切変えず**、非機能要件(構造・保守性・拡張性・テスト容易性)を整えた状態。移行の
@@ -134,12 +135,12 @@ pnpm format     # Biome 自動整形
 
 ## 7. 既知の課題(Known issues)
 
-技術課題・後回し事項は **`issues.md`** に集約。特筆:
+技術課題・後回し事項は **`documents/ja-JP/issues.md`**(英語版 `documents/issues.md`)に集約。特筆:
 - **ISSUE-002(high)**: Safari で試聴が無音(WebKit の ScriptProcessorNode 不安定)。
   Chrome系は動作。**AudioWorklet 化**で ISSUE-001(高速スクラブ時の途切れ)と同時解決。
   音エンジンは `src/lib/data/player.ts` に隔離済みで差し替えやすい。
 - i18n(現状 日本語ハードコード、外部化は readiness まで)、CDN セルフホスト、
-  Zod 化、レスポンシブ、スニペット分類の再設計 も `issues.md` 参照。
+  Zod 化、レスポンシブ、スニペット分類の再設計 も同ファイル参照。
 
 ---
 
@@ -147,6 +148,6 @@ pnpm format     # Biome 自動整形
 - 設計記録: **`documents/ja-JP/`(日本語)** と **`documents/`(en-US, 英語)**
   — architecture / requirements / tech-stack / workflow / behavior-checklist。
   用語台帳 `documents/ubiquitous.md` は英語正準の単一ソース(ja-JP からは参照)。
-- 課題台帳: `issues.md`
+- 課題台帳: `documents/ja-JP/issues.md`(日本語)/ `documents/issues.md`(英語)
 - 移行の決定記録: `.h2p-archive/`
 - 元本(凍結): `origin/`

@@ -1,0 +1,128 @@
+# Issues & deferred work
+
+A ledger of known problems and deliberately-deferred improvements. Because the
+h2p migration keeps behavior unchanged (First Principle), items here are picked
+up **post-handoff** (under CLAUDE.md). The migration does not solve them
+directly, but it **provisions the seams** that make them cheap to start (see each
+entry's "provisioned seams"). 日本語版: `ja-JP/issues.md`.
+
+Notation: one entry = one heading. `status: deferred | in-progress | done`.
+Append over time.
+
+---
+
+## Priority: high
+
+### ISSUE-001 — Audio drops out during rapid scrubbing while playing
+- **symptom**: while playing, changing a value quickly (Alt+drag number scrub)
+  makes the audio glitch/click.
+- **repro**: during playback, drag a Base/Chain number continuously.
+- **root cause (not FFT speed)**: **main-thread contention**.
+  1. The preview audio callback `ScriptProcessorNode.onaudioprocess` runs on the
+     **main thread** (deprecated API).
+  2. Each scrub re-compiles → runs `generate()` (up to 256×2048 + several FFTs)
+     **synchronously on the main thread**.
+  3. While generate runs tens of ms, the audio callback starves → buffer
+     underrun. A 2048-sample buffer ≈ 46 ms at 44.1 kHz, so a 20–40 ms block is
+     already in underrun territory.
+  4. During drag, every pointermove regenerates fully (no throttle).
+- **why NOT a DSP library (dsp.js etc.)**: it would only replace the FFT; the
+  structure where generate blocks the main thread is unchanged → the dropout
+  remains. dsp.js is unmaintained, untyped, a comparable radix-2 with little
+  speed gain, and swapping it only breaks DSP parity (fidelity). Rejected.
+- **proposed fix (thread separation, not "make it lighter"; in order of impact)**:
+  1. **AudioWorklet (most effective)**: move audio to a dedicated thread; no
+     dropouts when the main thread is busy. Deliver new tables via postMessage
+     transfer and **keep playing the old table until the new one arrives** (no
+     dropout, only a small latency before the change is audible).
+  2. **`generate()` in a Web Worker**: move heavy compute off the main thread
+     (pure function + Float32Array output → transferable).
+  3. **Throttle/coalesce the scrub**: rate-limit pointermove to animation frames
+     (optionally a lower frame count during drag, full on release).
+- **provisioned seams (prepared by the migration)**:
+  - `generate()` is framework-agnostic pure TS with Float32Array output →
+    **Worker-ready as-is**.
+  - the audio engine `WavetablePlayer` is isolated in the data-access layer →
+    **an AudioWorklet swap touches neither UI nor logic**.
+- **scope**: post-handoff (behavior improvement = outside the First Principle).
+  h2p decision = **A (faithful reproduction, fix later)**.
+- **priority**: high (directly affects usability)
+- **status**: deferred
+
+---
+
+## Priority: medium
+
+### ISSUE-002 — No preview sound in Safari (ScriptProcessorNode) ★needs AudioWorklet
+- **symptom**: in Safari (WebKit), ▶Play produces **no sound**. Chrome/Chromium
+  works. (Confirmed 2026-07-23, on-device test by the user.)
+- **root cause**: Safari's **ScriptProcessorNode (deprecated API) is unreliable**
+  — onaudioprocess may not fire / stay silent. The standard mitigations below
+  did **not** resolve it in Safari:
+  1. call `resume()` inside the gesture and await it (→ fixed Chrome)
+  2. build the audio graph synchronously in the gesture (before `await`)
+  3. unlock with a silent 1-frame BufferSource
+  All help Chrome, but Safari's issue is ScriptProcessorNode itself, so these do
+  not cure it.
+- **fix (reliable)**: **migrate to AudioWorklet** (same as ISSUE-001 fix #1).
+  AudioWorklet is stable in Safari and also resolves the dropout (ISSUE-001).
+- **note**: the origin `origin/formula_lab.html` uses the same
+  ScriptProcessorNode, so this Safari limitation is likely **shared with the
+  origin (not a migration regression)**.
+- **scope**: post-handoff (audio-engine change). Works in Chromium for now;
+  deferred by the user's call.
+- **priority**: high (Safari support blocker)
+- **status**: deferred (resolved together with ISSUE-001 by the AudioWorklet migration)
+
+### ISSUE-003 — CSP: `new Function` requires `unsafe-eval`
+- Formulas are evaluated by codegen (`new Function`). Fast, but a public web app
+  then needs CSP `script-src 'unsafe-eval'` → weaker XSS defense (the eval'd
+  string is a validated-AST product, so real risk is limited).
+- **option**: to harden CSP, switch to a closure-tree interpreter (no eval, a few
+  times slower).
+- **status**: deferred (keep `new Function` for now)
+
+### ISSUE-004 — i18n: strings are hardcoded Japanese
+- The migration covers only "string-externalization readiness". Translation
+  catalogs + a language switch are features, not implemented.
+- **status**: deferred
+
+---
+
+## Priority: low
+
+### ISSUE-005 — Self-host CDN assets (fonts/icons)
+- Google Fonts / Font Awesome are loaded from CDNs. Worth self-hosting for
+  offline/privacy/availability.
+- **status**: deferred
+
+### ISSUE-006 — Zod for import validation
+- Hand-written validators suffice today. Consider Zod if the import / trust
+  boundary grows.
+- **status**: deferred
+
+### ISSUE-007 — Responsive / mobile support
+- Desktop-first layout today. Mobile expansion is unimplemented (a later feature).
+- **status**: deferred
+
+### ISSUE-008 — Redesign the snippet dictionary categories
+- Current categories: `basic / spectrum / modulator / additive / q-map / phase`
+  (`SNIPPET_CATEGORIES`, `frontend/src/lib/data/snippet-store.ts`).
+- Problem: the granularity/naming does not match real use. E.g. `modulator` is
+  defined in `SNIPPET_CATEGORIES` but has no entry in `DEFAULT_SNIPPETS` (unused);
+  the spectrum / additive / q-map boundaries are fuzzy and hard to search by goal.
+- Direction (draft): redesign the category system from the actual snippet set —
+  tidy naming/granularity, remove-or-repurpose unused categories, reassign
+  existing snippets. Also weigh the UI (modal grouping) and import/export
+  compatibility (how to treat old categories).
+- Blast radius: `snippet-store.ts` (category defs + DEFAULT_SNIPPETS), the
+  SnippetModal grouping, backward compat with existing localStorage / exported JSON.
+- **scope**: content (data) design; outside the h2p reproduction scope (post-handoff).
+- **priority**: low (UX improvement, non-breaking)
+- **status**: deferred
+
+---
+
+## Roadmap-level (features; separate track, tied to the CLAUDE.md roadmap)
+- Cloud save / accounts / snippet-sharing server: when added, the data-access
+  seam is the swap point (promote to a mock backend). Outside h2p scope.

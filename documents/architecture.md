@@ -172,7 +172,7 @@ flowchart TD
 ## Layer rules
 
 - **The logic layer is framework-agnostic TS** (no Svelte / DOM imports). The
-  DSP core (`generate`) is a pure function and is Worker-ready (`../issues.md`
+  DSP core (`generate`) is a pure function and is Worker-ready (`issues.md`
   ISSUE-001).
 - **Only the data-access layer knows serialization formats.** The UI never holds
   the contract directly.

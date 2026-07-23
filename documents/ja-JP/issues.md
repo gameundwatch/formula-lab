@@ -1,9 +1,9 @@
-# Issues & deferred work
+# 課題と後回し事項(Issues & deferred work)
 
 既知の問題と、意図的に後回しにした改善の台帳。**h2p 移行中は第一原則により挙動を
 変えない**ため、ここに積んだ項目は原則 **引き渡し後(CLAUDE.md 統治下)** で着手する。
 移行はこれらを直接解決しないが、**着手が安くなる「継ぎ目」を用意する**(各エントリの
-"provisioned seams" 参照)。
+"provisioned seams" 参照)。英語版: `../issues.md`。
 
 記法: 1エントリ = 1見出し。`status: deferred | in-progress | done`。追記していく。
 
@@ -90,7 +90,7 @@
 
 ### ISSUE-008 — Snippet dictionary のカテゴリ分けの再設計
 - 現行カテゴリ: `basic / spectrum / modulator / additive / q-map / phase`
-  (`SNIPPET_CATEGORIES`、`src/lib/data/snippet-store.ts`)。
+  (`SNIPPET_CATEGORIES`、`frontend/src/lib/data/snippet-store.ts`)。
 - 課題: 分類の粒度・命名が実運用と噛み合っていない。例)`modulator` は
   `SNIPPET_CATEGORIES` に定義があるが `DEFAULT_SNIPPETS` に該当項目がなく実質未使用。
   spectrum / additive / q-map の線引きも曖昧で、ユーザーが目的から探しにくい。

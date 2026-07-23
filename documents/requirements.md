@@ -71,4 +71,4 @@ knows serialization.
 ## Out of scope (future work)
 Cloud save / accounts / sharing server, translation catalogs + language switch,
 AudioWorklet migration, CDN self-hosting, responsive expansion are out of the
-current scope. See `../issues.md`.
+current scope. See `issues.md`.

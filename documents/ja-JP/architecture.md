@@ -168,6 +168,6 @@ flowchart TD
 ## レイヤ規約
 
 - **logic 層は framework 非依存 TS**(Svelte / DOM を import しない)。DSP コア
-  (`generate`)は純関数で Worker 化可能(`../../issues.md` ISSUE-001)。
+  (`generate`)は純関数で Worker 化可能(`issues.md` ISSUE-001)。
 - **data-access 層のみがシリアライズ形式を知る**。UI は契約を直接持たない。
 - **型(図2)と状態(図3)を混ぜない**。
