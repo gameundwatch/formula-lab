@@ -73,6 +73,22 @@
 - 現状デスクトップ前提レイアウト。モバイル拡張は未対応(機能追加として後日)。
 - **status**: deferred
 
+### ISSUE-008 — Snippet dictionary のカテゴリ分けの再設計
+- 現行カテゴリ: `basic / spectrum / modulator / additive / q-map / phase`
+  (`SNIPPET_CATEGORIES`、`src/lib/data/snippet-store.ts`)。
+- 課題: 分類の粒度・命名が実運用と噛み合っていない。例)`modulator` は
+  `SNIPPET_CATEGORIES` に定義があるが `DEFAULT_SNIPPETS` に該当項目がなく実質未使用。
+  spectrum / additive / q-map の線引きも曖昧で、ユーザーが目的から探しにくい。
+- 方針(案): カテゴリ体系を実際のスニペット群から見直し、命名・粒度を整理。
+  未使用カテゴリの削除 or 用途付け、既存スニペットの再割り当てを含む。
+  UI(モーダルのグループ表示)とインポート/エクスポート互換(旧カテゴリの
+  取り扱い)も併せて検討。
+- 影響範囲: `snippet-store.ts`(カテゴリ定義 + DEFAULT_SNIPPETS)、SnippetModal の
+  グループ表示、既存 localStorage/エクスポート済み JSON との後方互換。
+- **scope**: 内容(データ)設計の見直し。h2p の再現スコープ外(引き渡し後)。
+- **priority**: low(体験改善・破壊的でない)
+- **status**: deferred
+
 ---
 
 ## Roadmap-level(機能: 別枠。CLAUDE.md のロードマップと連動)
