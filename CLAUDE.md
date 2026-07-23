@@ -1,0 +1,151 @@
+# CLAUDE.md — Formula Lab
+
+このファイルはプロジェクト全体の**統治ドキュメント**。移行後の開発はここが定める
+規律に従う。設計判断の詳細は `documents/` を、既知の課題は `issues.md` を参照。
+
+Formula Lab は HTML プロトタイプから h2p(html-to-project)で移行された。**機能は
+一切変えず**、非機能要件(構造・保守性・拡張性・テスト容易性)を整えた状態。移行の
+決定記録は `.h2p-archive/` に残る。
+
+---
+
+## 1. 目的と哲学(Purpose & philosophy)
+
+- **なぜ作るか**: **Serum 2 の Formula 文字入力を拡張し、可用性を上げた外部エディタ**。
+  Serum 内蔵 Formula 欄の貧弱な入力体験(文字数上限・ハイライト/補完/可視化/試聴/段積み
+  なし)を、上限のない編集面・シンタックスハイライト/整形/補完/数値スクラブ・波形/
+  スペクトル/位相/3D俯瞰の可視化・Web Audio 試聴・Chain 段積み・スニペット辞典・
+  プリセット共有で拡張し、Serum が読める形式(clm 付き `.wav` / Image用 `.png`)で
+  書き出す。
+- **利用者**: 公開Webアプリ。Serum 2 ユーザーで数式表現(倍音・加算合成・FFT・位相)に
+  抵抗のない層。ロールは単一。UI は日本語。
+
+### 開発の優先順位(何を守り、何を犠牲にするか)
+1. **DSP 忠実性が最優先**。生成波形/スペクトル/位相/エクスポートバイトが Serum 互換で
+   正しいこと。これがツールの存在理由。出力を変える変更は**パリティテスト**
+   (`src/lib/logic/dsp/generate.parity.test.ts`)を必ず通す。
+2. **レイヤ分離**。logic 層は framework 非依存 TS + 単体テスト、UI は Svelte シェル、
+   data-access がシリアライズ/永続化を独占。
+3. **見た目・挙動の忠実性**(移行時に確立)。
+4. **トークン優先・契約は一点・二重管理なし**。
+- 犠牲にするもの: 早すぎる機能・投機的抽象・重い依存(YAGNI)。
+
+---
+
+## 2. アーキテクチャ(Architecture)
+
+frontend 単体(backend なし)。**3層 + 一方向依存**。詳細図は
+`documents/architecture.md`(Mermaid 4図)。
+
+```
+UI 層 (Svelte components)  →  Logic 層 (framework 非依存 TS)  →  Data-access 層 (継ぎ目)
+   src/lib/components/            src/lib/logic/                    src/lib/data/
+   src/lib/render/(UI補助)         src/lib/types/(型)               (localStorage / file / clipboard / Web Audio)
+   src/lib/state.svelte.ts(状態)
+```
+
+- **UI はシリアライズ形式を一切知らない**。JSON / base64url / localStorage に触れるのは
+  **data-access 層だけ**(`src/lib/data/preset.ts` 他)。将来クラウド保存にするなら
+  `preset.ts` / `snippet-store.ts` の差し替え1点で済む(継ぎ目)。
+- **型と状態の分離**: 永続化・交換される形(`Preset`/`Stage`/`Snippet`)は契約(型)。
+  `Wavetable` は派生実行時データで**永続化しない**(状態)。混ぜない。
+- **DSP コアは framework 非依存**。`src/lib/logic/dsp/generate.ts` は純関数
+  (seed/frameCount を引数、Float32Array 出力)。将来 Web Worker へオフロード可能
+  (性能の継ぎ目、issues.md ISSUE-001)。
+
+### ディレクトリ(frontend/src/lib)
+- `logic/` — 純ロジック(Svelte を import しない): `formula/`(language・parser/compiler)、
+  `dsp/`(fft・rand・generate・chroma)、`format`、`completion`、`serum-export`。
+- `data/` — data-access: `preset`(シリアライザ+作業状態)、`share-link`、`file-io`、
+  `snippet-store`、`player`(Web Audio)。
+- `components/` — Svelte UI(App/SignalCard/Editor/各View/SnippetModal/…)。
+- `render/` — UI 補助(canvas 描画 `draw.ts`、`number-scrub`、`caret`、`autocomplete`)。
+- `state.svelte.ts` — Svelte 5 runes の単一ストア(domain/runtime/ui 状態、派生 Wavetable)。
+- `types/` — ドメイン型。
+
+---
+
+## 3. 技術スタックと「入れなかったもの」(Tech stack)
+
+採用: **TypeScript(strict)/ Vite(素 Svelte+Vite、SvelteKit ではない)/ Svelte 5(runes)
+/ Tailwind v4 / shadcn-svelte(後述)/ Vitest / Biome / pnpm**。CSR/SPA・静的ホスティング。
+詳細と根拠は `documents/tech-stack.md`。
+
+**意図的に入れていないもの(将来、無駄に足さないこと)**:
+- **Router** — 単一ページ。ルート無し。URLハッシュは共有プリセット運搬のみ。
+- **専用状態管理ライブラリ(Zustand/Jotai等)** — 共有状態は小規模。Svelte runes で十分。
+- **重量 UI ライブラリ(MUI等)** — Canvas/Audio/Editor に無力。
+- **ネットワークライブラリ(axios/TanStack Query)** — backend なし・fetch ゼロ。
+- **SSR/メタフレームワーク(Next/Nuxt/SvelteKit-SSR)** — 純クライアントツール。
+- **DSP ライブラリ / wasm** — 自作実装をパリティテストでロック。置換は禁物。
+- **Zod** — import の信頼境界は小さく手書きバリデータで足りる(必要になったら再検討)。
+
+> **shadcn-svelte** はスタックに含むが init は未実施(再現は bespoke CSS)。カラーテーマ・
+> ボタン等コンポーネントの**見た目変更タスク時**に `pnpm dlx shadcn-svelte@latest init`
+> して導入する(`documents/tech-stack.md` の Scaffold commands 参照)。
+
+---
+
+## 4. 開発ワークフロー(Workflow)
+
+ソロ・長期成長前提。詳細は `documents/workflow.md`。
+- `main` は常時リリース可能。短命トピックブランチ、セルフレビュー(PR必須にしない)。
+- 変更ごとに **`pnpm check`(型)+ `pnpm lint`(Biome)+ `pnpm test`(Vitest)** を green に。
+- push で CI(typecheck/biome/test)を回す想定(ワークフローファイルは導入時に追加)。
+- logic 層は単体テスト、可能なら origin 出力パリティで DSP 忠実性を担保。UI は
+  振る舞い(`documents/behavior-checklist.md` の40項目)で確認。
+
+---
+
+## 5. 不可侵の設計原則(Inviolable principles)
+
+- **契約の正準は一箇所**。`Preset`/`Stage`/`Snippet` の形は `src/lib/types/` が源。
+  シリアライズを知るのは data-access 層のみ。**UI に契約を持ち込まない**。
+- **レイヤを混ぜない**。logic に Svelte/DOM を import しない。UI にネットワーク/永続化
+  ロジックを書かない。
+- **命名は用語台帳に従う**(`documents/ubiquitous.md`)。Part 1(台帳)= 概念↔英語識別子、
+  Part 2(命名文法)= 動詞辞書・修飾規則。**新概念は使う前に台帳へ登録**。既存語の改名は
+  設計変更(慎重に)。
+  - 注意: 段の **PhaserStage**(`type:'phaser'`)と倍音の **phase**(量)を識別子で区別。
+- **DSP を変えたらパリティテスト**。出力が1bitでも変わる変更は意図的な場合のみ、テストを
+  更新した上で行う。
+- **機能追加と再現の区別**。移行は機能を変えていない。新機能は別途、この CLAUDE.md の
+  規律下で。
+
+---
+
+## 6. 起動と開発手順(Startup)
+
+```bash
+cd frontend
+pnpm install
+pnpm dev        # 開発サーバ(http://localhost:5173)
+pnpm build      # 本番ビルド(dist/)
+pnpm check      # 型チェック(svelte-check + tsc)
+pnpm test       # Vitest(DSP パリティ含む)
+pnpm lint       # Biome
+pnpm format     # Biome 自動整形
+```
+
+- Node 22 系 / pnpm 10 系で確認済み。
+- 静的ホスティング前提。デプロイは引き渡し後の作業(この CLAUDE.md 下で)。
+
+---
+
+## 7. 既知の課題(Known issues)
+
+技術課題・後回し事項は **`issues.md`** に集約。特筆:
+- **ISSUE-002(high)**: Safari で試聴が無音(WebKit の ScriptProcessorNode 不安定)。
+  Chrome系は動作。**AudioWorklet 化**で ISSUE-001(高速スクラブ時の途切れ)と同時解決。
+  音エンジンは `src/lib/data/player.ts` に隔離済みで差し替えやすい。
+- i18n(現状 日本語ハードコード、外部化は readiness まで)、CDN セルフホスト、
+  Zod 化、レスポンシブ、スニペット分類の再設計 も `issues.md` 参照。
+
+---
+
+## 参照
+- 設計記録: `documents/`(architecture / requirements / tech-stack / workflow /
+  ubiquitous / behavior-checklist)
+- 課題台帳: `issues.md`
+- 移行の決定記録: `.h2p-archive/`
+- 元本(凍結): `origin/`
