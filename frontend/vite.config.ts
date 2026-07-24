@@ -5,7 +5,10 @@ import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath } from 'node:url'
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  // GitHub Pages project site is served under /formula-lab/. Dev stays at '/'.
+  // When moving to a custom domain (served at root), change the build base to '/'.
+  base: command === 'build' ? '/formula-lab/' : '/',
   plugins: [tailwindcss(), svelte()],
   resolve: {
     alias: {
@@ -18,4 +21,4 @@ export default defineConfig({
     globals: true,
     include: ['src/**/*.{test,spec}.ts'],
   },
-})
+}))
