@@ -1,9 +1,12 @@
 name: Release
 
 # Fires when a version branch (vX.Y.Z) PR is merged into main.
-# Gate (build + typecheck + lint + test), then tag the merge commit and create
-# a GitHub Release with auto-generated notes. The tag/version comes from the
-# PR head branch name (package.json is intentionally left untouched).
+# Verification (lint / typecheck / test / build) is done during the PR by
+# lint.yml, typecheck.yml, and test.yml — make them required checks via branch
+# protection so a merged v* PR implies CI passed. This workflow only tags the
+# merge commit and creates the GitHub Release (auto notes). The tag/version
+# comes from the PR head branch name; package.json is left untouched.
+# (pages.yml builds from the tag, so a broken build would fail the deploy too.)
 on:
   pull_request:
     branches: [main]
@@ -28,25 +31,6 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.merge_commit_sha }}
           fetch-depth: 0
-
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 10
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-          cache-dependency-path: frontend/pnpm-lock.yaml
-
-      - name: Install, verify, build (release gate)
-        working-directory: frontend
-        run: |
-          pnpm install --frozen-lockfile
-          pnpm check
-          pnpm lint
-          pnpm test
-          pnpm build
 
       - name: Create tag + GitHub Release
         env:

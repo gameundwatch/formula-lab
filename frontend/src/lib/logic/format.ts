@@ -142,7 +142,7 @@ function fmtBlock(src: string, depth: number): string {
 
 /** Format a one-line formula as indented multi-line code. */
 export function formatFormula(src: string): string {
-  if (!src || !src.trim()) return ''
+  if (!src?.trim()) return ''
   return fmtBlock(src.trim(), 0)
 }
 
