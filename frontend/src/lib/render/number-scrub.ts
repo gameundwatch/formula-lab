@@ -30,7 +30,7 @@ function fmtFixed(val: number, fracDigits: number, refStr: string): string {
 /** Character index within a .tk-num span that sits at clientX (via Range rects). */
 function charIndexAtX(span: HTMLElement, clientX: number): number {
   const txt = span.firstChild
-  if (!txt || txt.nodeType !== 3) return -1
+  if (txt?.nodeType !== 3) return -1
   const n = (txt as Text).length
   for (let i = 0; i < n; i++) {
     const r = document.createRange()
@@ -101,8 +101,8 @@ export const numberScrub: Action<HTMLElement, ScrubOptions> = (pre, options) => 
     if (!tok) return
     e.preventDefault()
     const text = opts.getText()
-    let pos = parseInt(tok.dataset.pos as string)
-    let len = parseInt(tok.dataset.len as string)
+    let pos = parseInt(tok.dataset.pos as string, 10)
+    let len = parseInt(tok.dataset.len as string, 10)
     const um = unaryMinusBefore(text, pos)
     if (um >= 0) {
       len += pos - um

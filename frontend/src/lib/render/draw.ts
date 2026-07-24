@@ -8,7 +8,7 @@ import { N } from '$lib/logic/dsp/generate'
 export function fitCanvas(c: HTMLCanvasElement): CanvasRenderingContext2D {
   const d = window.devicePixelRatio || 1
   if (!c.dataset.h) c.dataset.h = c.getAttribute('height') || '0'
-  const hCss = parseInt(c.dataset.h)
+  const hCss = parseInt(c.dataset.h, 10)
   if (c.style.height !== hCss + 'px') c.style.height = hCss + 'px'
   const r = c.getBoundingClientRect()
   const bw = Math.round(r.width * d)
@@ -22,7 +22,7 @@ export function fitCanvas(c: HTMLCanvasElement): CanvasRenderingContext2D {
 
 export function logicalH(c: HTMLCanvasElement): number {
   if (!c.dataset.h) c.dataset.h = c.getAttribute('height') || '0'
-  return parseInt(c.dataset.h)
+  return parseInt(c.dataset.h, 10)
 }
 
 /** Draw the current-frame waveform. Returns the crest-factor label. */

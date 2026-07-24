@@ -36,8 +36,7 @@ class AppState {
   // derived wavetable (+ error) — recomputes when base/chain/seed/frameCount change
   private result = $derived.by(() => {
     const base = this.base
-    if (!base || !base.trim())
-      return { wt: null as Wavetable | null, err: 'Base式を入力してください' }
+    if (!base?.trim()) return { wt: null as Wavetable | null, err: 'Base式を入力してください' }
     try {
       return {
         wt: generate(base, this.chain, { seed: this.seed, frameCount: this.frameCount }),
