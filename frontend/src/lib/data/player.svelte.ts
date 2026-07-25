@@ -18,12 +18,20 @@ export interface PlayerParams {
 export class WavetablePlayer {
   /** Reactive so the UI can render the Play/Stop label without mirroring it. */
   isPlaying = $state(false)
+  /**
+   * Why playback is not producing sound, shown next to Play. Empty when healthy.
+   * Silence has several indistinguishable causes (the context never leaving
+   * suspended, a rejected resume, an empty wavetable), and the environments
+   * where it happens are often ones you cannot attach a Web Inspector to.
+   */
+  status = $state('')
 
   private params: PlayerParams
   private ac: AudioContext | null = null
   private node: AudioWorkletNode | null = null
   private gain: GainNode | null = null
   private lastTable: Frame[] | null = null
+  private loading: Promise<void> | null = null
 
   constructor(params: PlayerParams) {
     this.params = params
@@ -35,22 +43,32 @@ export class WavetablePlayer {
    * user gesture: WebKit will not start audio for a node built after an `await`
    * (issues.md ISSUE-002). Loading lazily on Play would reintroduce that bug.
    */
-  async preload(): Promise<void> {
-    if (this.ac) return
-    const Ctor =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
-    const ac = new Ctor()
-    await ac.audioWorklet.addModule(WORKLET_URL)
-    this.ac = ac
+  preload(): Promise<void> {
+    // Cache the PROMISE, not the resolved context: while the module is still in
+    // flight — or after it failed — a second call must not build another
+    // AudioContext, because Safari caps how many one page may hold.
+    this.loading ??= (async () => {
+      const Ctor =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+      const ac = new Ctor()
+      await ac.audioWorklet.addModule(WORKLET_URL)
+      this.ac = ac
+    })().catch((e: Error) => {
+      this.status = `audio init failed: ${e.message}`
+      throw e
+    })
+    return this.loading
   }
 
   start(): void {
+    this.status = ''
     const ac = this.ac
     if (!ac) {
-      // Only reachable by clicking Play before preload() resolves (a few ms
-      // after page load). Rare enough to accept the async path here.
-      void this.preload().then(() => this.start())
+      // Safari will not start audio for a node built outside the gesture, so
+      // don't retry asynchronously here — say so and let the user press again.
+      this.status = 'audio still loading — press Play again'
+      void this.preload().catch(() => {})
       return
     }
     if (this.node) return
@@ -80,7 +98,18 @@ export class WavetablePlayer {
     } catch {
       /* ignore */
     }
-    if (ac.state !== 'running') void ac.resume()
+    // resume must be called inside the gesture; report when the context refuses
+    // to leave suspended/interrupted, which is what silence looks like on WebKit
+    if (ac.state !== 'running') {
+      ac.resume().then(
+        () => {
+          if (ac.state !== 'running') this.status = `audio context is ${ac.state}`
+        },
+        (e: Error) => {
+          this.status = `audio resume failed: ${e.message}`
+        },
+      )
+    }
   }
 
   stop(): void {
@@ -89,6 +118,7 @@ export class WavetablePlayer {
     this.node = null
     this.gain = null
     this.isPlaying = false
+    this.status = ''
   }
 
   toggle(): void {
@@ -108,6 +138,9 @@ export class WavetablePlayer {
 
     const node = this.node
     if (!node) return
+    // an empty table renders silence — the other way playback looks broken
+    if (!table.length) this.status = 'no wavetable — check the formula'
+    else if (this.status.startsWith('no wavetable')) this.status = ''
     const posParam = node.parameters.get('pos')
     if (posParam) posParam.value = pos
     const freqParam = node.parameters.get('freqHz')
