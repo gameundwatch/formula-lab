@@ -38,9 +38,9 @@ existing term is a design change — do it deliberately.
 | 編集対象 | What the Editor currently has open (Base or a specific Stage) | EditTarget (`{kind:'base'} \| {kind:'stage', i}`) | Phase1(c) `SEL` |
 | 補完 | The editor's input completion candidates | completion | Phase1(b) `attachAutocomplete` |
 | 数値スクラブ | Adjusting a number by Alt+drag | numberScrub | Phase1(b) `Scrub` |
-| プレビュー(試聴) | Playback via Web Audio, with Note / Frames / Scan / WT Position | preview / playback | Phase1(a) `#play` |
-| スキャン | A mode that auto-scans WT Position via an LFO during playback | scan | Phase1(a) `#scan` |
-| エクスポート | Writing out Serum-targeted .wav / .png | export (exportWav / exportPng) | Phase1(a) `#export`, `#exportpng` |
+| プレビュー(試聴) | Playback via Web Audio, with Note / Frames / WT Position | preview / playback | Phase1(a) `#play` |
+| エクスポート | Writing data out to a file the user keeps. The kind is carried by a modifier, never by `export` alone | export (`exportWavetableWav` / `exportWavetablePng` / `exportSnippets`) | Phase1(a) `#export`, `#exportpng`; SnippetModal Export |
+| サービス | A use case: one composition of several logic/data calls, and the only entry point into the data-access layer | Service (`src/lib/services/`) | ADR-0002 |
 
 Naming cautions:
 - **"位相" is two-sensed.** Keep the stage operation **PhaserStage** and the
@@ -51,10 +51,22 @@ Naming cautions:
   **Base / baseFormula** (Type A is 0→1, so replacing the identifier is fine).
 - Booleans start with `is/has/can/should` (e.g. `isMuted`) — per Part 2.
 
+### Retired terms
+
+Terms whose concept no longer exists in the code. Kept so that older presets,
+documents and commits remain readable. Never reuse a retired identifier for a
+different concept.
+
+| Term (日本語) | Was | Code identifier | Retired in | Why |
+|----------------|-----|-----------------|-----------|-----|
+| スキャン | A mode that auto-scans WT Position via an LFO during playback | scan | v0.2.0 | Unused. Its `onScanPos` callback was the only worklet → main channel; removing it made preview communication one-way. See ADR-0001. |
+
 ### Operating rules
 - **Append-only.** When new code needs a new concept, register it here before
   use.
 - **Renaming an existing term is a design change.** No silent paraphrasing.
+- **Removing a term is also a design change.** Move the row to *Retired terms*
+  with the version and the reason; do not delete it.
 
 ---
 
@@ -113,6 +125,13 @@ Conventions that stem from the chosen tech stack.
 - **shadcn-svelte** components live under `$lib/components/ui/`; app components
   under `$lib/components/`. Pure logic (parser/compiler/generator/exporter/seam)
   under `$lib/` as framework-agnostic TS (no Svelte imports in the logic layer).
+- **Services** live in `$lib/services/` as framework-agnostic TS. They never
+  import `app` — arguments in, values out. They are the only modules allowed to
+  import `$lib/data/` (ADR-0002).
+- **`data/` may use runes** where a seam has to be observable by the UI; such a
+  file is named `*.svelte.ts` (e.g. `data/player.svelte.ts`, whose `isPlaying`
+  is `$state`). The prohibition on Svelte imports applies to `logic/`, not
+  `data/`.
 - **Theme tokens**: color/spacing live as CSS variables in the shadcn theme layer
   (seeded from the original `:root` custom properties); Tailwind utilities reference
   them. Do not hardcode hex in components.

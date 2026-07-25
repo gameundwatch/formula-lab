@@ -11,7 +11,7 @@
 - **専用エディタ** — ハイライト / 整形(Shift+Alt+F)/ 補完 / Alt+ドラッグ数値スクラブ /
   括弧マッチ / 選択を括弧で囲む / 自動インデント
 - **可視化** — 現フレーム波形・スペクトル(chroma)・位相・全フレーム3D俯瞰
-- **試聴** — Web Audio、Note / Frames / Scan(LFO)/ WT Position
+- **試聴** — Web Audio(AudioWorklet)、Note / Frames / WT Position
 - **エクスポート** — Serum 用 `.wav`(clm チャンク)/ `.png`(Image Import)
 - **共有** — プリセットの JSON 保存・読込・URL 共有 / スニペット辞典の入出力
 

@@ -36,9 +36,9 @@ changes (single-page app). 日本語版: `ja-JP/behavior-checklist.md`.
 19. WT Position → the current-frame waveform updates.
 20. Frames change → frame count changes, table3d regenerates.
 21. Note change → the preview pitch changes.
-22. Scan = LFO → auto-scans WT Position during playback and the slider follows.
-23. ▶ Play → Web Audio preview, the button becomes ■ Stop (note: Safari has a
-    known no-sound issue).
+22. ▶ Play in **Safari** → sound is produced (ISSUE-002). Not verifiable in CI —
+    check on a real device via `pnpm build && pnpm preview --host`.
+23. ▶ Play → Web Audio preview, the button becomes ■ Stop.
 24. ■ Stop → stops, returns to ▶ Play.
 25. Spectrum zoom change → the displayed range changes.
 26. Drag table3d → the 3D view rotates.
@@ -60,3 +60,5 @@ changes (single-page app). 日本語版: `ja-JP/behavior-checklist.md`.
 38. Export → downloads the snippet JSON.
 39. Import → merges JSON (shows added/updated/skipped counts).
 40. Close / Esc / overlay click → the modal closes.
+41. Alt+drag a number continuously **while playing** → the sound does not drop
+    out (ISSUE-001).

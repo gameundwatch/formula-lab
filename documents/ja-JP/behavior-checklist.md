@@ -30,8 +30,9 @@
 19. WT Position → 現フレーム波形更新。
 20. Frames 変更 → フレーム数・table3d 再生成。
 21. Note 変更 → 試聴ピッチ変化。
-22. Scan を LFO に → 再生中に自動スキャン + スライダー追従。
-23. ▶ Play → Web Audio で試聴、ボタンが ■ Stop に(※ Safari は既知の無音問題あり)。
+22. **Safari** で ▶ Play → 音が出る(ISSUE-002)。CI では検証不能 —
+    `pnpm build && pnpm preview --host` で実機から確認する。
+23. ▶ Play → Web Audio で試聴、ボタンが ■ Stop に。
 24. ■ Stop → 停止、▶ Play に戻る。
 25. Spectrum の zoom 変更 → 表示範囲が変わる。
 26. table3d をドラッグ → 3D ビュー回転。
@@ -53,3 +54,4 @@
 38. Export → スニペット JSON ダウンロード。
 39. Import → JSON マージ(追加/更新/スキップ件数表示)。
 40. Close / Esc / オーバーレイクリック → モーダルが閉じる。
+41. **再生中に**数値を Alt+ドラッグで連続変更 → 音が途切れない(ISSUE-001)。

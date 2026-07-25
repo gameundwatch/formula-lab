@@ -6,8 +6,9 @@ Solo, long-term growth. Sustainable but not heavy discipline. 日本語版:
 ## Philosophy
 - **DSP fidelity first.** The generated waveform/spectrum/phase/export bytes must
   be correct and Serum-compatible. Any change to output must pass the parity tests.
-- **Layer separation**: logic = framework-agnostic TS + tests; UI = Svelte shell;
-  data-access owns serialization.
+- **Layer separation**: state → services → data, with `logic/` as a
+  dependency-free pure core; services are the only importer of `data/`, and
+  data-access owns serialization (ADR-0002).
 - **Appearance & behavior fidelity**, tokens over hardcode, one contract canon,
   no dual maintenance.
 - Sacrifice: premature features, speculative abstractions, heavy deps (YAGNI).

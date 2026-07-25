@@ -35,19 +35,30 @@ Formula Lab は HTML プロトタイプから h2p(html-to-project)で移行さ�
 
 ## 2. アーキテクチャ(Architecture)
 
-frontend 単体(backend なし)。**3層 + 一方向依存**。詳細図は
-`documents/ja-JP/architecture.md`(Mermaid 4図)。
+frontend 単体(backend なし)。**3層 + 一方向依存 + 依存ゼロの純粋コア**。詳細図は
+`documents/ja-JP/architecture.md`(Mermaid 4図)、決定記録は `documents/adr/0002`。
 
 ```
-UI 層 (Svelte components)  →  Logic 層 (framework 非依存 TS)  →  Data-access 層 (継ぎ目)
-   src/lib/components/            src/lib/logic/                    src/lib/data/
-   src/lib/render/(UI補助)         src/lib/types/(型)               (localStorage / file / clipboard / Web Audio)
-   src/lib/state.svelte.ts(状態)
+state 層     src/App.svelte / components/ / render/ / state.svelte.ts
+   ↓   ↑ 戻り値のみ
+services 層  src/lib/services/  — 副作用ありの合成。data/ への唯一の入口
+   ↓
+data 層      src/lib/data/      — localStorage / file / clipboard / Web Audio / シリアライズ
+
+logic/ ・ types/ = 依存ゼロの純粋コア。どの層からでも参照可(層ではない)
 ```
 
+- **上層から `data/` を直接 import しない**。`services/` を通す。例外は2つだけ:
+  ① `WavetablePlayer` のインスタンス(`app` の getter を渡すため App.svelte が保持)
+  ② `store.persist()`(自分の状態の書き出しに限る)。
+- **`services/` は `app` を import しない**。引数と戻り値のみ = framework 非依存。
 - **UI はシリアライズ形式を一切知らない**。JSON / base64url / localStorage に触れるのは
-  **data-access 層だけ**(`src/lib/data/preset.ts` 他)。将来クラウド保存にするなら
+  **data 層だけ**(`src/lib/data/preset.ts` 他)。将来クラウド保存にするなら
   `preset.ts` / `snippet-store.ts` の差し替え1点で済む(継ぎ目)。
+  → **純粋なシリアライザも `data/` に置く**。純粋性より継ぎ目の一体性を優先する
+  (形式と I/O はクラウド化で一緒に替わる)。ADR-0002。
+- **`logic/` は「ドメイン計算の純粋コア」**(parser/compiler/DSP/format/completion)。
+  「純粋なもの全部」ではない。
 - **型と状態の分離**: 永続化・交換される形(`Preset`/`Stage`/`Snippet`)は契約(型)。
   `Wavetable` は派生実行時データで**永続化しない**(状態)。混ぜない。
 - **DSP コアは framework 非依存**。`src/lib/logic/dsp/generate.ts` は純関数
@@ -56,9 +67,12 @@ UI 層 (Svelte components)  →  Logic 層 (framework 非依存 TS)  →  Data-a
 
 ### ディレクトリ(frontend/src/lib)
 - `logic/` — 純ロジック(Svelte を import しない): `formula/`(language・parser/compiler)、
-  `dsp/`(fft・rand・generate・chroma)、`format`、`completion`、`serum-export`。
+  `dsp/`(fft・rand・generate・chroma・`playback`)、`format`、`completion`、`serum-export`。
+- `services/` — ユースケース(合成): `preset`(save/load/share/初期状態解決)、
+  `wavetable-export`、`snippet`。`app` を import しない。
 - `data/` — data-access: `preset`(シリアライザ+作業状態)、`share-link`、`file-io`、
-  `snippet-store`、`player`(Web Audio)。
+  `clipboard`、`snippet-store`、`player.svelte.ts`(Web Audio)、
+  `wavetable-processor.ts`(AudioWorklet、`vite.worklet.config.ts` で事前ビルド)。
 - `components/` — Svelte UI(App/SignalCard/Editor/各View/SnippetModal/…)。
 - `render/` — UI 補助(canvas 描画 `draw.ts`、`number-scrub`、`caret`、`autocomplete`)。
 - `state.svelte.ts` — Svelte 5 runes の単一ストア(domain/runtime/ui 状態、派生 Wavetable)。
@@ -102,8 +116,9 @@ UI 層 (Svelte components)  →  Logic 層 (framework 非依存 TS)  →  Data-a
 
 - **契約の正準は一箇所**。`Preset`/`Stage`/`Snippet` の形は `src/lib/types/` が源。
   シリアライズを知るのは data-access 層のみ。**UI に契約を持ち込まない**。
-- **レイヤを混ぜない**。logic に Svelte/DOM を import しない。UI にネットワーク/永続化
-  ロジックを書かない。
+- **レイヤを混ぜない**。logic に Svelte/DOM を import しない(`data/` は継ぎ目を
+  UI から観測させる必要がある場合に限り runes 可 — `*.svelte.ts`)。UI にネットワーク/
+  永続化ロジックを書かない。**上層から `data/` を直接 import しない**(§2 の例外2つを除く)。
 - **命名は用語台帳に従う**(`documents/ubiquitous.md` — 英語正準の単一ソース)。Part 1(台帳)= 概念↔英語識別子、
   Part 2(命名文法)= 動詞辞書・修飾規則。**新概念は使う前に台帳へ登録**。既存語の改名は
   設計変更(慎重に)。
@@ -148,6 +163,8 @@ pnpm format     # Biome 自動整形
 - 設計記録: **`documents/ja-JP/`(日本語)** と **`documents/`(en-US, 英語)**
   — architecture / requirements / tech-stack / workflow / behavior-checklist。
   用語台帳 `documents/ubiquitous.md` は英語正準の単一ソース(ja-JP からは参照)。
+- 意思決定記録(ADR): **`documents/adr/`**(英語のみ、日英ミラーしない)。
+  戻しにくく・文脈なしでは意味不明で・実際のトレードオフがあった決定だけを書く。
 - 課題台帳: `documents/ja-JP/issues.md`(日本語)/ `documents/issues.md`(英語)
 - 移行の決定記録: `.h2p-archive/`
 - 元本(凍結): `origin/`

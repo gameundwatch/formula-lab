@@ -47,7 +47,11 @@ Append over time.
 - **scope**: post-handoff (behavior improvement = outside the First Principle).
   h2p decision = **A (faithful reproduction, fix later)**.
 - **priority**: high (directly affects usability)
-- **status**: deferred
+- **decision**: `adr/0001-audioworklet-push-contract.md` — v0.2.0 ships fix #1
+  only; the Worker (#2) and scrub throttling (#3) are explicitly out of scope.
+- **closure condition**: behavior-checklist item 41 (no dropout while Alt+dragging
+  a number during playback).
+- **status**: in-progress (v0.2.0)
 
 ---
 
@@ -72,7 +76,12 @@ Append over time.
 - **scope**: post-handoff (audio-engine change). Works in Chromium for now;
   deferred by the user's call.
 - **priority**: high (Safari support blocker)
-- **status**: deferred (resolved together with ISSUE-001 by the AudioWorklet migration)
+- **decision**: `adr/0001-audioworklet-push-contract.md`
+- **closure condition**: behavior-checklist item 22. **Not verifiable in CI** —
+  stays open until a real Safari device is exercised via
+  `pnpm build && pnpm preview --host`.
+- **status**: in-progress (v0.2.0; resolved together with ISSUE-001 by the
+  AudioWorklet migration)
 
 ### ISSUE-003 — CSP: `new Function` requires `unsafe-eval`
 - Formulas are evaluated by codegen (`new Function`). Fast, but a public web app

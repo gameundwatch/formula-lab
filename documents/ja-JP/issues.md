@@ -37,7 +37,10 @@
   - 音エンジン `WavetablePlayer` を data-access 層に隔離 → **AudioWorklet 差し替えが UI/logic を触らず可能**。
 - **scope**: 引き渡し後(挙動改善 = 第一原則の対象外)。h2p 決定 = **A(忠実再現、後で修正)**。
 - **priority**: high(実用体感に直結)
-- **status**: deferred
+- **decision**: `../adr/0001-audioworklet-push-contract.md`(v0.2.0 で fix#1 のみ着手。
+  fix#2 の Worker 化・fix#3 のスロットルは含めない)
+- **完了条件**: behavior-checklist の項目41(再生中の Alt+ドラッグで音が途切れない)。
+- **status**: in-progress(v0.2.0)
 
 ---
 
@@ -58,9 +61,12 @@
   AudioWorklet は Safari でも安定動作し、再生途切れ(ISSUE-001)も同時に解消する。
 - **note**: 元本 `origin/formula_lab.html` も同じ ScriptProcessorNode を使うため、
   この Safari 制約は**元本と共通(移行による退行ではない)**と考えられる。
-- **scope**: 引き渡し後(音エンジンの実装変更)。現状 Chrome 系で動作。user 判断で保留。
+- **scope**: 引き渡し後(音エンジンの実装変更)。現状 Chrome 系で動作。
 - **priority**: high(Safari サポートのブロッカー)
-- **status**: deferred(AudioWorklet 移行で ISSUE-001 と同時解決)
+- **decision**: `../adr/0001-audioworklet-push-contract.md`
+- **完了条件**: behavior-checklist の項目22。**CI では検証不能** — 実機の Safari で
+  `pnpm build && pnpm preview --host` を踏むまで done にしない。
+- **status**: in-progress(v0.2.0。AudioWorklet 移行で ISSUE-001 と同時解決)
 
 ### ISSUE-003 — CSP: `new Function` は `unsafe-eval` を要求
 - 数式は codegen(`new Function`)で評価。高速だが公開Web で CSP `script-src 'unsafe-eval'`
