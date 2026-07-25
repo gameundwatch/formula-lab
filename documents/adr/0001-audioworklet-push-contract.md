@@ -48,12 +48,17 @@ contract inverts from pull to push.
 
 ## Consequences that are not obvious from the code
 
-- **`addModule()` is called at startup, not on Play.** The AudioContext is
-  created suspended during `app.init()` and the worklet module is loaded there.
-  This exists purely so that `new AudioWorkletNode()` stays **synchronous inside
-  the user gesture** at Play time. WebKit will not start audio for a node
-  constructed after an `await` — the very trap the old ScriptProcessor code
-  documented. Making `addModule()` lazy would reintroduce ISSUE-002.
+- **What WebKit actually requires is that `resume()` run inside the user
+  gesture** — not that the node be constructed there. The first implementation
+  of this ADR got that wrong: it published `this.ac` only *after*
+  `addModule()` resolved, so between page load and the module arriving there was
+  no context for Play to resume, and the unlock landed outside the gesture.
+  On localhost that fetch takes a millisecond and the window never opens; over
+  the network it does, and Safari played silence while the button read ■ Stop.
+  The order is therefore: create the AudioContext **synchronously**, publish it,
+  resume it in the gesture, and attach the AudioWorkletNode whenever the module
+  turns up. `addModule()` is still kicked off at startup, but only to make the
+  attach immediate in the common case — correctness no longer depends on it.
 - **The worklet is pre-built by a separate Vite lib-mode build into `public/`**
   (`vite.worklet.config.ts`, wired to `predev`/`prebuild`). This is not
   ceremony. Measured on this project with Vite 8:

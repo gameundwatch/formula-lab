@@ -32,16 +32,22 @@ export class WavetablePlayer {
   private gain: GainNode | null = null
   private lastTable: Frame[] | null = null
   private loading: Promise<void> | null = null
+  private isModuleReady = false
 
   constructor(params: PlayerParams) {
     this.params = params
   }
 
   /**
-   * Create the (suspended) AudioContext and load the worklet module at startup.
-   * This exists so that start() can construct the node SYNCHRONOUSLY inside the
-   * user gesture: WebKit will not start audio for a node built after an `await`
-   * (issues.md ISSUE-002). Loading lazily on Play would reintroduce that bug.
+   * Create the AudioContext and start loading the worklet module.
+   *
+   * The context is published SYNCHRONOUSLY, before the module has arrived, and
+   * that ordering is the whole point: what WebKit requires is that `resume()`
+   * happen inside the user gesture. Publishing the context only after
+   * `addModule()` resolved left a window — the length of a network fetch — in
+   * which Play had no context to resume, so the unlock landed outside the
+   * gesture and playback was silent. Locally the fetch takes a millisecond and
+   * the window never opens; over the network it does.
    */
   preload(): Promise<void> {
     // Cache the PROMISE, not the resolved context: while the module is still in
@@ -52,8 +58,9 @@ export class WavetablePlayer {
         window.AudioContext ||
         (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
       const ac = new Ctor()
-      await ac.audioWorklet.addModule(WORKLET_URL)
       this.ac = ac
+      await ac.audioWorklet.addModule(WORKLET_URL)
+      this.isModuleReady = true
     })().catch((e: Error) => {
       this.status = `audio init failed: ${e.message}`
       throw e
@@ -63,17 +70,48 @@ export class WavetablePlayer {
 
   start(): void {
     this.status = ''
+    const loading = this.preload() // no-op once already started
     const ac = this.ac
     if (!ac) {
-      // Safari will not start audio for a node built outside the gesture, so
-      // don't retry asynchronously here — say so and let the user press again.
-      this.status = 'audio still loading — press Play again'
-      void this.preload().catch(() => {})
+      this.status = 'audio unavailable'
       return
     }
     if (this.node) return
+    // set before any await so stop() can cancel a still-pending attach
+    this.isPlaying = true
 
-    // Everything below stays synchronous — see preload().
+    // Unlock FIRST, synchronously, while we are still inside the gesture.
+    this.resumeInGesture(ac)
+
+    if (this.isModuleReady) this.attach(ac)
+    // Module still in flight: the context is already unlocked, so attaching a
+    // moment later is safe — only the gesture-bound resume above had to be now.
+    else loading.then(() => this.attach(ac)).catch(() => {})
+  }
+
+  private resumeInGesture(ac: AudioContext): void {
+    // silent 1-frame buffer kick — unlocks WebKit audio where resume() alone won't
+    try {
+      const kick = ac.createBufferSource()
+      kick.buffer = ac.createBuffer(1, 1, ac.sampleRate)
+      kick.connect(ac.destination)
+      kick.start(0)
+    } catch {
+      /* ignore */
+    }
+    if (ac.state === 'running') return
+    ac.resume().then(
+      () => {
+        if (ac.state !== 'running') this.status = `audio context is ${ac.state}`
+      },
+      (e: Error) => {
+        this.status = `audio resume failed: ${e.message}`
+      },
+    )
+  }
+
+  private attach(ac: AudioContext): void {
+    if (this.node || !this.isPlaying) return // stopped while the module loaded
     const node = new AudioWorkletNode(ac, 'wavetable', {
       numberOfInputs: 0,
       numberOfOutputs: 1,
@@ -87,29 +125,6 @@ export class WavetablePlayer {
     this.gain = gain
     this.lastTable = null
     this.sync()
-    this.isPlaying = true
-
-    // silent 1-frame buffer kick — unlocks WebKit audio where resume() alone won't
-    try {
-      const kick = ac.createBufferSource()
-      kick.buffer = ac.createBuffer(1, 1, ac.sampleRate)
-      kick.connect(ac.destination)
-      kick.start(0)
-    } catch {
-      /* ignore */
-    }
-    // resume must be called inside the gesture; report when the context refuses
-    // to leave suspended/interrupted, which is what silence looks like on WebKit
-    if (ac.state !== 'running') {
-      ac.resume().then(
-        () => {
-          if (ac.state !== 'running') this.status = `audio context is ${ac.state}`
-        },
-        (e: Error) => {
-          this.status = `audio resume failed: ${e.message}`
-        },
-      )
-    }
   }
 
   stop(): void {
