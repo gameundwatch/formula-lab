@@ -1,8 +1,7 @@
 <script lang="ts">
   import { app } from '$lib/state.svelte'
-  import type { Snippet, SnippetCategory } from '$lib/types'
-  import { exportSnippetsJson, importSnippets, saveSnippets, SNIPPET_CATEGORIES } from '$lib/data/snippet-store'
-  import { downloadText, readTextFile } from '$lib/data/file-io'
+  import { SNIPPET_CATEGORIES, type Snippet, type SnippetCategory } from '$lib/types'
+  import { exportSnippets, importSnippetsFromFile } from '$lib/services/snippet'
 
   // -2 = form hidden (show "add new" button); -1 = adding new; >=0 = editing
   let editIndex = $state(-2)
@@ -14,7 +13,7 @@
   let importFile = $state<HTMLInputElement>()
 
   function persist() {
-    saveSnippets(app.snippets)
+    app.persistSnippets()
   }
 
   function openAdd() {
@@ -77,14 +76,14 @@
   }
 
   function doExport() {
-    downloadText(exportSnippetsJson(app.snippets), 'formula-lab-snippets.json')
+    exportSnippets(app.snippets)
   }
 
   async function onImport(e: Event) {
     const input = e.currentTarget as HTMLInputElement
     const file = input.files?.[0]
     if (file) {
-      const res = importSnippets(await readTextFile(file), app.snippets)
+      const res = await importSnippetsFromFile(file, app.snippets)
       if (res.ok) {
         app.snippets = res.snippets
         persist()

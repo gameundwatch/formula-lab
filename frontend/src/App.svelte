@@ -9,11 +9,9 @@
   import SpectrumView from '$lib/components/SpectrumView.svelte'
   import TableView from '$lib/components/TableView.svelte'
   import WaveView from '$lib/components/WaveView.svelte'
-  import { buildPreset, parsePreset, presetToJson } from '$lib/data/preset'
-  import { downloadBlob, downloadText, readTextFile, sanitizeFilename } from '$lib/data/file-io'
-  import { copyShareUrl } from '$lib/data/share-link'
   import { WavetablePlayer } from '$lib/data/player.svelte'
-  import { buildPngPixels, buildWavBytes } from '$lib/logic/serum-export'
+  import { loadPreset, savePreset, sharePreset } from '$lib/services/preset'
+  import { exportWavetablePng, exportWavetableWav } from '$lib/services/wavetable-export'
   import type { Frame } from '$lib/types'
 
   let presetFile: HTMLInputElement
@@ -25,22 +23,19 @@
     getPos: () => app.pos,
   })
 
-  function savePreset() {
-    const p = buildPreset(app.presetName, app.canonicalBase, app.chain)
-    const fname = (sanitizeFilename(app.presetName) || 'formula-lab-preset') + '.formula.json'
-    downloadText(presetToJson(p), fname)
+  function onSavePreset() {
+    savePreset(app.presetName, app.canonicalBase, app.chain)
   }
 
   async function onLoadPreset(e: Event) {
     const input = e.currentTarget as HTMLInputElement
     const file = input.files?.[0]
     if (file) {
-      const p = parsePreset(await readTextFile(file))
-      if (p) {
-        app.base = p.base
-        app.chain = p.chain
-        // name: prefer the preset's stored name, else derive from the filename
-        app.presetName = p.name || file.name.replace(/\.formula\.json$/i, '').replace(/\.json$/i, '')
+      const preset = await loadPreset(file)
+      if (preset) {
+        app.base = preset.base
+        app.chain = preset.chain
+        app.presetName = preset.name
         app.editTarget = { kind: 'base' }
         app.persist()
       }
@@ -48,36 +43,16 @@
     input.value = ''
   }
 
-  async function sharePreset() {
-    await copyShareUrl(buildPreset(app.presetName, app.canonicalBase, app.chain))
+  async function onSharePreset() {
+    await sharePreset(app.presetName, app.canonicalBase, app.chain)
   }
 
-  function exportWav() {
-    const wt = app.wavetable
-    if (!wt) return
-    downloadBlob(buildWavBytes(wt.table), 'formulalab-wavetable.wav', 'audio/wav')
+  function onExportWav() {
+    if (app.wavetable) exportWavetableWav(app.wavetable.table)
   }
 
-  function exportPng() {
-    const wt = app.wavetable
-    if (!wt) return
-    const px = buildPngPixels(wt.table)
-    const cv = document.createElement('canvas')
-    cv.width = px.width
-    cv.height = px.height
-    const g = cv.getContext('2d')
-    if (!g) return
-    const img = g.createImageData(px.width, px.height)
-    img.data.set(px.data)
-    g.putImageData(img, 0, 0)
-    cv.toBlob((b) => {
-      if (!b) return
-      const a = document.createElement('a')
-      a.href = URL.createObjectURL(b)
-      a.download = 'formulalab-wavetable.png'
-      a.click()
-      setTimeout(() => URL.revokeObjectURL(a.href), 5000)
-    }, 'image/png')
+  function onExportPng() {
+    if (app.wavetable) void exportWavetablePng(app.wavetable.table)
   }
 
   // keep the WT position within the current frame count
@@ -114,9 +89,9 @@
         bind:value={app.presetName}
       />
       <div class="header-actions">
-        <button class="btn icon-btn" title="Base/Chain を JSON に保存" onclick={savePreset}><i class="fa-solid fa-download"></i></button>
+        <button class="btn icon-btn" title="Base/Chain を JSON に保存" onclick={onSavePreset}><i class="fa-solid fa-download"></i></button>
         <button class="btn icon-btn" title="JSON から読み込み" onclick={() => presetFile.click()}><i class="fa-solid fa-upload"></i></button>
-        <button class="btn icon-btn" title="共有URLをコピー" onclick={sharePreset}><i class="fa-solid fa-link"></i></button>
+        <button class="btn icon-btn" title="共有URLをコピー" onclick={onSharePreset}><i class="fa-solid fa-link"></i></button>
         <input bind:this={presetFile} type="file" accept="application/json,.json" style="display:none" onchange={onLoadPreset} />
         <span class="header-sep"></span>
         <button class="btn icon-btn" title="乱数シードを変更" onclick={() => app.reseed()}><i class="fa-solid fa-dice"></i></button>
@@ -180,8 +155,8 @@
     <div class="controls-section export-section">
       <span class="section-title">Export to Serum</span>
       <div class="controls-row">
-        <button class="btn" onclick={exportWav}>⬇ .wav (Serum)</button>
-        <button class="btn" onclick={exportPng}>⬇ .png (Serum Image)</button>
+        <button class="btn" onclick={onExportWav}>⬇ .wav (Serum)</button>
+        <button class="btn" onclick={onExportPng}>⬇ .png (Serum Image)</button>
       </div>
     </div>
   </div>

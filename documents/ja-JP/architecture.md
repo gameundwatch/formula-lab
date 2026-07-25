@@ -69,7 +69,7 @@ graph TD
   ExportService --> PngEncoder
   SnippetService --> SnippetStore
   SnippetService --> FileIO
-  Store -. "例外: persist() は自分の状態だけ書く" .-> PresetStore
+  Store -. "例外: store は自分の状態だけ書く" .-> PresetStore
 
   Editor --> Compiler
   Editor --> Formatter
@@ -199,7 +199,8 @@ flowchart TD
   (`issues.md` ISSUE-001)。
 - **`data/` を import するのは `services/` だけ**。例外は2つだけで、図1では点線で
   描いている: ① UI が保持する `WavetablePlayer` インスタンス(`app` の getter が要り、
-  services には持たせられない) ② `store.persist()`(自分の状態の書き出しのみ)。
+  services には持たせられない) ② store の永続化メソッド(`persist()` /
+  `persistSnippets()`。自分の状態の書き出しのみ)。
 - **`services/` は `app` を import しない** — 引数と戻り値のみ。
 - **data 層のみがシリアライズ形式を知る**。UI は契約を直接持たない。
 - **`data/` は継ぎ目を UI から観測させる必要がある場合に限り runes 可**。その場合

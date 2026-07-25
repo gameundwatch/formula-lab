@@ -1,16 +1,9 @@
 // Data-access: user snippet dictionary (localStorage) + import/export.
-import type { Snippet, SnippetCategory } from '$lib/types'
+import { SNIPPET_CATEGORIES, type Snippet, type SnippetCategory } from '$lib/types'
 
 export const SNIP_STORE_KEY = 'formulaLab.userSnippets.v1'
-// canonical category order for grouped display
-export const SNIPPET_CATEGORIES: SnippetCategory[] = [
-  'basic',
-  'spectrum',
-  'modulator',
-  'additive',
-  'q-map',
-  'phase',
-]
+// canonical category order for grouped display — the contract lives in types/
+export { SNIPPET_CATEGORIES } from '$lib/types'
 
 // Default snippet dictionary (seed). On first run these populate the editable
 // store; afterwards the user's stored dictionary is authoritative.

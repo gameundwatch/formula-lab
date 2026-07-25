@@ -43,8 +43,8 @@ effects*; `logic/` has none, so it does not belong on a rung.
   exist and are deliberate:
   1. the `WavetablePlayer` instance, constructed in `App.svelte` because it
      needs getters into `app` — which services may not hold;
-  2. `store.persist()`, which may call `data/` directly, but only to write its
-     own state.
+  2. the store's persistence methods (`persist()`, `persistSnippets()`), which
+     may call `data/` directly, but only to write state the store owns.
 - **`logic/` means the *domain-computation* pure core** — parser, compiler, DSP,
   formatter, completion. It does **not** mean "everything pure".
 
