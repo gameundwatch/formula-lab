@@ -1,13 +1,13 @@
 // App state (Svelte 5 runes). Single reactive store shared across the UI shell.
 // Diagram 3: domain state (base/chain/name) + runtime (seed) + ui-local
-// (pos/note/scan/zoom/editTarget); the Wavetable is derived.
+// (pos/note/zoom/editTarget); the Wavetable is derived.
 
-import { loadWorkingState, saveWorkingState } from '$lib/data/preset'
-import { parsePresetFromHash } from '$lib/data/share-link'
-import { loadSnippets } from '$lib/data/snippet-store'
+import { saveWorkingState } from '$lib/data/preset'
+import { saveSnippets } from '$lib/data/snippet-store'
 import { generate } from '$lib/logic/dsp/generate'
 import { unformatFormula } from '$lib/logic/format'
 import { IN_VARS, PHASE_VARS, VARS } from '$lib/logic/formula/language'
+import { loadInitialState } from '$lib/services/preset'
 import type { EditTarget, Snippet, Stage, Wavetable } from '$lib/types'
 
 const DEFAULT_BASE =
@@ -24,7 +24,6 @@ class AppState {
   frameCount = $state(64)
   pos = $state(0)
   noteHz = $state(65.41) // C2
-  scan = $state('off') // 'off' | '1' | '3' | '6'
   zoom = $state(128)
   editTarget = $state<EditTarget>({ kind: 'base' })
   // bumped when the chord-tone set changes, to re-tint spectrum/phase views
@@ -142,21 +141,20 @@ class AppState {
   }
 
   /** Boot: URL hash preset takes precedence, else localStorage, else defaults. */
+  /** Persist the snippet dictionary (see persist(): the store writes its own state). */
+  persistSnippets(): void {
+    saveSnippets(this.snippets)
+  }
+
   init(): void {
-    this.snippets = loadSnippets()
-    const fromHash = parsePresetFromHash()
-    if (fromHash) {
-      this.base = fromHash.base
-      this.chain = fromHash.chain
-      if (fromHash.name) this.presetName = fromHash.name
-      this.persist()
-    } else {
-      const saved = loadWorkingState()
-      if (saved) {
-        this.base = saved.base
-        this.chain = saved.chain
-      }
-    }
+    const initial = loadInitialState()
+    this.snippets = initial.snippets
+    const restored = initial.restored
+    if (!restored) return
+    this.base = restored.base
+    this.chain = restored.chain
+    if (restored.name) this.presetName = restored.name
+    if (initial.fromShareLink) this.persist()
   }
 }
 

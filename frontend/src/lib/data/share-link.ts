@@ -1,6 +1,7 @@
-// Data-access: preset sharing via URL hash (base64url) + clipboard.
+// Data-access: preset <-> URL hash codec (base64url). Copying the share URL is
+// a composition and lives in services/preset.ts (ADR-0002).
 import type { Preset } from '$lib/types'
-import { parsePreset, presetToCompactJson, URL_SAFE_LIMIT } from './preset'
+import { parsePreset, presetToCompactJson } from './preset'
 
 /** base64url over UTF-8 (no external deps). */
 export function b64urlEncode(str: string): string {
@@ -31,32 +32,5 @@ export function parsePresetFromHash(hash: string = location.hash): Preset | null
     return parsePreset(b64urlDecode(m[1]))
   } catch {
     return null
-  }
-}
-
-export interface ShareResult {
-  ok: boolean
-  tooLong: boolean
-  url: string
-  clipboard: boolean
-}
-
-/**
- * Reflect the preset into the address-bar hash (no history entry) and copy the
- * share URL to the clipboard. `tooLong` signals the caller to suggest file save.
- */
-export async function copyShareUrl(preset: Preset): Promise<ShareResult> {
-  const encoded = encodePresetToHash(preset)
-  const url = location.origin + location.pathname + '#p=' + encoded
-  if (url.length > URL_SAFE_LIMIT) {
-    return { ok: false, tooLong: true, url, clipboard: false }
-  }
-  history.replaceState(null, '', '#p=' + encoded)
-  try {
-    await navigator.clipboard.writeText(url)
-    return { ok: true, tooLong: false, url, clipboard: true }
-  } catch {
-    // clipboard blocked: URL is still in the address bar
-    return { ok: true, tooLong: false, url, clipboard: false }
   }
 }

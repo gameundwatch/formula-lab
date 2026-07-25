@@ -20,6 +20,16 @@ export interface Preset {
 
 export type SnippetCategory = 'basic' | 'spectrum' | 'modulator' | 'additive' | 'q-map' | 'phase'
 
+/** The runtime form of SnippetCategory (display order). */
+export const SNIPPET_CATEGORIES: SnippetCategory[] = [
+  'basic',
+  'spectrum',
+  'modulator',
+  'additive',
+  'q-map',
+  'phase',
+]
+
 /** A reusable formula fragment insertable via completion. */
 export interface Snippet {
   label: string

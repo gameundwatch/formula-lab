@@ -72,7 +72,7 @@ graph TD
   ExportService --> PngEncoder
   SnippetService --> SnippetStore
   SnippetService --> FileIO
-  Store -. "exception: persist() writes its own state" .-> PresetStore
+  Store -. "exception: the store persists its own state" .-> PresetStore
 
   Editor --> Compiler
   Editor --> Formatter
@@ -206,7 +206,8 @@ flowchart TD
 - **`services/` is the only importer of `data/`.** Exactly two exceptions, both
   drawn as dotted edges in Diagram 1: the `WavetablePlayer` instance held by the
   UI (it needs getters into `app`, which services may not hold), and
-  `store.persist()` writing its own state.
+  the store's persistence methods (`persist()`, `persistSnippets()`), which may
+  only write state the store already owns.
 - **`services/` never imports `app`** — arguments in, values out.
 - **Only the data layer knows serialization formats.** The UI never holds
   the contract directly.

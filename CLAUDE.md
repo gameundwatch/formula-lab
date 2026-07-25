@@ -50,7 +50,7 @@ logic/ ・ types/ = 依存ゼロの純粋コア。どの層からでも参照可
 
 - **上層から `data/` を直接 import しない**。`services/` を通す。例外は2つだけ:
   ① `WavetablePlayer` のインスタンス(`app` の getter を渡すため App.svelte が保持)
-  ② `store.persist()`(自分の状態の書き出しに限る)。
+  ② store の永続化メソッド(`persist()` / `persistSnippets()`) — 自分の状態の書き出しに限る。
 - **`services/` は `app` を import しない**。引数と戻り値のみ = framework 非依存。
 - **UI はシリアライズ形式を一切知らない**。JSON / base64url / localStorage に触れるのは
   **data 層だけ**(`src/lib/data/preset.ts` 他)。将来クラウド保存にするなら

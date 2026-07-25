@@ -5,7 +5,10 @@
     "type": "module",
     "scripts": {
         "dev": "vite",
+        "predev": "pnpm build:worklet",
         "build": "vite build",
+        "prebuild": "pnpm build:worklet",
+        "build:worklet": "vite build -c vite.worklet.config.ts",
         "preview": "vite preview",
         "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json",
         "test": "vitest run",
