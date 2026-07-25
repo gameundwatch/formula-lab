@@ -9,25 +9,30 @@ changes (single-page app). 日本語版: `ja-JP/behavior-checklist.md`.
 2. URL with `#p=` → restore the Base/Chain/preset-name from the hash (takes
    precedence over localStorage).
 3. Reopen without a hash → restore the last Base/Chain from localStorage.
-4. On boot the Editor has Base open.
+4. On boot the Base row is open (exactly one row is always open).
 
 ## Base formula editing
-5. Click the Base summary row → the Editor opens Base.
-6. Edit the formula → highlight updates, waveform re-evaluates. The summary row is
-   also directly editable (kept in sync with the Editor).
+5. Click a character in the Base row → the row expands in place into the editor
+   and the caret lands on the character clicked. Any other row collapses.
+6. Edit the formula → highlight updates, waveform re-evaluates. A collapsed row
+   is still directly editable as a single line.
 7. Invalid formula → Japanese error in `#err`.
 8. Formula with `q` → FFT/additive (spectral) mode; without `q` → time domain
    (shown in the modebadge).
 9. Shift+Alt+F → the formula is pretty-printed.
-10. Tab → inserts indentation.
+10. Tab → indent / Shift+Tab → outdent (line-wise over the selection, selection
+    preserved).
+10b. Esc → closes the completion popup if open, otherwise leaves the field (the
+    row stays open).
 11. Alt+drag (over a number) → number-scrub updates the waveform.
 12. While typing → completion candidates appear and can be inserted (filtered by
     the target's allowed variables).
 
 ## Chain (Filter / Phaser stages)
-13. + Filter → adds a filter stage, opens it in the Editor.
+13. + Filter → adds a filter stage and opens that row.
 14. + Phase → adds a phaser stage.
-15. Click a stage row → its formula opens in the Editor.
+15. Click a character in a stage row → that row opens and the Base row collapses.
+    Mute / ✕ / the char count do not move when a row expands.
 16. Mute → the stage is excluded, the waveform changes.
 17. Delete → removes it (falls back to Base if it was open).
 18. Drag the grip → reorders and re-evaluates.

@@ -1,7 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { app } from '$lib/state.svelte'
-  import Editor from '$lib/components/Editor.svelte'
   import Legend from '$lib/components/Legend.svelte'
   import PhaseView from '$lib/components/PhaseView.svelte'
   import SignalCard from '$lib/components/SignalCard.svelte'
@@ -101,12 +100,7 @@
     </div>
   </header>
 
-  <div class="workbench">
-    <SignalCard />
-    <div class="formula-card editor-card">
-      <Editor />
-    </div>
-  </div>
+  <SignalCard />
 
   <div class="grid">
     <div class="panel">

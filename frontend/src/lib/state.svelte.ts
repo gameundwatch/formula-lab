@@ -6,7 +6,7 @@ import { saveWorkingState } from '$lib/data/preset'
 import { saveSnippets } from '$lib/data/snippet-store'
 import { generate } from '$lib/logic/dsp/generate'
 import { unformatFormula } from '$lib/logic/format'
-import { IN_VARS, PHASE_VARS, VARS } from '$lib/logic/formula/language'
+import { IN_VARS, PHASE_VARS } from '$lib/logic/formula/language'
 import { loadInitialState } from '$lib/services/preset'
 import type { EditTarget, Snippet, Stage, Wavetable } from '$lib/types'
 
@@ -63,28 +63,7 @@ class AppState {
     return type === 'filter' ? IN_VARS : PHASE_VARS
   }
 
-  /** Allowed variables for the formula currently open in the Editor. */
-  get activeVars(): Set<string> {
-    const t = this.editTarget
-    if (t.kind === 'base') return VARS
-    const s = this.chain[t.i]
-    return s ? this.varsForStage(s.type) : VARS
-  }
-
-  /** The formula currently open in the Editor. */
-  get activeSrc(): string {
-    const t = this.editTarget
-    return t.kind === 'base' ? this.base : (this.chain[t.i]?.src ?? '')
-  }
-
-  setActiveSrc(src: string): void {
-    const t = this.editTarget
-    if (t.kind === 'base') this.base = src
-    else if (this.chain[t.i]) this.chain[t.i].src = src
-    this.persist()
-  }
-
-  /** Set a specific formula's source (used by the inline summary-row inputs). */
+  /** Set a specific formula's source (each row owns its own value). */
   setBaseSrc(src: string): void {
     this.base = src
     this.persist()

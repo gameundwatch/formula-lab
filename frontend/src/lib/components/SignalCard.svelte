@@ -2,19 +2,14 @@
   import { app } from '$lib/state.svelte'
   import { VARS } from '$lib/logic/formula/language'
   import type { EditTarget } from '$lib/types'
-  import SummaryInput from './SummaryInput.svelte'
+  import Editor from './Editor.svelte'
 
-  const isBaseSel = $derived(app.editTarget.kind === 'base')
-  function selStage(i: number) {
+  const isBaseOpen = $derived(app.editTarget.kind === 'base')
+  function isStageOpen(i: number) {
     return app.editTarget.kind === 'stage' && app.editTarget.i === i
   }
   function select(t: EditTarget) {
     app.editTarget = t
-  }
-  // click the row (but not its textarea / ops / grip) to open in the Editor
-  function rowClick(e: MouseEvent, t: EditTarget) {
-    if ((e.target as HTMLElement).closest('.summary-ta, .chain-ops, .drag-handle')) return
-    select(t)
   }
 
   // grip-only drag + drop reordering. `draggable` is toggled imperatively on
@@ -81,25 +76,18 @@
 <div class="formula-card signal-card">
   <div class="switch-bar">
     <span class="section-title">Base — f(x) / A(q)</span>
-    <span class="ms-hint" style="opacity:.7">クリックで Editor に開く · 直接編集も可</span>
+    <span class="ms-hint" style="opacity:.7">クリックでエディタが開く</span>
   </div>
 
-  <div
-    class="summary-row"
-    class:sel={isBaseSel}
-    role="button"
-    tabindex="0"
-    title="クリックで Editor に開く · 直接編集も可"
-    onclick={(e) => rowClick(e, { kind: 'base' })}
-    onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget && select({ kind: 'base' })}
-  >
-    <span class="summary-badge base">Base</span>
-    <SummaryInput
+  <div class="summary-row" class:open={isBaseOpen}>
+    <span class="row-lead"><span class="summary-badge base">Base</span></span>
+    <Editor
       value={app.base}
       vars={VARS}
+      isOpen={isBaseOpen}
       placeholder="式が空です"
       oninput={(v) => app.setBaseSrc(v)}
-      onfocusselect={() => select({ kind: 'base' })}
+      onopen={() => select({ kind: 'base' })}
     />
     <span
       class="charcount-overlay"
@@ -111,7 +99,7 @@
 
   <div class="switch-bar">
     <span class="section-title">Chain</span>
-    <span class="ms-hint" style="opacity:.7">Filter式 / Phase式 を順に適用 · ドラッグで並べ替え</span>
+    <span class="ms-hint" style="opacity:.7">Filter式 / Phase式 を順に適用 · グリップをドラッグで並べ替え</span>
   </div>
 
   <div id="chainList" class="chain-list">
@@ -122,38 +110,37 @@
       {#each app.chain as stage, i (i)}
         <div
           class="summary-row"
-          class:sel={selStage(i)}
+          class:open={isStageOpen(i)}
           class:muted={stage.isMuted}
           class:dragging={dragIndex === i}
           class:drop-before={dropTarget?.i === i && !dropTarget.after}
           class:drop-after={dropTarget?.i === i && dropTarget.after}
           data-idx={i}
-          role="button"
-          tabindex="0"
-          title="クリックで Editor に開く · 直接編集も可"
+          role="listitem"
           ondragstart={(e) => onDragStart(e, i)}
           ondragover={(e) => onDragOver(e, i)}
           ondrop={() => onDrop(i)}
           ondragend={onDragEnd}
-          onclick={(e) => rowClick(e, { kind: 'stage', i })}
-          onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget && select({ kind: 'stage', i })}
         >
-          <span
-            class="drag-handle"
-            title="ドラッグで並べ替え"
-            role="button"
-            tabindex="-1"
-            onmousedown={gripDown}
-            onmouseup={gripUp}><i class="fa-solid fa-grip-vertical"></i></span>
-          <span class="summary-badge {stage.type === 'filter' ? 'filter' : 'phase'}">
-            {stage.type === 'filter' ? 'Filter' : 'Phase'}
+          <span class="row-lead">
+            <span
+              class="drag-handle"
+              title="ドラッグで並べ替え"
+              role="button"
+              tabindex="-1"
+              onmousedown={gripDown}
+              onmouseup={gripUp}><i class="fa-solid fa-grip-vertical"></i></span>
+            <span class="summary-badge {stage.type === 'filter' ? 'filter' : 'phase'}">
+              {stage.type === 'filter' ? 'Filter' : 'Phase'}
+            </span>
           </span>
-          <SummaryInput
+          <Editor
             value={stage.src}
             vars={app.varsForStage(stage.type)}
+            isOpen={isStageOpen(i)}
             placeholder={phFor(stage.type)}
             oninput={(v) => app.setStageSrc(i, v)}
-            onfocusselect={() => select({ kind: 'stage', i })}
+            onopen={() => select({ kind: 'stage', i })}
           />
           <div class="chain-ops">
             <button

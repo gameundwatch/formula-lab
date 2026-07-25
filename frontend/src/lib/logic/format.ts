@@ -151,6 +151,24 @@ export function unformatFormula(s: string): string {
   return s.replace(/\s+/g, '')
 }
 
+/** Translate a caret index across a format/unformat boundary. Both sides hold
+    the same non-whitespace characters, so the caret is pinned to the Nth of
+    them — this is what keeps the caret on the character the user clicked when a
+    collapsed row expands into the formatted editor. */
+export function remapCaret(from: string, to: string, index: number): number {
+  let n = 0
+  for (let i = 0; i < Math.min(index, from.length); i++) {
+    if (!/\s/.test(from[i])) n++
+  }
+  if (n === 0) return 0
+  let seen = 0
+  for (let i = 0; i < to.length; i++) {
+    if (/\s/.test(to[i])) continue
+    if (++seen === n) return i + 1
+  }
+  return to.length
+}
+
 // ---- semantic highlighter ----
 const HL_FUNCS = new Set(FN_TABLE.map((f) => f.name).concat(RAND_FNS))
 const HL_VARS = new Set([...VARS, 'p', 'in'])
