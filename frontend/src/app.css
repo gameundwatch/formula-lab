@@ -73,11 +73,16 @@ h1 .grad{background:linear-gradient(90deg,#ff5cd0,#7c5cff,#4cc9f0);-webkit-backg
   background:#0b0a12cc;padding:1px 6px;border-radius:5px;pointer-events:none;z-index:6}
 /* advanced layered editor */
 .adv-editor{background:var(--inset);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px}
-/* ===== read-only summary rows (Base / Chain stages) — click to open in Editor
-   Everything outside the Editor is a step smaller: these are references, not
-   editing surfaces. ===== */
-.summary-row{position:relative;display:flex;align-items:center;gap:8px;cursor:pointer;
+/* ===== formula rows (Base / Chain stages) — the row IS the editor (ADR-0003)
+   Grid, not flex: an open row moves its field to a second grid row WITHOUT
+   moving the lead/trail cells, so the badge, Mute and ✕ never shift. ===== */
+.summary-row{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;gap:8px;
   background:var(--inset);border:1px solid var(--line);border-radius:9px;padding:7px 10px;transition:.13s}
+.row-lead{grid-area:1/1;display:flex;align-items:center;gap:8px}
+.summary-row > .fx-field{grid-area:1/2;min-width:0}
+.summary-row > .chain-ops{grid-area:1/3}
+.summary-row.open > .fx-field{grid-area:2/1/3/4;margin-top:8px}
 .summary-row .chain-ops{display:flex;align-items:center;gap:6px;flex:none;margin:0}
 .summary-row .adv-btn{display:inline-flex;align-items:center;justify-content:center}
 /* Mute: same chip metrics as the Base/Filter/Phase badge on the left */
@@ -99,50 +104,13 @@ h1 .grad{background:linear-gradient(90deg,#ff5cd0,#7c5cff,#4cc9f0);-webkit-backg
 .drag-handle:active{cursor:grabbing}
 .summary-row:hover .drag-handle{color:#7a739c}
 .summary-row:hover{border-color:#3a3355;background:#100e1a}
-.summary-row.sel{border-color:var(--vio);background:var(--vio-soft)}
-.summary-row:focus-visible{outline:2px solid var(--vio);outline-offset:1px}
+.summary-row.open{border-color:var(--vio);background:var(--vio-soft)}
 .summary-badge{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.05em;flex:none;
   padding:4px 0;border-radius:6px;width:48px;text-align:center}
 .summary-badge.base{background:#1d2a3a;color:#9ac8ff;border:1px solid #3d5f88}
 .summary-badge.filter{background:#173226;color:#7cf0c1;border:1px solid #2f7d4f}
 .summary-badge.phase{background:#2a1f38;color:#c9a6ff;border:1px solid #7c5cff}
-.summary-input{position:relative;flex:1;min-width:0;height:22px}
-.summary-code{position:absolute;inset:0;margin:0;font-family:var(--mono);font-size:11.5px;line-height:22px;
-  color:#c6dcea;white-space:pre;overflow:hidden;padding:0 4px;pointer-events:none}
-.summary-ta{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0 4px;background:transparent;
-  border:1px solid transparent;border-radius:5px;resize:none;overflow:hidden;white-space:pre;
-  font-family:var(--mono);font-size:11.5px;line-height:22px;color:transparent;caret-color:#fff;outline:none;
-  cursor:text;transition:.12s}
-.summary-row.sel .summary-ta:hover{border-color:#3a3355}
-/* NB: the textarea sits ON TOP of the highlighted <pre> and its own text is
-   transparent — so it must never get an opaque background, or it would hide
-   the syntax colours underneath. Focus is shown with the border only. */
-.summary-ta:focus{border-color:var(--vio)}
-.summary-ta::placeholder{color:transparent}
-.summary-code .placeholder{color:var(--faint);font-style:italic}
-.summary-row.muted .summary-code{opacity:.4}
-.summary-code .tk-var{color:#7cf0c1;font-weight:600}
-.summary-code .tk-fn{color:#9ac8ff}
-.summary-code .tk-num{color:#f5f5fa;pointer-events:auto;cursor:ns-resize;border-radius:2px}
-.summary-code .tk-num:hover{background:#ffffff1a}
-.summary-code .tk-op{color:#ffd166}
-.summary-code .tk-const{color:#ff9ad6;font-style:italic}
-.summary-code .err{color:#ff7a9a}
-.summary-code .p1{color:#ffd166}.summary-code .p2{color:#7cf0c1}.summary-code .p3{color:#ff9ad6}
-.summary-code .p4{color:#9ac8ff}.summary-code .p5{color:#ffae6e}.summary-code .p6{color:#c4a6ff}
-/* Editor card: the one place you actually type */
-.editor-card .switch-bar{margin-bottom:10px}
-/* Editor chip — colour-matched to the kind of formula it has open */
-.edit-target{font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.03em;
-  border-radius:99px;padding:3px 12px;transition:.15s}
-.edit-target.base{background:#1d2a3a;color:#9ac8ff;border:1px solid #3d5f88}
-.edit-target.filter{background:#173226;color:#7cf0c1;border:1px solid #2f7d4f}
-.edit-target.phase{background:#2a1f38;color:#c9a6ff;border:1px solid #7c5cff}
-/* workbench: signal (Base+Chain) | Editor, side by side */
-.workbench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
-.workbench .formula-card{margin-top:14px}
-.workbench .editor-card{position:sticky;top:14px}
-@media(max-width:900px){ .workbench{grid-template-columns:1fr} }
+.summary-row.muted .struct-pre{opacity:.4}
 /* card separator (Base | Chain live in one card) */
 .card-sep{height:1px;background:var(--line);margin:14px -14px}
 .signal-card .switch-bar{margin-bottom:8px}
@@ -174,10 +142,20 @@ h1 .grad{background:linear-gradient(90deg,#ff5cd0,#7c5cff,#4cc9f0);-webkit-backg
 .chain-empty{color:var(--faint);font-size:12px;padding:8px 4px}
 .adv-headline{margin-bottom:9px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .adv-headline-note{opacity:.85}
-/* ===== Layer Editor: rich code editor ===== */
-.struct-view{display:block}
-.struct-editor{display:flex;background:#0d0c15;border:1px solid var(--line);border-radius:9px;overflow:auto;max-height:360px}
-.struct-editor:focus-within{border-color:var(--vio);box-shadow:0 0 0 2px var(--vio-soft)}
+/* ===== the formula field: one markup, two skins (collapsed line / open editor).
+   The SAME textarea serves both, so focus and caret survive expanding. ===== */
+.struct-editor{display:flex;overflow:hidden}
+/* collapsed: a single clipped line, no chrome */
+.fx-field:not(.open) .struct-inner{height:22px}
+.fx-field:not(.open) .struct-pre,.fx-field:not(.open) .struct-ta{padding:0 4px;font-size:11.5px;line-height:22px}
+.fx-field:not(.open) .struct-pre{min-height:22px;color:#c6dcea}
+/* open: the full editor box */
+.fx-field.open .struct-editor{background:#0d0c15;border:1px solid var(--line);border-radius:9px;
+  overflow:auto;max-height:360px}
+.fx-field.open .struct-editor:focus-within{border-color:var(--vio);box-shadow:0 0 0 2px var(--vio-soft)}
+.fx-hints{display:flex;gap:10px;flex-wrap:wrap;font-size:10.5px;color:var(--dim);padding:7px 2px 1px}
+.fx-hints kbd{font-family:var(--mono);font-size:10px;background:#1c1930;border:1px solid var(--line);
+  border-radius:4px;padding:1px 4px}
 .struct-gutter{flex:none;position:sticky;left:0;z-index:3;background:#0d0c15;border-right:1px solid #1c1930;
   padding:10px 9px 10px 11px;font-family:var(--mono);font-size:13px;line-height:20.15px;color:#453f61;
   text-align:right;white-space:pre;user-select:none;min-width:2.4em}
@@ -186,8 +164,13 @@ h1 .grad{background:linear-gradient(90deg,#ff5cd0,#7c5cff,#4cc9f0);-webkit-backg
 .struct-pre,.struct-ta{margin:0;padding:10px 14px;font-family:var(--mono);font-size:13px;line-height:20.15px;
   white-space:pre;tab-size:2}
 .struct-pre{position:relative;z-index:1;color:#d8f0ff;min-height:38px;pointer-events:none;background:transparent}
+.struct-pre .placeholder{color:var(--faint);font-style:italic}
+/* NB: the textarea sits ON TOP of the highlighted <pre> and its own text is
+   transparent — so it must never get an opaque background, or it would hide
+   the syntax colours underneath. */
 .struct-ta{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:0;resize:none;
-  color:transparent;caret-color:#fff;outline:none;overflow:hidden;z-index:2}
+  color:transparent;caret-color:#fff;outline:none;overflow:hidden;z-index:2;cursor:text}
+.struct-ta::placeholder{color:transparent}
 .struct-pre .tk-var{color:#7cf0c1;font-weight:600}
 .struct-pre .tk-fn{color:#9ac8ff}
 .struct-pre .tk-num{color:#f5f5fa;pointer-events:auto;cursor:ns-resize;border-radius:3px}

@@ -3,6 +3,7 @@ import {
   findMatchParen,
   formatFormula,
   highlightCode,
+  remapCaret,
   splitTopLevelTerms,
   unformatFormula,
 } from './format'
@@ -50,5 +51,34 @@ describe('highlightCode', () => {
     expect(html).toContain('class="tk-var">q')
     expect(html).toContain('tk-num')
     expect(highlightCode(')')).toContain('class="err"')
+  })
+})
+
+describe('remapCaret', () => {
+  const one = '(q==1)+(q==2)*.7'
+  const many = formatFormula(one) // '(q==1)\n+(q==2)*.7'
+
+  it('keeps the caret on the same character when a row expands', () => {
+    // caret right after the '+' (index 7 of the one-liner) -> after the '+' of line 2
+    expect(one.slice(0, 7)).toBe('(q==1)+')
+    expect(many.slice(0, remapCaret(one, many, 7))).toBe('(q==1)\n+')
+  })
+
+  it('round-trips back when the row collapses', () => {
+    const open = remapCaret(one, many, 12)
+    expect(remapCaret(many, one, open)).toBe(12)
+  })
+
+  it('clamps at both ends', () => {
+    expect(remapCaret(one, many, 0)).toBe(0)
+    expect(remapCaret(one, many, 999)).toBe(many.length)
+  })
+
+  it('skips whitespace when counting', () => {
+    // an indented line: the caret lands after the character, not after the indent
+    const src = 'a+(bb+cc+dddddddddddd)'
+    const fmt = formatFormula(src)
+    expect(fmt).toContain('\n  ')
+    expect(fmt[remapCaret(src, fmt, 4) - 1]).toBe('b')
   })
 })
