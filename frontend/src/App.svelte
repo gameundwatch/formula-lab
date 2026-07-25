@@ -65,7 +65,8 @@
 
   onMount(() => {
     app.init()
-    void player.preload()
+    // failures surface through player.status next to the Play button
+    player.preload().catch(() => {})
   })
 </script>
 
@@ -150,6 +151,7 @@
         <button class="btn primary" id="play" onclick={() => player.toggle()}
           >{player.isPlaying ? '■ Stop' : '▶ Play'}</button
         >
+        {#if player.status}<span class="audio-status">{player.status}</span>{/if}
       </div>
     </div>
     <div class="controls-section export-section">

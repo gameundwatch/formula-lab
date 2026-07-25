@@ -4,7 +4,7 @@ import { generate } from './generate'
 
 // Parity reference: exact sampled values produced by the ORIGIN implementation
 // (.h2p/source/refactored/formula_lab.html DSP core) for the same inputs.
-// This locks DSP fidelity across the migration (Phase 6: DSP fidelity #1).
+// These values lock DSP fidelity: any change to them is a change to the sound.
 const DEF =
   '(q==1)+(q==2)*.7+((q%5==0)*(5/q)^.4+(q%6==0)*(6/q)^.4)*1.3*(.4+.6*(.5+.5*sin(2*pi*y+q*3))^2)'
 

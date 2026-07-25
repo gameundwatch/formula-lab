@@ -13,7 +13,7 @@ export interface RandState extends RandStreams {
   frame: number
 }
 
-/** Build a rand state bound to a seed (was a module-global SEED closure). */
+/** Build a rand state bound to a seed. */
 export function makeR(seed: number): RandState {
   return {
     idx: 0,

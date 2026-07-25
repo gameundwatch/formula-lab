@@ -13,7 +13,7 @@ export interface Completion {
   sel?: [number, number]
 }
 
-// variables shown in completion, with descriptions (order preserved from origin)
+// variables shown in completion, with descriptions (order is significant)
 const VAR_DESCS: [string, string][] = [
   ['q', '倍音番号(振幅)'],
   ['p', '倍音番号(位相)'],

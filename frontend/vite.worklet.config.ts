@@ -1,11 +1,10 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 
-// The AudioWorklet processor is built on its own, into public/, because the file
+// The AudioWorklet processor gets its own build, into public/, because the file
 // handed to addModule() must contain zero import statements in BOTH dev and
-// production — AudioWorklet scope has no module imports in Safari, and neither
-// `?worker&url` (dev serves live ESM) nor `new URL(..., import.meta.url)`
-// (build inlines raw TypeScript as a data: URL) satisfies that. See ADR-0001.
+// production: AudioWorklet scope has no module imports in Safari. Vite's own
+// worklet-adjacent helpers each break one of the two halves — see ADR-0001.
 export default defineConfig({
   resolve: {
     alias: { $lib: fileURLToPath(new URL('./src/lib', import.meta.url)) },

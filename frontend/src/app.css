@@ -308,3 +308,5 @@ footer code{font-family:var(--mono);color:var(--dim);font-size:11px}
 .snip-import-note{background:#13321f;border:1px solid #2f7d4f;color:#7cf0c1;font-size:12px;
   border-radius:8px;padding:9px 12px;margin-bottom:12px}
 .snip-import-note.err{background:#3a1620;border-color:#ff5c7a;color:#ff9db0}
+
+.audio-status{font-size:11px;color:#ff9db0;margin-left:8px;align-self:center}
