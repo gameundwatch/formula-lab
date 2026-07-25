@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# built AudioWorklet bundle (vite.worklet.config.ts; see prebuild/predev)
+public/wavetable-processor.js

@@ -12,23 +12,18 @@
   import { buildPreset, parsePreset, presetToJson } from '$lib/data/preset'
   import { downloadBlob, downloadText, readTextFile, sanitizeFilename } from '$lib/data/file-io'
   import { copyShareUrl } from '$lib/data/share-link'
-  import { WavetablePlayer } from '$lib/data/player'
+  import { WavetablePlayer } from '$lib/data/player.svelte'
   import { buildPngPixels, buildWavBytes } from '$lib/logic/serum-export'
+  import type { Frame } from '$lib/types'
 
-  let playing = $state(false)
   let presetFile: HTMLInputElement
 
+  const EMPTY_TABLE: Frame[] = []
   const player = new WavetablePlayer({
-    getTable: () => app.wavetable?.table ?? [],
+    getTable: () => app.wavetable?.table ?? EMPTY_TABLE,
     getFreqHz: () => app.noteHz,
     getPos: () => app.pos,
   })
-
-  function togglePlay() {
-    if (player.isPlaying) player.stop()
-    else void player.start() // async (awaits AudioContext.resume for Safari); playing set synchronously inside
-    playing = player.isPlaying
-  }
 
   function savePreset() {
     const p = buildPreset(app.presetName, app.canonicalBase, app.chain)
@@ -90,7 +85,13 @@
     if (app.pos > app.frameCount - 1) app.pos = app.frameCount - 1
   })
 
-  onMount(() => app.init())
+  // push params/table to the audio thread whenever they change
+  $effect(() => player.sync())
+
+  onMount(() => {
+    app.init()
+    void player.preload()
+  })
 </script>
 
 <div class="wrap">
@@ -171,7 +172,9 @@
             <option value={261.63}>C4</option>
           </select>
         </div>
-        <button class="btn primary" id="play" onclick={togglePlay}>{playing ? '■ Stop' : '▶ Play'}</button>
+        <button class="btn primary" id="play" onclick={() => player.toggle()}
+          >{player.isPlaying ? '■ Stop' : '▶ Play'}</button
+        >
       </div>
     </div>
     <div class="controls-section export-section">

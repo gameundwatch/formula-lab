@@ -5,11 +5,11 @@
 import { VF } from '$lib/logic/formula/language'
 import { compile } from '$lib/logic/formula/parser'
 import type { CompiledFn, Stage, Wavetable } from '$lib/types'
+import { BINS, N } from './constants'
 import { fft } from './fft'
 import { makeR } from './rand'
 
-export const N = 2048 // samples per frame (matches Serum clm frame length)
-export const BINS = 512 // spectrum bins
+export { BINS, N }
 
 export interface GenerateOptions {
   seed: number
