@@ -1,6 +1,6 @@
 // App state (Svelte 5 runes). Single reactive store shared across the UI shell.
 // Diagram 3: domain state (base/chain/name) + runtime (seed) + ui-local
-// (pos/note/scan/zoom/editTarget); the Wavetable is derived.
+// (pos/note/zoom/editTarget); the Wavetable is derived.
 
 import { loadWorkingState, saveWorkingState } from '$lib/data/preset'
 import { parsePresetFromHash } from '$lib/data/share-link'
@@ -24,7 +24,6 @@ class AppState {
   frameCount = $state(64)
   pos = $state(0)
   noteHz = $state(65.41) // C2
-  scan = $state('off') // 'off' | '1' | '3' | '6'
   zoom = $state(128)
   editTarget = $state<EditTarget>({ kind: 'base' })
   // bumped when the chord-tone set changes, to re-tint spectrum/phase views

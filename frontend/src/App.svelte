@@ -21,11 +21,7 @@
   const player = new WavetablePlayer({
     getTable: () => app.wavetable?.table ?? [],
     getFreqHz: () => app.noteHz,
-    getScanHz: () => (app.scan === 'off' ? 0 : parseFloat(app.scan)),
     getPos: () => app.pos,
-    onScanPos: (p) => {
-      app.pos = p
-    },
   })
 
   function togglePlay() {
@@ -173,15 +169,6 @@
             <option value={98.0}>G2</option>
             <option value={130.81}>C3</option>
             <option value={261.63}>C4</option>
-          </select>
-        </div>
-        <div class="ctl">
-          <label for="scan">Scan</label>
-          <select id="scan" bind:value={app.scan}>
-            <option value="off">Off (slider)</option>
-            <option value="1">LFO 1 Hz</option>
-            <option value="3">LFO 3 Hz</option>
-            <option value="6">LFO 6 Hz</option>
           </select>
         </div>
         <button class="btn primary" id="play" onclick={togglePlay}>{playing ? '■ Stop' : '▶ Play'}</button>

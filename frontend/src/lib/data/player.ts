@@ -12,9 +12,7 @@ const AUDIO_BLOCK_SIZE = 2048 // ScriptProcessor buffer size (samples)
 export interface PlayerParams {
   getTable(): Frame[]
   getFreqHz(): number
-  getScanHz(): number // 0 = off
   getPos(): number
-  onScanPos(pos: number): void // reflect auto-scan back onto the UI slider
 }
 
 export class WavetablePlayer {
@@ -22,7 +20,6 @@ export class WavetablePlayer {
   private ac: AudioContext | null = null
   private node: ScriptProcessorNode | null = null
   private phase = 0
-  private scanPhase = 0
   private playing = false
 
   constructor(params: PlayerParams) {
@@ -53,21 +50,13 @@ export class WavetablePlayer {
       const out = e.outputBuffer.getChannelData(0)
       const table = this.params.getTable()
       const freq = this.params.getFreqHz()
-      const scanHz = this.params.getScanHz()
       const F = table.length
       for (let i = 0; i < out.length; i++) {
         if (!F) {
           out[i] = 0
           continue
         }
-        let posf: number
-        if (scanHz > 0) {
-          this.scanPhase += scanHz / ac.sampleRate
-          const tri = Math.abs((this.scanPhase % 1) * 2 - 1) // 0..1..0
-          posf = (1 - tri) * (F - 1)
-        } else {
-          posf = this.params.getPos()
-        }
+        const posf = this.params.getPos()
         const f0 = Math.min(F - 1, Math.floor(posf))
         const f1 = Math.min(F - 1, f0 + 1)
         const ft = posf - f0
@@ -80,11 +69,6 @@ export class WavetablePlayer {
         const a = table[f0][s0] * (1 - st) + table[f0][s1] * st
         const b = table[f1][s0] * (1 - st) + table[f1][s1] * st
         out[i] = a * (1 - ft) + b * ft
-      }
-      if (scanHz > 0) {
-        const tri = Math.abs((this.scanPhase % 1) * 2 - 1)
-        const fpos = Math.round((1 - tri) * (F - 1))
-        this.params.onScanPos(fpos)
       }
     }
     node.connect(gain)
