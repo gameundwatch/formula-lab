@@ -1,6 +1,6 @@
 // Wavetable synthesis: base formula -> chain of filter/phaser stages -> out.
-// PURE: takes seed + frameCount as params (was module-global state) and returns
-// a result object. Framework-agnostic; Worker-ready (see issues.md ISSUE-001).
+// PURE: seed and frameCount come in as params, a result object comes out.
+// Framework-agnostic; Worker-ready (see issues.md ISSUE-001).
 
 import { VF } from '$lib/logic/formula/language'
 import { compile } from '$lib/logic/formula/parser'

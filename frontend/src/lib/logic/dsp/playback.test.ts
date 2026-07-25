@@ -1,15 +1,13 @@
-// Parity: renderBlock must produce bit-identical output to the original
-// ScriptProcessorNode loop (player.ts before the AudioWorklet migration,
-// commit 72a14e7). The reference below is that loop transcribed verbatim, with
-// the per-sample getPos()/getFreqHz() calls replaced by the constants they
-// returned within a block.
+// Parity: renderBlock must produce bit-identical output to the reference loop
+// below, which is the sample-interpolation the preview has always used. Any
+// diff here is an audible change to playback, not a refactor.
 
 import { describe, expect, it } from 'vitest'
 import type { Frame } from '$lib/types'
 import { N } from './generate'
 import { renderBlock } from './playback'
 
-/** The original onaudioprocess body, verbatim. */
+/** Reference implementation: the interpolation, written out longhand. */
 function reference(
   out: Float32Array,
   table: Frame[],

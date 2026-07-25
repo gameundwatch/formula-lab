@@ -20,9 +20,8 @@ export class WavetablePlayer {
   isPlaying = $state(false)
   /**
    * Why playback is not producing sound, shown next to Play. Empty when healthy.
-   * Silence has several indistinguishable causes (the context never leaving
-   * suspended, a rejected resume, an empty wavetable), and the environments
-   * where it happens are often ones you cannot attach a Web Inspector to.
+   * Silence has several causes that look identical from the outside — a context
+   * stuck in suspended, a rejected resume, an empty wavetable — so name which.
    */
   status = $state('')
 
@@ -41,13 +40,12 @@ export class WavetablePlayer {
   /**
    * Create the AudioContext and start loading the worklet module.
    *
-   * The context is published SYNCHRONOUSLY, before the module has arrived, and
-   * that ordering is the whole point: what WebKit requires is that `resume()`
-   * happen inside the user gesture. Publishing the context only after
-   * `addModule()` resolved left a window — the length of a network fetch — in
-   * which Play had no context to resume, so the unlock landed outside the
-   * gesture and playback was silent. Locally the fetch takes a millisecond and
-   * the window never opens; over the network it does.
+   * The context is published SYNCHRONOUSLY, before the module arrives, and that
+   * ordering is load-bearing: WebKit requires `resume()` to happen inside the
+   * user gesture, so Play must always find a context to unlock. Defer the
+   * publish until `addModule()` resolves and there is a window the length of a
+   * network fetch in which Play can only fail — silently, since the button
+   * still flips (issues.md ISSUE-002).
    */
   preload(): Promise<void> {
     // Cache the PROMISE, not the resolved context: while the module is still in

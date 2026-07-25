@@ -1,5 +1,5 @@
-// Logic: Serum-interop export byte builders (pure). The canvas/blob/download
-// wrapping lives in the UI; here we only build bytes/pixels.
+// Logic: Serum-interop export byte builders (pure). Encoding and download live
+// in data/png.ts and data/file-io.ts; here we only build bytes/pixels.
 import type { Frame } from '$lib/types'
 import { N } from './dsp/generate'
 

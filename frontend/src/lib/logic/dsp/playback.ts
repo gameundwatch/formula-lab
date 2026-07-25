@@ -1,6 +1,6 @@
 // Pure preview rendering: one audio block of the wavetable, read at a given
-// WT position. Kept out of the AudioWorklet processor so it can be unit-tested
-// against the original ScriptProcessorNode loop (playback.test.ts).
+// WT position. Kept out of the AudioWorklet processor so it stays testable
+// (playback.test.ts) — worklet scope cannot be imported from a test.
 
 import type { Frame } from '$lib/types'
 import { N } from './constants'
