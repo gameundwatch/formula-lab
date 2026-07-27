@@ -102,7 +102,10 @@
       <div class="chain-empty">ステージなし — Base波形がそのまま出力されます。</div>
     {:else}
       <div class="chain-conn"><i class="fa-solid fa-arrow-down"></i><span class="chain-conn-label">Base</span></div>
-      {#each app.chain as stage, i (i)}
+      <!-- keyed by the stage itself, not its index: the Editor keeps the formula
+           in local state (ADR-0003), so a reordered row has to carry its own
+           component with it rather than be handed the next stage's src. -->
+      {#each app.chain as stage, i (stage)}
         <div
           class="summary-row"
           class:open={isStageOpen(i)}
