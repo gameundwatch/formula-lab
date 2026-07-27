@@ -6,9 +6,12 @@ import { saveWorkingState } from '$lib/data/preset'
 import { saveSnippets } from '$lib/data/snippet-store'
 import { generate } from '$lib/logic/dsp/generate'
 import { unformatFormula } from '$lib/logic/format'
-import { IN_VARS, PHASE_VARS } from '$lib/logic/formula/language'
+import { getFormulaSpace, varsFor } from '$lib/logic/formula/language'
 import { loadInitialState } from '$lib/services/preset'
-import type { EditTarget, Snippet, Stage, Wavetable } from '$lib/types'
+import type { EditTarget, FormulaSpace, Snippet, Stage, Wavetable } from '$lib/types'
+
+/** Badge cycle order (ADR-0004). */
+const SPACE_CYCLE: FormulaSpace[] = ['wave', 'spectrum', 'phase']
 
 const DEFAULT_BASE =
   '(q==1)+(q==2)*.7+((q%5==0)*(5/q)^.4+(q%6==0)*(6/q)^.4)*1.3*(.4+.6*(.5+.5*sin(2*pi*y+q*3))^2)'
@@ -58,9 +61,14 @@ class AppState {
     return unformatFormula(this.base)
   }
 
-  /** Allowed variables for a stage's formula (autocomplete filtering). */
-  varsForStage(type: Stage['type']): Set<string> {
-    return type === 'filter' ? IN_VARS : PHASE_VARS
+  /** Base has no recorded space — its text is the only source (ADR-0004). */
+  get baseSpace(): FormulaSpace {
+    return getFormulaSpace(this.base) ?? 'wave'
+  }
+
+  /** Allowed variables for a formula (autocomplete filtering). */
+  varsFor(space: FormulaSpace, isBase = false): Set<string> {
+    return varsFor(space, isBase)
   }
 
   /** Set a specific formula's source (each row owns its own value). */
@@ -72,6 +80,18 @@ class AppState {
     const s = this.chain[i]
     if (s) {
       s.src = src
+      // last action wins: an edit that names a space re-derives the stage's kind
+      const space = getFormulaSpace(src)
+      if (space) s.type = space
+      this.persist()
+    }
+  }
+
+  /** Badge click: step to the next space, formula untouched (ADR-0004). */
+  cycleStageSpace(i: number): void {
+    const s = this.chain[i]
+    if (s) {
+      s.type = SPACE_CYCLE[(SPACE_CYCLE.indexOf(s.type) + 1) % SPACE_CYCLE.length]
       this.persist()
     }
   }
@@ -80,7 +100,7 @@ class AppState {
     this.seed = (Math.random() * 0xffffffff) >>> 0
   }
 
-  addStage(type: Stage['type']): void {
+  addStage(type: FormulaSpace = 'wave'): void {
     this.chain.push({ type, src: '', isMuted: false })
     this.editTarget = { kind: 'stage', i: this.chain.length - 1 }
     this.persist()

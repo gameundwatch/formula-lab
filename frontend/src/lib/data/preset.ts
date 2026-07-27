@@ -13,7 +13,9 @@ function parseStage(s: unknown): Stage | null {
   if (!s || typeof s !== 'object') return null
   const o = s as Record<string, unknown>
   if (typeof o.src !== 'string') return null
-  if (o.type !== 'filter' && o.type !== 'phaser') return null
+  // pre-v0.4.0 values ('filter' / 'phaser') are rejected, not remapped — a remap
+  // that ignores the formula changes the sound silently. See ADR-0004.
+  if (o.type !== 'wave' && o.type !== 'spectrum' && o.type !== 'phase') return null
   return { type: o.type, src: o.src, isMuted: !!o.isMuted }
 }
 

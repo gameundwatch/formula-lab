@@ -1,5 +1,6 @@
 // Logic: formula pretty-printer + semantic highlighter (editor support). Pure.
-import { CONSTS, FN_TABLE, RAND_FNS, VARS } from './formula/language'
+import type { FormulaSpace } from '$lib/types'
+import { CONSTS, FN_TABLE, RAND_FNS, SPACE_VARS } from './formula/language'
 
 /** Split a formula into top-level additive terms, preserving each term's sign.
     Respects parenthesis depth so internal +/- are not split. */
@@ -171,13 +172,29 @@ export function remapCaret(from: string, to: string, index: number): number {
 
 // ---- semantic highlighter ----
 const HL_FUNCS = new Set(FN_TABLE.map((f) => f.name).concat(RAND_FNS))
-const HL_VARS = new Set([...VARS, 'p', 'in'])
 const HL_CONSTS = new Set(Object.keys(CONSTS))
 const OP_CHARS = '+-*/%^<>=!&|?:,'
+// A variable is coloured by the space that claims it; `y`/`z`/`in` are shared.
+// A variable claimed by another space is an error here (ADR-0004), so it gets
+// the same wavy mark as an unmatched bracket.
+const VAR_CLASS: Record<string, string> = {
+  x: 'tk-wave',
+  w: 'tk-wave',
+  q: 'tk-spectrum',
+  p: 'tk-phase',
+  y: 'tk-shared',
+  z: 'tk-shared',
+  in: 'tk-shared',
+}
 
 /** Return highlighted HTML for a code string (bracket depth, vars, funcs, …).
+    space: the formula's variable space, which decides variable colouring.
     markParens: optional set of source indices to spotlight (bracket match). */
-export function highlightCode(s: string, markParens?: Set<number>): string {
+export function highlightCode(
+  s: string,
+  space: FormulaSpace = 'spectrum',
+  markParens?: Set<number>,
+): string {
   let depth = 0
   let out = ''
   const maxDepth = 6
@@ -227,7 +244,7 @@ export function highlightCode(s: string, markParens?: Set<number>): string {
       const w = s.slice(i, j)
       const lw = w.toLowerCase()
       let cls = 'tk-id'
-      if (HL_VARS.has(lw)) cls = 'tk-var'
+      if (VAR_CLASS[lw]) cls = SPACE_VARS[space].has(lw) ? VAR_CLASS[lw] : 'err'
       else if (HL_FUNCS.has(lw)) cls = 'tk-fn'
       else if (HL_CONSTS.has(lw)) cls = 'tk-const'
       out += '<span class="' + cls + '">' + w + '</span>'

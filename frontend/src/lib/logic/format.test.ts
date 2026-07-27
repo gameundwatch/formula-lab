@@ -46,11 +46,18 @@ describe('findMatchParen', () => {
 
 describe('highlightCode', () => {
   it('classifies vars, funcs, numbers and flags unmatched )', () => {
-    const html = highlightCode('sin(q)*2')
+    const html = highlightCode('sin(q)*2', 'spectrum')
     expect(html).toContain('class="tk-fn">sin')
-    expect(html).toContain('class="tk-var">q')
+    expect(html).toContain('class="tk-spectrum">q')
     expect(html).toContain('tk-num')
-    expect(highlightCode(')')).toContain('class="err"')
+    expect(highlightCode(')', 'spectrum')).toContain('class="err"')
+  })
+
+  it('colours variables by space and marks the ones another space claims', () => {
+    expect(highlightCode('in*x', 'wave')).toContain('class="tk-wave">x')
+    expect(highlightCode('in*x', 'spectrum')).toContain('class="err">x')
+    expect(highlightCode('in*p', 'phase')).toContain('class="tk-phase">p')
+    expect(highlightCode('in*y', 'wave')).toContain('class="tk-shared">y')
   })
 })
 

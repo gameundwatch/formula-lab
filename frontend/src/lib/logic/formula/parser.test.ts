@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { makeR } from '$lib/logic/dsp/rand'
+import type { FormulaSpace } from '$lib/types'
 import { getFormulaSpace, VF } from './language'
 import { compile } from './parser'
 
@@ -8,8 +9,9 @@ const R = makeR(0xc0ffee)
 function evalAt(
   src: string,
   vars: { x?: number; w?: number; y?: number; z?: number; q?: number; IN?: number } = {},
+  space: FormulaSpace = 'spectrum',
 ) {
-  const { fn } = compile(src)
+  const { fn } = compile(src, { space })
   const { x = 0, w = 0, y = 0, z = 0, q = 0, IN = 0 } = vars
   return fn(x, w, y, z, q, R, VF, IN)
 }
@@ -32,7 +34,7 @@ describe('formula parser/compiler', () => {
 
   it('implicit multiplication and variables', () => {
     expect(evalAt('2q', { q: 3 })).toBe(6)
-    expect(evalAt('3x', { x: 2 })).toBe(6)
+    expect(evalAt('3x', { x: 2 }, 'wave')).toBe(6)
   })
 
   it('comparisons and ternary yield 1/0', () => {

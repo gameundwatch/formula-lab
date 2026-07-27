@@ -26,9 +26,7 @@ describe('generate dispatches on Stage.type, not on the formula text', () => {
 
   it('separates the time domain from the FFT-bin domain for the same text', () => {
     // `sin(in*pi)` also names no space; wave maps samples, spectrum maps magnitudes
-    expect(run('wave', 'sin(in*pi)').table[0]).not.toEqual(
-      run('spectrum', 'sin(in*pi)').table[0],
-    )
+    expect(run('wave', 'sin(in*pi)').table[0]).not.toEqual(run('spectrum', 'sin(in*pi)').table[0])
   })
 
   it('reports the stage position when the formula contradicts its type', () => {

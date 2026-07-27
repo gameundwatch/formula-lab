@@ -11,8 +11,8 @@ import {
 import { encodePresetToHash, parsePresetFromHash } from './share-link'
 
 const chain: Stage[] = [
-  { type: 'filter', src: 'sin(in*pi)', isMuted: false },
-  { type: 'phaser', src: '.005*p^2', isMuted: true },
+  { type: 'wave', src: 'sin(in*pi)', isMuted: false },
+  { type: 'phase', src: '.005*p^2', isMuted: true },
 ]
 
 describe('preset serializer', () => {
@@ -30,15 +30,15 @@ describe('preset serializer', () => {
   it('parseChain keeps canonical, drops invalid, coerces isMuted', () => {
     expect(
       parseChain([
-        { type: 'filter', src: 'a' }, // isMuted missing -> false
-        { type: 'phaser', src: 'b', isMuted: 1 }, // truthy -> true
-        { type: 'phase', src: 'c' }, // legacy type -> dropped
-        { type: 'filter', src: 5 }, // bad src -> dropped
+        { type: 'wave', src: 'a' }, // isMuted missing -> false
+        { type: 'phase', src: 'b', isMuted: 1 }, // truthy -> true
+        { type: 'filter', src: 'c' }, // pre-v0.4.0 type -> dropped, never remapped
+        { type: 'wave', src: 5 }, // bad src -> dropped
         null,
       ]),
     ).toEqual([
-      { type: 'filter', src: 'a', isMuted: false },
-      { type: 'phaser', src: 'b', isMuted: true },
+      { type: 'wave', src: 'a', isMuted: false },
+      { type: 'phase', src: 'b', isMuted: true },
     ])
   })
 
