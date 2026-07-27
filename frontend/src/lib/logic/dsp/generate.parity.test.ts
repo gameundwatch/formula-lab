@@ -54,8 +54,10 @@ describe('generate — parity with origin', () => {
 
   it('C: base + filter + phaser chain, 8 frames', () => {
     const chain: Stage[] = [
-      { type: 'filter', src: 'sin(in*pi)', isMuted: false },
-      { type: 'phaser', src: '.005*p^2', isMuted: false },
+      // relabelled in v0.4.0 (filter/phaser -> wave/phase); same branches, so
+      // the expected values below must not move. See ADR-0004.
+      { type: 'wave', src: 'sin(in*pi)', isMuted: false },
+      { type: 'phase', src: '.005*p^2', isMuted: false },
     ]
     expect(probe('(q==1)+(q==2)*.5', chain, 0xc0ffee, 8)).toEqual({
       isSpectral: true,

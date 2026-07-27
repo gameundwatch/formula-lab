@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { makeR } from '$lib/logic/dsp/rand'
-import { VF } from './language'
+import { getFormulaSpace, VF } from './language'
 import { compile } from './parser'
 
 const R = makeR(0xc0ffee)
@@ -41,14 +41,72 @@ describe('formula parser/compiler', () => {
     expect(evalAt('(q>1)?5:9', { q: 4 })).toBe(5)
   })
 
-  it('spectral detection via q/p', () => {
-    expect(compile('sin(2*pi*x)').spectral).toBe(false)
-    expect(compile('q==1').spectral).toBe(true)
-  })
-
   it('rejects unknown identifiers and malformed input', () => {
     expect(() => compile('foo(1)')).toThrow()
     expect(() => compile('2+')).toThrow()
     expect(() => compile('(1+2')).toThrow()
+  })
+})
+
+describe('getFormulaSpace', () => {
+  it('reads the space out of the variable that names it', () => {
+    expect(getFormulaSpace('sin(2*pi*x)')).toBe('wave')
+    expect(getFormulaSpace('in*(1+2*w)')).toBe('wave')
+    expect(getFormulaSpace('q==1')).toBe('spectrum')
+    expect(getFormulaSpace('.005*p^2')).toBe('phase')
+    expect(getFormulaSpace('Q==1')).toBe('spectrum') // identifiers are case-insensitive
+  })
+
+  it('returns null when no variable names a space', () => {
+    // these are the formulas whose space only the recorded Stage.type can settle
+    expect(getFormulaSpace('')).toBeNull()
+    expect(getFormulaSpace('   ')).toBeNull()
+    expect(getFormulaSpace('.25')).toBeNull()
+    expect(getFormulaSpace('in*.5')).toBeNull()
+    expect(getFormulaSpace('y*z')).toBeNull()
+    expect(getFormulaSpace('sin(in*pi)')).toBeNull()
+  })
+
+  it('matches whole identifiers, not substrings', () => {
+    expect(getFormulaSpace('pi*.5')).toBeNull() // not `p`
+    expect(getFormulaSpace('exp(1)')).toBeNull() // not `x`
+    expect(getFormulaSpace('pow(2,3)')).toBeNull() // not `w`
+    expect(getFormulaSpace('max(1,2)')).toBeNull() // not `x`
+  })
+
+  it('resolves a mixed formula in one fixed order: p, then q, then x/w', () => {
+    // `p` and `q` are the same quantity under two names; `p` claims phase
+    expect(getFormulaSpace('q*p')).toBe('phase')
+    expect(getFormulaSpace('in*q*x')).toBe('spectrum')
+    expect(getFormulaSpace('p+x')).toBe('phase')
+  })
+})
+
+describe('variable spaces are exclusive', () => {
+  it('rejects a variable belonging to another space', () => {
+    expect(() => compile('in*x', { space: 'spectrum' })).toThrow()
+    expect(() => compile('in*w', { space: 'phase' })).toThrow()
+    expect(() => compile('in*q', { space: 'wave' })).toThrow()
+    expect(() => compile('in*q', { space: 'phase' })).toThrow()
+    expect(() => compile('in*p', { space: 'wave' })).toThrow()
+    expect(() => compile('in*p', { space: 'spectrum' })).toThrow()
+  })
+
+  it('accepts the shared variables in every space', () => {
+    expect(() => compile('in*y*z', { space: 'wave' })).not.toThrow()
+    expect(() => compile('in*y*z', { space: 'spectrum' })).not.toThrow()
+    expect(() => compile('in*y*z', { space: 'phase' })).not.toThrow()
+  })
+
+  it('accepts each space its own variables', () => {
+    expect(() => compile('x+w', { space: 'wave' })).not.toThrow()
+    expect(() => compile('1/q', { space: 'spectrum' })).not.toThrow()
+    expect(() => compile('p*.01', { space: 'phase' })).not.toThrow()
+  })
+
+  it('denies `in` to Base — Base has no incoming signal', () => {
+    expect(() => compile('in*2', { space: 'wave', isBase: true })).toThrow()
+    expect(() => compile('in*2', { space: 'spectrum', isBase: true })).toThrow()
+    expect(() => compile('x*2', { space: 'wave', isBase: true })).not.toThrow()
   })
 })
