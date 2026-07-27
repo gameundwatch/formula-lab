@@ -188,8 +188,8 @@
       ta.blur()
       return
     }
-    // Shift+Alt+F: format on demand
-    if (e.altKey && e.shiftKey && (e.key === 'F' || e.key === 'f')) {
+    // Shift+Alt+F: format on demand (e.code — macOS composes Option+F into 'Ï')
+    if (e.altKey && e.shiftKey && e.code === 'KeyF') {
       e.preventDefault()
       edReplaceAll(formatFormula(unformatFormula(ta.value)))
       return
