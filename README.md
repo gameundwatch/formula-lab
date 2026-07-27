@@ -50,8 +50,9 @@ formula-lab/
 
 ## 既知の制約
 
-- **Safari では試聴音が出ない**(WebKit の ScriptProcessorNode 由来)。Chrome / Chromium
-  系で動作。将来 AudioWorklet 化で解決予定(`documents/ja-JP/issues.md` ISSUE-002)。
+- ~~**Safari では試聴音が出ない**(WebKit の ScriptProcessorNode 由来)。Chrome / Chromium
+  系で動作。将来 AudioWorklet 化で解決予定(`documents/ja-JP/issues.md` ISSUE-002)。~~
+    -> v0.1.0にて修正
 - UI は日本語。デスクトップ前提レイアウト。
 
 ## 開発
