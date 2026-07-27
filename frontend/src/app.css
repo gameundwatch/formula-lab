@@ -101,8 +101,14 @@ h1 .grad{background:linear-gradient(90deg,#ff5cd0,#7c5cff,#4cc9f0);-webkit-backg
 .summary-row .adv-del:hover{background:#ff5c7a1a;color:#ff5c7a}
 /* drag & drop reordering */
 .summary-row.dragging{opacity:.45;cursor:grabbing}
-.summary-row.drop-before{box-shadow:0 -2px 0 0 var(--vio)}
-.summary-row.drop-after{box-shadow:0 2px 0 0 var(--vio)}
+/* the insertion point is drawn as a skeleton of the row that will land there:
+   the same metrics as .summary-row, with grip / badge / field blocked out */
+.drop-skeleton{display:flex;align-items:center;gap:8px;height:36px;padding:7px 10px;
+  border:1px dashed var(--vio);border-radius:9px;background:var(--vio-soft)}
+.drop-skeleton span{background:#ffffff1f;border-radius:6px}
+.drop-skeleton span:nth-child(1){width:16px;height:11px;border-radius:3px}
+.drop-skeleton span:nth-child(2){width:48px;height:18px}
+.drop-skeleton span:nth-child(3){flex:1;height:20px;border-radius:7px;background:#ffffff12}
 .drag-handle{flex:none;display:inline-flex;align-items:center;justify-content:center;width:16px;
   color:#4a4468;cursor:grab;font-size:11px}
 .drag-handle:active{cursor:grabbing}

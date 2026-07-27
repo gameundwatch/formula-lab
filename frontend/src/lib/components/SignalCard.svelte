@@ -20,8 +20,11 @@
 
   // grip-only drag + drop reordering. `draggable` is toggled imperatively on
   // grip mousedown (a reactive attribute updates too late for the native drag).
+  // The drop target is the WHOLE list, never the individual row: the connector
+  // arrows between rows are exactly where one aims to insert, and as per-row
+  // targets they were dead zones that swallowed the drop.
   let dragIndex = $state(-1)
-  let dropTarget = $state<{ i: number; after: boolean } | null>(null)
+  let insertAt = $state(-1) // gap index; 0 = above the first row, n = below the last
 
   function rowOf(e: Event): HTMLElement | null {
     return (e.currentTarget as HTMLElement).closest('.summary-row')
@@ -39,16 +42,24 @@
     e.dataTransfer?.setData('text/plain', String(i))
     if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'
   }
-  function onDragOver(e: DragEvent, i: number) {
-    if (dragIndex < 0 || dragIndex === i) return
-    e.preventDefault()
-    const row = e.currentTarget as HTMLElement
-    const after = e.clientY - row.getBoundingClientRect().top > row.offsetHeight / 2
-    dropTarget = { i, after }
+  /** The gap nearest a pointer Y, from the row midpoints. */
+  function gapAt(list: HTMLElement, clientY: number): number {
+    const rows = list.querySelectorAll('.summary-row')
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i].getBoundingClientRect()
+      if (clientY < r.top + r.height / 2) return i
+    }
+    return rows.length
   }
-  function onDrop(i: number) {
-    if (dragIndex >= 0 && dropTarget) {
-      let to = dropTarget.after ? dropTarget.i + 1 : dropTarget.i
+  function onDragOver(e: DragEvent) {
+    if (dragIndex < 0) return
+    e.preventDefault() // every pixel of the list accepts the drop
+    insertAt = gapAt(e.currentTarget as HTMLElement, e.clientY)
+  }
+  function onDrop(e: DragEvent) {
+    e.preventDefault()
+    if (dragIndex >= 0 && insertAt >= 0) {
+      let to = insertAt
       if (dragIndex < to) to--
       app.moveStage(dragIndex, to)
     }
@@ -60,7 +71,7 @@
       row.draggable = false
     }
     dragIndex = -1
-    dropTarget = null
+    insertAt = -1
   }
 
   const charCount = $derived(app.canonicalBase.trim().length)
@@ -97,7 +108,7 @@
     <span class="ms-hint" style="opacity:.7">Filter式 / Phase式 を順に適用 · グリップをドラッグで並べ替え</span>
   </div>
 
-  <div id="chainList" class="chain-list">
+  <div id="chainList" class="chain-list" ondragover={onDragOver} ondrop={onDrop} role="list">
     {#if !app.chain.length}
       <div class="chain-empty">ステージなし — Base波形がそのまま出力されます。</div>
     {:else}
@@ -106,18 +117,15 @@
            in local state (ADR-0003), so a reordered row has to carry its own
            component with it rather than be handed the next stage's src. -->
       {#each app.chain as stage, i (stage)}
+        {#if insertAt === i}<div class="drop-skeleton"><span></span><span></span><span></span></div>{/if}
         <div
           class="summary-row"
           class:open={isStageOpen(i)}
           class:muted={stage.isMuted}
           class:dragging={dragIndex === i}
-          class:drop-before={dropTarget?.i === i && !dropTarget.after}
-          class:drop-after={dropTarget?.i === i && dropTarget.after}
           data-idx={i}
           role="listitem"
           ondragstart={(e) => onDragStart(e, i)}
-          ondragover={(e) => onDragOver(e, i)}
-          ondrop={() => onDrop(i)}
           ondragend={onDragEnd}
         >
           <span class="row-lead">
@@ -164,6 +172,7 @@
         </div>
         <div class="chain-conn"><i class="fa-solid fa-arrow-down"></i>{#if i === app.chain.length - 1}<span class="chain-conn-label">Out</span>{/if}</div>
       {/each}
+      {#if insertAt === app.chain.length}<div class="drop-skeleton"><span></span><span></span><span></span></div>{/if}
     {/if}
   </div>
 
