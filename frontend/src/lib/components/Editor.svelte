@@ -4,6 +4,7 @@
   // guides, bracket match, auto-indent. It is the SAME textarea either way, so
   // focus and the caret survive the transition (ADR-0003).
   import { tick, untrack } from 'svelte'
+  import type { FormulaSpace } from '$lib/types'
   import { app } from '$lib/state.svelte'
   import {
     addIndentGuides,
@@ -20,15 +21,15 @@
   const {
     value,
     vars,
+    space,
     isOpen,
-    placeholder = '',
     oninput,
     onopen,
   }: {
     value: string
     vars: Set<string>
+    space: FormulaSpace
     isOpen: boolean
-    placeholder?: string
     oninput: (v: string) => void
     onopen: () => void
   } = $props()
@@ -82,10 +83,8 @@
   })
   // escapes <>& — safe
   const preHtml = $derived.by(() => {
-    if (!isOpen) {
-      return text.trim() ? highlightCode(text) : `<span class="placeholder">${placeholder}</span>`
-    }
-    return addIndentGuides(highlightCode(text, marks)) + (text.endsWith('\n') ? ' ' : '')
+    if (!isOpen) return highlightCode(text, space)
+    return addIndentGuides(highlightCode(text, space, marks)) + (text.endsWith('\n') ? ' ' : '')
   })
 
   function syncCaret() {
@@ -325,7 +324,6 @@
         autocomplete="off"
         wrap="off"
         rows={lineCount}
-        {placeholder}
         value={text}
         oninput={onInput}
         onkeydown={onKeydown}

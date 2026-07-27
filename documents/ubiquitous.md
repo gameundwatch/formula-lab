@@ -20,8 +20,6 @@ existing term is a design change — do it deliberately.
 | Base(基本式) | The primary formula f(x)/A(q) that founds the wavetable; the input to the chain | Base / baseFormula | Phase1(a) `#formula`; current `AMP` |
 | チェーン | The ordered list of stages applied after Base, in order | chain | Phase1(a) `#chainList`; current `CHAIN` |
 | ステージ(段) | One processing unit of the chain: `{ type, src, isMuted }` | Stage | Phase1(c) CHAIN element; contract Stage |
-| Filterステージ / Filter式 | A stage that receives the previous waveform as `in` and transforms it (no q = time domain, with q = FFT-bin domain) | FilterStage (`type:'filter'`) | Phase1(a) `#addFilterStage` |
-| Phaseステージ / Phase式 | A stage that adds φ(p) to each harmonic's phase; unit is cycles (1 = 360°) | PhaserStage (`type:'phaser'`) | Phase1(a) `#addPhaseStage` |
 | ミュート | The state of a stage being temporarily excluded from processing | isMuted | Phase1(c) `mute` |
 | ウェーブテーブル | The multi-frame waveform table; the final product of generation | Wavetable | Phase1; title |
 | フレーム | One slice of the wavetable (a single waveform); position is y/z | Frame | Phase1(a) `#frames`, `#pos` |
@@ -41,12 +39,22 @@ existing term is a design change — do it deliberately.
 | プレビュー(試聴) | Playback via Web Audio, with Note / Frames / WT Position | preview / playback | Phase1(a) `#play` |
 | エクスポート | Writing data out to a file the user keeps. The kind is carried by a modifier, never by `export` alone | export (`exportWavetableWav` / `exportWavetablePng` / `exportSnippets`) | Phase1(a) `#export`, `#exportpng`; SnippetModal Export |
 | サービス | A use case: one composition of several logic/data calls, and the only entry point into the data-access layer | Service (`src/lib/services/`) | ADR-0002 |
+| 変数空間 | The set of variables a formula may reference. Exactly three, mutually exclusive; a formula belongs to one of them. Chain stages carry it as their type; Base derives it (Base is never `phase`) | FormulaSpace (`'wave' \| 'spectrum' \| 'phase'`) | v0.4.0; ADR-0004 |
+| Waveステージ / Wave式 | A stage in the `wave` space: receives the previous sample as `in` and maps it (variables `x` `w` `y` `z` `in`) | WaveStage (`type:'wave'`) | v0.4.0; ADR-0004 |
+| Spectrumステージ / Spectrum式 | A stage in the `spectrum` space: receives a harmonic's magnitude as `in` and maps it (variables `q` `y` `z` `in`) | SpectrumStage (`type:'spectrum'`) | v0.4.0; ADR-0004 |
+| Phaseステージ / Phase式 | A stage in the `phase` space: receives a harmonic's phase as `in` and adds φ(p) to it, in cycles (variables `p` `y` `z` `in`) | PhaseStage (`type:'phase'`) | v0.4.0; ADR-0004 |
+| 空間の導出 | Reading a formula's FormulaSpace out of its source text (`p`→phase, `q`→spectrum, `x`/`w`→wave). Returns nothing when the text carries no such variable | getFormulaSpace | v0.4.0; ADR-0004 |
 
 Naming cautions:
-- **"位相" is two-sensed.** Keep the stage operation **PhaserStage** and the
-  harmonic quantity **phase** distinct in identifiers; never conflate them in
-  diagrams or code. (The Japanese UI terms Phase式/Phaseステージ map to the
-  code identifier PhaserStage.)
+- **A space name alone is the quantity; suffixed with `Stage` it is the段.**
+  `spectrum` / `phase` are the harmonic amplitude and angle (rows above);
+  `SpectrumStage` / `PhaseStage` are the chain units that rewrite them. The
+  three views (`WaveView` / `SpectrumView` / `PhaseView`) show the quantities,
+  and each stage kind rewrites exactly the one its name shares — that pairing
+  is the point of the naming, so never drop the `Stage` suffix to "shorten" it.
+- **`p` and `q` are the same quantity under two names** — the harmonic index;
+  the compiler puts them in one eval slot. They differ only in which space
+  claims them, which is precisely what makes the space derivable from the text.
 - The current base-editor identifier `AMP` is opaque. The canon is
   **Base / baseFormula** (Type A is 0→1, so replacing the identifier is fine).
 - Booleans start with `is/has/can/should` (e.g. `isMuted`) — per Part 2.
@@ -60,6 +68,8 @@ different concept.
 | Term (日本語) | Was | Code identifier | Retired in | Why |
 |----------------|-----|-----------------|-----------|-----|
 | スキャン | A mode that auto-scans WT Position via an LFO during playback | scan | v0.2.0 | Unused. Its `onScanPos` callback was the only worklet → main channel; removing it made preview communication one-way. See ADR-0001. |
+| Filterステージ / Filter式 | A stage that received the previous waveform as `in` and transformed it; time domain without `q`, FFT-bin domain with it | FilterStage (`type:'filter'`) | v0.4.0 | One term covered two variable spaces, so the row could not say which one it was in — the defect v0.4.0 exists to fix. Split into **WaveStage** and **SpectrumStage**. The serialized value `'filter'` is rejected on load, not remapped. See ADR-0004. |
+| Phaseステージ / Phase式 | A stage that adds φ(p) to each harmonic's phase | PhaserStage (`type:'phaser'`) | v0.4.0 | Renamed to **PhaseStage** (`type:'phase'`). "Phaser" names an established all-pass comb effect, which this is not; with the space names in place, the `Stage` suffix now carries the disambiguation the old spelling was doing. See ADR-0004. |
 
 ### Operating rules
 - **Append-only.** When new code needs a new concept, register it here before

@@ -1,6 +1,6 @@
 // Serum-compatible formula parser + compiler (tokenize -> parse -> codegen).
-import type { CompiledFn } from '$lib/types'
-import { CONSTS, FN_ARITY, FUNCS, IN_VARS, PHASE_VARS, RAND_FNS, VARS, VFUNCS } from './language'
+import type { CompiledFn, FormulaSpace } from '$lib/types'
+import { CONSTS, FN_ARITY, FUNCS, RAND_FNS, SPACE_VARS, VFUNCS, varsFor } from './language'
 
 export type Token = { t: 'num' | 'id' | 'op'; v: string }
 
@@ -14,8 +14,6 @@ export type AstNode =
   | { k: 'un'; o: string; a: AstNode }
   | { k: 'tern'; c: AstNode; a: AstNode; b: AstNode }
   | { k: 'bin'; o: string; l: AstNode; r: AstNode }
-
-export type CompileMode = 'base' | 'filter' | 'phaser'
 
 export function tokenize(src: string): Token[] {
   const raw: Token[] = []
@@ -76,7 +74,7 @@ export function tokenize(src: string): Token[] {
   return out
 }
 
-export function parse(tokens: Token[], vars: Set<string> = VARS): AstNode {
+export function parse(tokens: Token[], vars: Set<string> = SPACE_VARS.spectrum): AstNode {
   let p = 0
   let siteId = 0
   const peek = () => tokens[p]
@@ -234,28 +232,23 @@ export function gen(n: AstNode): string {
   }
 }
 
-export function usesQ(n: AstNode | null | undefined): boolean {
-  if (!n) return false
-  if (n.k === 'var') return n.v === 'q' || n.v === 'p'
-  if (n.k === 'bin') return usesQ(n.l) || usesQ(n.r)
-  if (n.k === 'un') return usesQ(n.a)
-  if (n.k === 'tern') return usesQ(n.c) || usesQ(n.a) || usesQ(n.b)
-  if (n.k === 'call' || n.k === 'vcall') return n.args.some(usesQ)
-  return false
-}
-
 export interface Compiled {
   fn: CompiledFn
-  spectral: boolean
 }
 
-export function compile(src: string, opts?: { mode?: CompileMode }): Compiled {
-  const mode = opts?.mode ?? 'base'
-  const vars = mode === 'phaser' ? PHASE_VARS : mode === 'filter' ? IN_VARS : VARS
-  const ast = parse(tokenize(src), vars)
+/**
+ * Compile a formula in a given space. Variables outside that space are unknown
+ * identifiers — the spaces are exclusive (ADR-0004), so nothing is bound to a
+ * placeholder value behind the user's back.
+ */
+export function compile(
+  src: string,
+  opts: { space: FormulaSpace; isBase?: boolean } = { space: 'spectrum' },
+): Compiled {
+  const ast = parse(tokenize(src), varsFor(opts.space, opts.isBase))
   const body = 'return (' + gen(ast) + ');'
   // codegen: the body is built from a validated AST (whitelisted funcs/vars/ops),
   // not from raw user text. See issues.md ISSUE-003 (CSP / new Function).
   const fn = new Function('x', 'w', 'y', 'z', 'q', 'R', 'VF', 'IN', body) as CompiledFn
-  return { fn, spectral: usesQ(ast) }
+  return { fn }
 }

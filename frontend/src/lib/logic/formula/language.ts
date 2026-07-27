@@ -1,7 +1,7 @@
 // Serum-compatible formula language definition (single source of truth).
 // Every function the parser / compiler / highlighter / autocomplete know about
 // is declared ONCE here; derived tables are built from it.
-import type { VfHelpers } from '$lib/types'
+import type { FormulaSpace, VfHelpers } from '$lib/types'
 
 export interface FnEntry {
   name: string
@@ -57,14 +57,40 @@ export const FN_ARITY: Record<string, number> = Object.fromEntries(
   FN_TABLE.filter((f) => f.kind === 'fn').map((f) => [f.name, f.arity ?? 1]),
 )
 export const RAND_FNS = ['rand', 'rrnd']
-export const VARS = new Set(['x', 'w', 'y', 'z', 'q'])
-// Phase formulas use Serum's hidden variable `p` (harmonic index on the phase
-// plane) instead of q; same eval slot, different vocabulary. `in` = the existing
-// phase of that harmonic (cycles [0,1), sin-basis).
-export const PHASE_VARS = new Set(['x', 'w', 'y', 'z', 'p', 'in'])
-// Filter (in-) formulas reference the incoming sample as `in`. With q present
-// they switch to the FFT-bin domain; without q they are time-domain.
-export const IN_VARS = new Set(['x', 'w', 'y', 'z', 'q', 'in'])
+
+// The three variable spaces (ADR-0004). `y`/`z` (frame position) and `in` (the
+// previous stage's output) are shared; every other variable claims one space and
+// is unknown in the others. `p` and `q` are the same harmonic index under two
+// names — which name is present is what makes the space readable from the text.
+export const SPACE_VARS: Record<FormulaSpace, Set<string>> = {
+  wave: new Set(['x', 'w', 'y', 'z', 'in']),
+  spectrum: new Set(['q', 'y', 'z', 'in']),
+  phase: new Set(['p', 'y', 'z', 'in']),
+}
+
+/** Variables a formula may reference. Base has no incoming signal, so no `in`. */
+export function varsFor(space: FormulaSpace, isBase = false): Set<string> {
+  if (!isBase) return SPACE_VARS[space]
+  const vars = new Set(SPACE_VARS[space])
+  vars.delete('in')
+  return vars
+}
+
+/**
+ * The space a formula's text names, or null when it names none (empty, constant,
+ * or built only from the shared variables) — those are the formulas whose space
+ * only a recorded Stage.type can settle.
+ */
+export function getFormulaSpace(src: string): FormulaSpace | null {
+  const ids = src.match(/[a-zA-Z_][a-zA-Z0-9_]*/g)
+  if (!ids) return null
+  const names = new Set(ids.map((s) => s.toLowerCase()))
+  if (names.has('p')) return 'phase'
+  if (names.has('q')) return 'spectrum'
+  if (names.has('x') || names.has('w')) return 'wave'
+  return null
+}
+
 export const CONSTS: Record<string, string> = { pi: 'Math.PI', e: 'Math.E' }
 
 // variadic-function helpers injected as VF into a compiled fn

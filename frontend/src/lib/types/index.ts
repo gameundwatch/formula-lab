@@ -1,11 +1,15 @@
 // Canonical domain types (ubiquitous ledger — Diagram 2 shapes + logic types).
 
-/** Chain stage kind. Canonical discriminant; UI label maps 'phaser' -> "Phase". */
-export type StageType = 'filter' | 'phaser'
+/**
+ * The variable space a formula lives in — the three are mutually exclusive.
+ * Derived from the formula's text where the text says so; recorded on a Stage
+ * for the formulas that do not (see ADR-0004).
+ */
+export type FormulaSpace = 'wave' | 'spectrum' | 'phase'
 
-/** One processing stage of the chain. */
+/** One processing stage of the chain. Its space is also its kind. */
 export interface Stage {
-  type: StageType
+  type: FormulaSpace
   src: string
   isMuted: boolean
 }
