@@ -13,8 +13,10 @@ export default defineConfig(({ command, isPreview }) => ({
   base: command === 'build' || isPreview ? '/formula-lab/' : '/',
   plugins: [tailwindcss(), svelte()],
   resolve: {
-    // component tests mount in jsdom, so Svelte must resolve to its client build
-    conditions: process.env.VITEST ? ['browser'] : [],
+    // Component tests mount in jsdom, so Svelte must resolve to its client build.
+    // Spread, never `: []` — an empty array REPLACES Vite's defaults (which include
+    // 'browser') and would send dev/build to the server build too.
+    ...(process.env.VITEST ? { conditions: ['browser'] } : {}),
     alias: {
       // $lib alias (shadcn-svelte compat; SvelteKit-style path in a plain Vite+Svelte app)
       $lib: fileURLToPath(new URL('./src/lib', import.meta.url)),
