@@ -1,7 +1,32 @@
-import { render } from '@testing-library/svelte'
-import { describe, expect, it } from 'vitest'
+import { render, waitFor } from '@testing-library/svelte'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { app } from '$lib/state.svelte'
 import SignalCard from './SignalCard.svelte'
+
+vi.hoisted(() => {
+  const observer = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+    takeRecords() {
+      return []
+    }
+  }
+  globalThis.ResizeObserver ??= observer as unknown as typeof ResizeObserver
+  globalThis.IntersectionObserver ??= observer as unknown as typeof IntersectionObserver
+  window.matchMedia ??= ((query: string) => ({
+    matches: false,
+    media: query,
+    addEventListener() {},
+    removeEventListener() {},
+  })) as unknown as typeof window.matchMedia
+  Document.prototype.getAnimations ??= () => []
+  Element.prototype.getAnimations ??= () => []
+  Element.prototype.animate ??= (() => ({
+    finished: Promise.resolve(),
+    cancel() {},
+  })) as unknown as typeof Element.prototype.animate
+})
 
 // Regression: dragging a stage must carry its formula with it, not just its badge.
 
@@ -68,5 +93,52 @@ describe('reordering the chain', () => {
 
     expect(rowBadges(container)).toEqual(['Wave', 'Phase'])
     expect(rowTexts(container)).toEqual(['tanh(in*3)', '.005*p^2'])
+  })
+})
+
+const ROW_H = 44
+function stubRowRects(container: HTMLElement) {
+  const original = Element.prototype.getBoundingClientRect
+  Element.prototype.getBoundingClientRect = function (this: Element) {
+    const rows = [...container.querySelectorAll('.chain-list .summary-row')]
+    const i = rows.indexOf(this)
+    if (i >= 0) return new DOMRect(0, i * ROW_H, 300, ROW_H)
+    const clips = rows.length > 0 && this.contains(rows[0])
+    return clips ? new DOMRect(0, 0, 300, rows.length * ROW_H) : original.call(this)
+  }
+  return () => {
+    Element.prototype.getBoundingClientRect = original
+  }
+}
+const press = (el: Element, code: string) =>
+  el.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true, cancelable: true }))
+
+describe('reordering the chain from the keyboard', () => {
+  let restoreRects = () => {}
+  afterEach(() => restoreRects())
+
+  it('moves a stage down with Space, ArrowDown, Space', async () => {
+    app.base = 'q==1'
+    app.chain = [
+      { type: 'wave', src: 'tanh(in*3)', isMuted: false },
+      { type: 'spectrum', src: 'in/q', isMuted: false },
+      { type: 'phase', src: '.005*p^2', isMuted: false },
+    ]
+    app.editTarget = { kind: 'stage', i: 0 }
+
+    const { container } = render(SignalCard)
+    restoreRects = stubRowRects(container)
+    const grip = container.querySelector('.chain-list .drag-handle') as HTMLElement
+
+    grip.focus()
+    press(grip, 'Space') // pick up
+    await waitFor(() => expect(app.editTarget.kind).toBe('none')) // the row closes
+
+    press(grip, 'ArrowDown')
+    await waitFor(() => expect(app.chain.map((s) => s.type)).toEqual(['spectrum', 'wave', 'phase']))
+
+    press(grip, 'Space') // drop
+    await waitFor(() => expect(rowBadges(container)).toEqual(['Spectrum', 'Wave', 'Phase']))
+    expect(rowTexts(container)).toEqual(['in/q', 'tanh(in*3)', '.005*p^2'])
   })
 })
