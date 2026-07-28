@@ -18,7 +18,7 @@ v0.4.1.
 
 Making rows shift live is not what needs a dependency. `gapAt()` already solves
 the hard part (the rows are of unequal height — an open row moves its formula to
-a second grid line, `app.css:89`), `insertAt` already exists, and the visual
+a second grid line, `.summary-row.open > .fx-field`), `insertAt` already exists, and the visual
 difference is a `translateY` per row plus a transition. Roughly sixty lines,
 zero dependencies, and a mock of it was built and accepted before this decision
 was taken.
@@ -81,6 +81,56 @@ position 2 of 4.` The id stays internal and stays meaningless.
 These strings are English while the rest of the UI is still Japanese. That is
 deliberate: v0.5.0 removes the Japanese from the UI, and there is no value in
 translating four strings twice.
+
+## The row is the drag feedback element, so `transition: all` is now forbidden on it
+
+No `DragOverlay` is used — the rows are full width, so dnd-kit's in-place
+transform is enough. The consequence is that the row *itself* is what gets picked
+up: dnd-kit sets `data-dnd-dragging` on it and injects
+
+```css
+[data-dnd-dragging] {
+  position: fixed !important;
+  top:  var(--dnd-top,  0px) !important;
+  left: var(--dnd-left, 0px) !important;
+  transition: var(--dnd-transition) !important;
+}
+```
+
+`--dnd-transition` is copied from the element's own computed transition, with
+only the entries that *start with* `transform` / `translate` / `scale` filtered
+out. `.summary-row` had `transition: .13s` — the shorthand for `all` — which
+survives that filter. So `top` and `left` became animatable on the feedback
+element, and since the injected rule falls back to `0px`, every pickup animated
+the row in from the viewport's top-left corner over 130ms.
+
+The fix is to name the properties (`border-color`, `background-color` — what
+hover and `.open` actually change). The rule this leaves behind: **an element
+dnd-kit can pick up must never use `transition: all`,** including the `transition:
+<time>` shorthand that means it. This is not visible from either side alone —
+the CSS looks harmless, and the library's filter looks like it already handles it.
+
+## What the tests can and cannot reach
+
+The keyboard reordering test (`SignalCard.reorder.test.ts`) drives grip → dnd-kit
+→ `moveStage` → re-render with nothing but `KeyboardEvent`s, and the pointer path
+goes through the same `Sortable`, so most of the wiring is covered by proxy.
+
+Two things it cannot see, both because jsdom has no layout engine:
+
+- **Geometry.** Every rect is zero, so the test stubs a stack of row boxes. It
+  also has to give the rows' *ancestors* a box: jsdom reports `overflow` as `''`
+  rather than `visible`, so dnd-kit believes every ancestor clips and measures
+  nothing.
+- **Anything visual.** The `transition: all` defect above lived entirely in
+  computed style and was invisible to a green test run. Only Playwright (v0.5.1)
+  will close that.
+
+The test also stubs `ResizeObserver`, `IntersectionObserver`, `matchMedia`,
+`getAnimations` and `animate` — dnd-kit builds the first one while its module is
+still being imported, which is why the stubs are hoisted above the imports.
+`animate().finished` in particular must resolve, or the drag feedback clone
+outlives the drop and the assertions see one row too many.
 
 ## Rejected alternatives
 

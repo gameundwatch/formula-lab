@@ -3,8 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { app } from '$lib/state.svelte'
 import SignalCard from './SignalCard.svelte'
 
-// The DOM surface dnd-kit measures with, none of which jsdom has. Hoisted: it
-// builds a ResizeObserver while the module is still being imported.
+// jsdom stubs for dnd-kit — ADR-0005.
 vi.hoisted(() => {
   const observer = class {
     observe() {}
@@ -24,8 +23,6 @@ vi.hoisted(() => {
   })) as unknown as typeof window.matchMedia
   Document.prototype.getAnimations ??= () => []
   Element.prototype.getAnimations ??= () => []
-  // dnd-kit awaits `.finished` before tearing the drag feedback clone back down,
-  // so it has to resolve or the clone outlives the drop.
   Element.prototype.animate ??= (() => ({
     finished: Promise.resolve(),
     cancel() {},
@@ -100,20 +97,14 @@ describe('reordering the chain', () => {
   })
 })
 
-// The keyboard path is the only one jsdom can drive end to end (pointer dragging
-// needs real geometry). It runs through the same Sortable wiring as the pointer,
-// so it guards grip → dnd-kit → moveStage → re-render — ADR-0005.
 const ROW_H = 44
-/** Give the chain rows a plausible stack of boxes; jsdom reports every rect as 0. */
+/** Give the chain rows a stack of boxes; jsdom has no layout — ADR-0005. */
 function stubRowRects(container: HTMLElement) {
   const original = Element.prototype.getBoundingClientRect
   Element.prototype.getBoundingClientRect = function (this: Element) {
     const rows = [...container.querySelectorAll('.chain-list .summary-row')]
     const i = rows.indexOf(this)
     if (i >= 0) return new DOMRect(0, i * ROW_H, 300, ROW_H)
-    // The rows' ancestors need a box too: jsdom reports `overflow` as '' rather
-    // than 'visible', so dnd-kit clips every row against them and would end up
-    // measuring nothing.
     const clips = rows.length > 0 && this.contains(rows[0])
     return clips ? new DOMRect(0, 0, 300, rows.length * ROW_H) : original.call(this)
   }

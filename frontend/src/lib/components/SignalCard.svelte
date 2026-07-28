@@ -12,18 +12,17 @@
     return app.editTarget.kind === 'stage' && app.editTarget.i === i
   }
 
-  // Reordering runs on dnd-kit (ADR-0005): rows shift live while dragging, and
-  // the same wiring gives keyboard reordering (Space + arrows) for free.
+  // Chain reordering — ADR-0005.
   type Provider = ComponentProps<typeof DragDropProvider>
 
   function indexOfId(id: unknown): number {
     return app.chain.findIndex((s) => stageId(s) === id)
   }
-  let pickedUpFrom = -1 // where the dragged stage started, to undo a cancel
+  let pickedUpFrom = -1
 
   const onDragStart: Provider['onDragStart'] = ({ operation }) => {
     pickedUpFrom = indexOfId(operation.source?.id)
-    app.editTarget = { kind: 'none' } // an open row is too tall to drag
+    app.editTarget = { kind: 'none' }
   }
   const onDragOver: Provider['onDragOver'] = ({ operation: { source, target } }) => {
     const from = indexOfId(source?.id)
@@ -38,8 +37,6 @@
     pickedUpFrom = -1
   }
 
-  // The default announcements read the internal sortable id aloud. English on
-  // purpose: v0.5.0 drops the Japanese from the UI (ADR-0005).
   function at(id: unknown): string | undefined {
     const i = indexOfId(id)
     if (i < 0) return undefined

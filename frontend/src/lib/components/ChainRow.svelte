@@ -8,9 +8,7 @@
     phase: 'Phase',
   }
 
-  // The sortable id is runtime state, never part of the contract — ADR-0005.
-  // Stage objects survive both edits (in-place) and reordering (splice), which
-  // is what `{#each ... (stage)}` already relies on (ADR-0003).
+  // Runtime-only sortable id, never part of the contract — ADR-0005.
   const ids = new WeakMap<Stage, string>()
   let nextId = 0
   export function stageId(stage: Stage): string {
