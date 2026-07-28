@@ -8,7 +8,6 @@
     phase: 'Phase',
   }
 
-  // Runtime-only sortable id, never part of the contract — ADR-0005.
   const ids = new WeakMap<Stage, string>()
   let nextId = 0
   export function stageId(stage: Stage): string {

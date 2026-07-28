@@ -422,7 +422,7 @@ h1 .grad {
     background: #ff5c7a1a;
     color: #ff5c7a;
 }
-/* drag & drop reordering — the rows themselves move (dnd-kit, ADR-0005) */
+/* drag & drop reordering */
 .drag-handle {
     flex: none;
     display: inline-flex;

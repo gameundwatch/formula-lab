@@ -12,7 +12,6 @@
     return app.editTarget.kind === 'stage' && app.editTarget.i === i
   }
 
-  // Chain reordering — ADR-0005.
   type Provider = ComponentProps<typeof DragDropProvider>
 
   function indexOfId(id: unknown): number {

@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { app } from '$lib/state.svelte'
 import SignalCard from './SignalCard.svelte'
 
-// jsdom stubs for dnd-kit — ADR-0005.
 vi.hoisted(() => {
   const observer = class {
     observe() {}
@@ -98,7 +97,6 @@ describe('reordering the chain', () => {
 })
 
 const ROW_H = 44
-/** Give the chain rows a stack of boxes; jsdom has no layout — ADR-0005. */
 function stubRowRects(container: HTMLElement) {
   const original = Element.prototype.getBoundingClientRect
   Element.prototype.getBoundingClientRect = function (this: Element) {
