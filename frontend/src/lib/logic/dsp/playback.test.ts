@@ -1,13 +1,11 @@
-// Parity: renderBlock must produce bit-identical output to the reference loop
-// below, which is the sample-interpolation the preview has always used. Any
-// diff here is an audible change to playback, not a refactor.
+// The reference loop below is the interpolation the ScriptProcessorNode preview
+// used; renderBlock must stay bit-identical to it.
 
 import { describe, expect, it } from 'vitest'
 import type { Frame } from '$lib/types'
 import { N } from './generate'
 import { renderBlock } from './playback'
 
-/** Reference implementation: the interpolation, written out longhand. */
 function reference(
   out: Float32Array,
   table: Frame[],
@@ -39,7 +37,7 @@ function reference(
   return phase
 }
 
-/** Deterministic pseudo-random table (no dependency on rand.ts's stream). */
+/** Deterministic, and independent of rand.ts's stream. */
 function buildTable(frameCount: number): Frame[] {
   let seed = 0x1234_5678
   const next = () => {
@@ -67,7 +65,6 @@ describe('renderBlock', () => {
     it(`matches the original loop — ${label}`, () => {
       const table = buildTable(frameCount)
       const sampleRateHz = 44_100
-      // several consecutive blocks, so a drifting phase would show up
       let phaseA = 0
       let phaseB = 0
       for (let block = 0; block < 8; block++) {

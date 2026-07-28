@@ -1,9 +1,7 @@
-// Logic: Serum-interop export byte builders (pure). Encoding and download live
-// in data/png.ts and data/file-io.ts; here we only build bytes/pixels.
 import type { Frame } from '$lib/types'
 import { N } from './dsp/generate'
 
-/** Build a .wav (16-bit PCM) with Serum's `clm` chunk (frame length 2048). */
+/** 16-bit PCM with Serum's `clm` chunk (frame length 2048). */
 export function buildWavBytes(table: Frame[]): ArrayBuffer {
   const F = table.length
   const total = F * N
@@ -59,9 +57,9 @@ export interface PngPixels {
 }
 
 /**
- * Build the RGBA pixel buffer for Serum Image Import: 2048x256, luminance =
- * amplitude, top row = frame 0 (Serum reads frames bottom-to-top, so rows are
- * flipped). Dithered 8-bit to reduce banding (non-deterministic, matches origin).
+ * Serum Image Import: 2048x256, luminance = amplitude, top row = frame 0
+ * (Serum reads frames bottom-to-top, so the rows are flipped). Dithered to
+ * 8-bit to reduce banding — non-deterministic, matching origin.
  */
 export function buildPngPixels(table: Frame[]): PngPixels {
   const width = 2048

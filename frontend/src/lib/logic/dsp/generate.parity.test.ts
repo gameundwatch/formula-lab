@@ -2,9 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Stage } from '$lib/types'
 import { generate } from './generate'
 
-// Parity reference: exact sampled values produced by the ORIGIN implementation
-// (.h2p/source/refactored/formula_lab.html DSP core) for the same inputs.
-// These values lock DSP fidelity: any change to them is a change to the sound.
+// Values sampled from the origin DSP core (.h2p/source/refactored/formula_lab.html).
 const DEF =
   '(q==1)+(q==2)*.7+((q%5==0)*(5/q)^.4+(q%6==0)*(6/q)^.4)*1.3*(.4+.6*(.5+.5*sin(2*pi*y+q*3))^2)'
 
@@ -54,8 +52,6 @@ describe('generate — parity with origin', () => {
 
   it('C: base + filter + phaser chain, 8 frames', () => {
     const chain: Stage[] = [
-      // relabelled in v0.4.0 (filter/phaser -> wave/phase); same branches, so
-      // the expected values below must not move. See ADR-0004.
       { type: 'wave', src: 'sin(in*pi)', isMuted: false },
       { type: 'phase', src: '.005*p^2', isMuted: false },
     ]

@@ -1,4 +1,3 @@
-// Deterministic, seedable rand streams for reproducible rand()/rrnd().
 import type { RandStreams } from '$lib/types'
 
 export function hash32(a: number): number {
@@ -13,7 +12,6 @@ export interface RandState extends RandStreams {
   frame: number
 }
 
-/** Build a rand state bound to a seed. */
 export function makeR(seed: number): RandState {
   return {
     idx: 0,

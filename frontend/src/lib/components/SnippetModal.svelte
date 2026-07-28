@@ -97,7 +97,6 @@
     input.value = ''
   }
 
-  // snippets grouped by category, preserving original indices
   const groups = $derived.by(() => {
     const byCat = new Map<string, number[]>()
     app.snippets.forEach((s, i) => {

@@ -1,6 +1,3 @@
-// Reusable autocomplete controller (shared by the struct Editor and the inline
-// summary-row inputs). Filters variable candidates by the target's allowed vars.
-
 import { allCompletions, type Completion } from '$lib/logic/completion'
 import type { Snippet } from '$lib/types'
 import { caretCoords } from './caret'
@@ -15,8 +12,8 @@ export class Autocomplete {
   top = $state(0)
   private word = ''
 
-  /** Recompute candidates for the caret's current word. `vars` (when given)
-      hides variables outside the target's set; functions/consts/snips remain. */
+  /** `vars` (when given) hides variables outside the target's set; functions,
+      consts and snippets remain. */
   refresh(ta: HTMLTextAreaElement, snippets: Snippet[], vars?: Set<string>): void {
     const c = ta.selectionStart
     const word = (ta.value.slice(0, c).match(WORD_RE) || [''])[0]
@@ -45,7 +42,7 @@ export class Autocomplete {
     this.open = true
   }
 
-  /** Handle a keydown while the popup is open. Returns true if it was consumed. */
+  /** Returns true if the key was consumed by the popup. */
   handleKeydown(e: KeyboardEvent, ta: HTMLTextAreaElement, onCommit: () => void): boolean {
     if (!this.open) return false
     if (e.key === 'ArrowDown') {

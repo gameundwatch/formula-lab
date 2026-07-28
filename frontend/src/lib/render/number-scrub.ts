@@ -1,5 +1,3 @@
-// UI-support: Alt+drag number scrubbing over the highlight <pre>'s .tk-num spans.
-// Ported from the origin Scrub manager. Svelte action attached to the .fhi pre.
 import type { Action } from 'svelte/action'
 
 export interface ScrubOptions {
@@ -68,8 +66,6 @@ export const numberScrub: Action<HTMLElement, ScrubOptions> = (pre, options) => 
   let opts = options as ScrubOptions
   let altDown = false
   let drag: DragState | null = null
-  // the editable textarea sits on top of the highlight <pre>; while Alt is held
-  // we must disable ITS pointer events so mousedown reaches the .tk-num spans.
   const ta = pre.parentElement?.querySelector('textarea') as HTMLTextAreaElement | null
 
   const setInteractive = (on: boolean) => {

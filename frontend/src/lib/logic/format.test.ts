@@ -66,7 +66,6 @@ describe('remapCaret', () => {
   const many = formatFormula(one) // '(q==1)\n+(q==2)*.7'
 
   it('keeps the caret on the same character when a row expands', () => {
-    // caret right after the '+' (index 7 of the one-liner) -> after the '+' of line 2
     expect(one.slice(0, 7)).toBe('(q==1)+')
     expect(many.slice(0, remapCaret(one, many, 7))).toBe('(q==1)\n+')
   })
@@ -82,7 +81,6 @@ describe('remapCaret', () => {
   })
 
   it('skips whitespace when counting', () => {
-    // an indented line: the caret lands after the character, not after the indent
     const src = 'a+(bb+cc+dddddddddddd)'
     const fmt = formatFormula(src)
     expect(fmt).toContain('\n  ')

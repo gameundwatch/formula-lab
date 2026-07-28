@@ -1,11 +1,6 @@
-// AudioWorklet processor for the preview. Runs on the audio thread, so it can
-// never read app state — the wavetable arrives by postMessage and the live
-// controls arrive as AudioParams (ADR-0001). Until a new table arrives it keeps
-// playing the previous one, which is what stops the dropout in ISSUE-001.
-//
-// Built separately by vite.worklet.config.ts into public/wavetable-processor.js:
-// addModule() must be handed a file with zero import statements, because
-// AudioWorklet scope does not support module imports in Safari.
+// Built by vite.worklet.config.ts into public/wavetable-processor.js: addModule()
+// must be handed a file with zero import statements, because AudioWorklet scope
+// does not support module imports in Safari.
 
 import { renderBlock } from '$lib/logic/dsp/playback'
 import type { Frame } from '$lib/types'

@@ -1,5 +1,4 @@
-// Radix-2 in-place Cooley–Tukey FFT (custom; dependency-free, parity-locked).
-// See issues.md: no DSP library / no wasm by design.
+// Radix-2 in-place Cooley–Tukey FFT.
 export function fft(re: Float32Array, im: Float32Array, inv: boolean): void {
   const n = re.length
   for (let i = 1, j = 0; i < n; i++) {

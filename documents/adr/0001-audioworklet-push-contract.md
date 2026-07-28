@@ -74,6 +74,11 @@ contract inverts from pull to push.
   Vite's own lib mode (`formats: ['iife']`, `outDir: 'public'`) produces an
   import-free bundle in ~6 ms with no new dependency, and `public/` resolves
   under `import.meta.env.BASE_URL` in both dev and the GitHub Pages build.
+- **What is cached is the AudioContext *promise*, not the context.** `ensure()`
+  can be called again while `addModule()` is still in flight, or after it has
+  failed, and every call has to join the same attempt: Safari caps how many
+  AudioContexts one page may hold, so building a second one costs the session
+  its audio.
 - **The render loop lives in `logic/dsp/playback.ts`**, not in the processor
   file, so it can be unit-tested against the old `ScriptProcessorNode` loop as a
   reference. Rewriting untested DSP would violate the project's first priority

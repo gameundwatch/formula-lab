@@ -1,9 +1,7 @@
-// Logic: formula pretty-printer + semantic highlighter (editor support). Pure.
 import type { FormulaSpace } from '$lib/types'
 import { CONSTS, FN_TABLE, RAND_FNS, SPACE_VARS } from './formula/language'
 
-/** Split a formula into top-level additive terms, preserving each term's sign.
-    Respects parenthesis depth so internal +/- are not split. */
+/** Parenthesis depth is respected, so internal +/- are not split. */
 export function splitTopLevelTerms(src: string): { sign: string; body: string }[] {
   const terms: { sign: string; body: string }[] = []
   let depth = 0
@@ -19,7 +17,6 @@ export function splitTopLevelTerms(src: string): { sign: string; body: string }[
     if (ch === '(') depth++
     else if (ch === ')') depth--
     if (depth === 0 && (ch === '+' || ch === '-') && started) {
-      // a +/- that follows an operator/'(' is unary, part of current token
       const prev = src.slice(0, i).replace(/\s+$/, '')
       const lc = prev[prev.length - 1]
       if (lc !== undefined && !'+-*/%^<>=!&|?:,('.includes(lc)) {
@@ -59,7 +56,6 @@ export function findMatchParen(v: string, idx: number): number {
   return -1
 }
 
-/** Wrap each 2-space unit of leading whitespace in a guide span (thin left rule). */
 export function addIndentGuides(html: string): string {
   return html.replace(
     /(^|\n)( {2,})/g,
@@ -70,8 +66,8 @@ export function addIndentGuides(html: string): string {
 
 type Segment = { t: 'text'; s: string } | { t: 'group'; head: string; inner: string }
 
-// split a term body into text/group segments; head includes a preceding
-// identifier ('sin(') for calls. Unbalanced '(' is kept as plain text.
+// head includes a preceding identifier ('sin(') for calls; an unbalanced '('
+// is kept as plain text.
 function parseSegments(body: string): Segment[] {
   const segs: Segment[] = []
   let cur = ''
@@ -111,7 +107,6 @@ function parseSegments(body: string): Segment[] {
   return segs
 }
 
-// break a group onto its own lines if it has 2+ top-level terms and isn't tiny
 function groupNeedsBreak(inner: string): boolean {
   return splitTopLevelTerms(inner).length > 1 && inner.length > 16
 }
@@ -141,21 +136,17 @@ function fmtBlock(src: string, depth: number): string {
   return lines.filter((l, i) => l.trim() !== '' || i === 0).join('\n')
 }
 
-/** Format a one-line formula as indented multi-line code. */
 export function formatFormula(src: string): string {
   if (!src?.trim()) return ''
   return fmtBlock(src.trim(), 0)
 }
 
-/** Flatten formatted text back to the canonical one-line formula. */
 export function unformatFormula(s: string): string {
   return s.replace(/\s+/g, '')
 }
 
-/** Translate a caret index across a format/unformat boundary. Both sides hold
-    the same non-whitespace characters, so the caret is pinned to the Nth of
-    them — this is what keeps the caret on the character the user clicked when a
-    collapsed row expands into the formatted editor. */
+/** Both sides hold the same non-whitespace characters, so the caret is pinned
+    to the Nth of them. */
 export function remapCaret(from: string, to: string, index: number): number {
   let n = 0
   for (let i = 0; i < Math.min(index, from.length); i++) {
@@ -174,9 +165,6 @@ export function remapCaret(from: string, to: string, index: number): number {
 const HL_FUNCS = new Set(FN_TABLE.map((f) => f.name).concat(RAND_FNS))
 const HL_CONSTS = new Set(Object.keys(CONSTS))
 const OP_CHARS = '+-*/%^<>=!&|?:,'
-// A variable is coloured by the space that claims it; `y`/`z`/`in` are shared.
-// A variable claimed by another space is an error here (ADR-0004), so it gets
-// the same wavy mark as an unmatched bracket.
 const VAR_CLASS: Record<string, string> = {
   x: 'tk-wave',
   w: 'tk-wave',
@@ -187,9 +175,7 @@ const VAR_CLASS: Record<string, string> = {
   in: 'tk-shared',
 }
 
-/** Return highlighted HTML for a code string (bracket depth, vars, funcs, …).
-    space: the formula's variable space, which decides variable colouring.
-    markParens: optional set of source indices to spotlight (bracket match). */
+/** `markParens`: source indices to spotlight (bracket match). */
 export function highlightCode(
   s: string,
   space: FormulaSpace = 'spectrum',

@@ -55,6 +55,24 @@ counting non-whitespace characters across the boundary. That is a few lines in
 reason collapsed rows stay real textareas rather than becoming read-only
 displays.
 
+## Three consequences of editing in place
+
+- **The formatted text is component-local, and re-seeded only from outside.**
+  The row holds the multi-line display text locally and commits the unformatted
+  form on every keystroke. Re-seeding it from the model on every change would
+  rewrite what is being typed, so it is re-seeded only when the model changes
+  from *outside* the row — a preset load, another row's edit — or when the row
+  opens or closes.
+- **A row opens on click, not on focus.** A pointer press places the caret
+  itself, and `focus` fires first; opening there would expand the row before
+  `selectionStart` is the character the user aimed at. Focus arriving any other
+  way (keyboard, programmatic) opens immediately.
+- **The textarea is transparent and sits on top of the highlighted `<pre>`.**
+  That is what makes one surface out of two elements, and it also means the
+  textarea swallows every pointer event aimed at the markup underneath. Alt+drag
+  number scrubbing therefore turns the textarea's pointer events off while Alt
+  is held, so `mousedown` reaches the `.tk-num` spans.
+
 ## Rejected alternatives
 
 - **Drawer under the row** (row stays put, editor opens beneath it) — no layout

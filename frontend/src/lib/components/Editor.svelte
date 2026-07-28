@@ -1,8 +1,4 @@
 <script lang="ts">
-  // One formula input, in both of its shapes. Collapsed it is the row's single
-  // line (the canonical formula); open it is the full editor — gutter, indent
-  // guides, bracket match, auto-indent. It is the SAME textarea either way, so
-  // focus and the caret survive the transition (ADR-0003).
   import { tick, untrack } from 'svelte'
   import type { FormulaSpace } from '$lib/types'
   import { app } from '$lib/state.svelte'
@@ -43,10 +39,6 @@
   const PAD_TOP_PX = 10
   const INDENT = '  '
 
-  // Local view of the formula. The model stays canonical (one line); an open row
-  // formats for display and commits the unformatted form. Re-seed only when the
-  // model changes from OUTSIDE (preset load, another row's edit) or when the row
-  // opens/closes — never from our own commits.
   let text = $state(untrack(() => (isOpen ? formatFormula(value) : value)))
   let openShape = untrack(() => isOpen)
   $effect(() => {
@@ -70,7 +62,6 @@
   const activeRow = $derived(text.slice(0, caret).split('\n').length - 1)
   const activeTop = $derived(PAD_TOP_PX + activeRow * LINE_HEIGHT_PX)
 
-  // bracket-match marks at the caret (only for a collapsed selection)
   const marks = $derived.by(() => {
     const v = text
     const c = caret
@@ -127,9 +118,6 @@
     ac.refresh(ta, app.snippets, vars)
   }
 
-  // A pointer press places the caret itself, so opening waits for the click —
-  // by then selectionStart is the character the user aimed at. Focus arriving
-  // any other way (keyboard, programmatic) opens straight away.
   let byPointer = false
   function onPointerDown() {
     byPointer = true
@@ -150,7 +138,6 @@
     setTimeout(() => ac.close(), 120)
   }
 
-  /** Tab / Shift+Tab, VSCode-style: line-wise over the selection, selection kept. */
   function reindent(out: boolean) {
     const v = ta.value
     const s = ta.selectionStart
@@ -181,7 +168,7 @@
   function onKeydown(e: KeyboardEvent) {
     if (ac.handleKeydown(e, ta, onAcCommit)) return
 
-    // Esc: leave the field (the row stays open — see ADR-0003)
+    // Esc
     if (e.key === 'Escape') {
       e.preventDefault()
       ta.blur()

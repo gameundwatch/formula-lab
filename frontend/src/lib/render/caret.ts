@@ -1,5 +1,5 @@
-// UI-support: pixel coordinates of a textarea's caret (mirror-div technique),
-// relative to the textarea's offset parent. Used to place the autocomplete popup.
+// Caret pixel coordinates via the mirror-div technique, relative to the
+// textarea's offset parent.
 const MIRRORED_PROPS = [
   'boxSizing',
   'width',
@@ -47,7 +47,6 @@ export function caretCoords(ta: HTMLTextAreaElement): CaretCoords {
   div.appendChild(marker)
 
   document.body.appendChild(div)
-  // align the mirror to the textarea, then read the marker offset within it
   const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2
   const left = marker.offsetLeft
   const top = marker.offsetTop

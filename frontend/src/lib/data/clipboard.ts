@@ -1,6 +1,4 @@
-// Data-access: the system clipboard.
-
-/** Copy text. Returns false when the browser blocks the write. */
+/** Returns false when the browser blocks the write. */
 export async function copyText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text)
