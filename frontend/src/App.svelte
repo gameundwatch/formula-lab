@@ -54,17 +54,14 @@
     if (app.wavetable) void exportWavetablePng(app.wavetable.table)
   }
 
-  // keep the WT position within the current frame count
   $effect(() => {
     if (app.pos > app.frameCount - 1) app.pos = app.frameCount - 1
   })
 
-  // push params/table to the audio thread whenever they change
   $effect(() => player.sync())
 
   onMount(() => {
     app.init()
-    // failures surface through player.status next to the Play button
     player.preload().catch(() => {})
   })
 </script>

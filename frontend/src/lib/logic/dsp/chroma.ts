@@ -1,4 +1,3 @@
-// Chroma colouring for the spectrum/phase views (pitch-class of a harmonic).
 export const NOTE_NAMES = ['R', '♭2', '2', '♭3', '3', '4', '♯4', '5', '♭6', '6', '♭7', '7']
 // just-intonation semitone positions (Pitchmap-faithful): 5/4 long3rd, 6/5 short3rd, 3/2 fifth, 7/4 b7
 export const PC_TARGETS = [

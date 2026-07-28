@@ -1,7 +1,6 @@
 <script module lang="ts">
   import type { FormulaSpace, Stage } from '$lib/types'
 
-  // The badge is the row's space, shown and cycled — ADR-0004.
   export const SPACE_LABEL: Record<FormulaSpace, string> = {
     wave: 'Wave',
     spectrum: 'Spectrum',

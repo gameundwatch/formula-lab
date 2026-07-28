@@ -1,7 +1,3 @@
-// Wavetable synthesis: base formula -> chain of filter/phaser stages -> out.
-// PURE: seed and frameCount come in as params, a result object comes out.
-// Framework-agnostic; Worker-ready (see issues.md ISSUE-001).
-
 import { getFormulaSpace, VF } from '$lib/logic/formula/language'
 import { compile } from '$lib/logic/formula/parser'
 import type { CompiledFn, FormulaSpace, Stage, Wavetable } from '$lib/types'
@@ -31,8 +27,6 @@ const SPACE_LABEL: Record<FormulaSpace, string> = {
 export function generate(src: string, chain: Stage[], opts: GenerateOptions): Wavetable {
   const { seed, frameCount } = opts
   let fn: CompiledFn
-  // Base has no recorded space: its text is the only source. A Base that names
-  // none (a bare constant) is time-domain, as it has always been.
   const baseSpace = getFormulaSpace(src) ?? 'wave'
   const spectral = baseSpace === 'spectrum'
   try {
@@ -40,8 +34,6 @@ export function generate(src: string, chain: Stage[], opts: GenerateOptions): Wa
   } catch (e) {
     throw new Error('Base: ' + (e as Error).message)
   }
-  // compile active stages up-front; report errors with the stage's 1-based
-  // position in the chain UI (counting muted/empty rows too).
   const stages: StageCompiled[] = []
   ;(chain || []).forEach((s, ci) => {
     if (s.isMuted || !s.src || !s.src.trim()) return
@@ -93,18 +85,15 @@ export function generate(src: string, chain: Stage[], opts: GenerateOptions): Wa
       }
     }
     // ---- chain stages, in order ----
-    // cumulative phase (cycles) applied by phaser stages, for the phase display
     const phf = hasPhase ? new Float32Array(BINS + 1) : null
     stages.forEach((st) => {
-      // each stage gets decorrelated rand sites
       const RS = {
         rand: (s: number) => R.rand(s + 512 * (st.si + 1)),
         rrnd: (s: number) => R.rrnd(s + 512 * (st.si + 1)),
       }
       if (st.type === 'spectrum') {
-        // FFT-bin domain: in = existing bin magnitude of the incoming waveform.
-        // The formula's output replaces the magnitude; phase is preserved.
-        // Negative outputs flip the bin 180°.
+        // in = the bin's existing magnitude; the output replaces it, phase is
+        // preserved, and a negative output flips the bin 180°.
         const re = Float32Array.from(buf)
         const im = new Float32Array(N)
         fft(re, im, false)
@@ -131,7 +120,6 @@ export function generate(src: string, chain: Stage[], opts: GenerateOptions): Wa
         fft(re, im, true)
         for (let n = 0; n < N; n++) buf[n] = re[n]
       } else if (st.type === 'wave') {
-        // time domain: out[n] = f(in=buf[n], x, w, y, z)
         const out = new Float32Array(N)
         for (let n = 0; n < N; n++) {
           const w = n / N
@@ -143,7 +131,6 @@ export function generate(src: string, chain: Stage[], opts: GenerateOptions): Wa
         }
         buf = out
       } else {
-        // 'phase': FFT -> add 2π·φ(p) [cycles] to each harmonic -> inverse FFT.
         // `in` = the harmonic's existing phase in cycles [0,1), sin-basis.
         const re = Float32Array.from(buf)
         const im = new Float32Array(N)
@@ -173,8 +160,6 @@ export function generate(src: string, chain: Stage[], opts: GenerateOptions): Wa
       }
     })
     // ---- display magnitude ----
-    // if any stage transformed the waveform, re-analyse the final buffer;
-    // otherwise keep the (exact) base magnitudes for spectral mode.
     if (stages.length || !spectral) {
       const re = Float32Array.from(buf)
       const im = new Float32Array(N)

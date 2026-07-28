@@ -1,4 +1,3 @@
-// Logic: autocomplete candidates = language (funcs/vars/consts) + snippet dictionary.
 import type { Snippet } from '$lib/types'
 import { CONSTS, FN_TABLE, RAND_FNS } from './formula/language'
 
@@ -13,7 +12,7 @@ export interface Completion {
   sel?: [number, number]
 }
 
-// variables shown in completion, with descriptions (order is significant)
+// variables shown in completion (order is significant)
 const VAR_DESCS: [string, string][] = [
   ['q', '倍音番号(振幅)'],
   ['p', '倍音番号(位相)'],
@@ -67,7 +66,6 @@ function buildBaseCompletions(): Completion[] {
   return out
 }
 
-/** Static completions from the formula language (functions / vars / consts). */
 export const BASE_COMPLETIONS: Completion[] = buildBaseCompletions()
 
 export function snippetCompletions(snippets: Snippet[]): Completion[] {
@@ -81,7 +79,6 @@ export function snippetCompletions(snippets: Snippet[]): Completion[] {
   }))
 }
 
-/** The live completion list = language + snippet dictionary. */
 export function allCompletions(snippets: Snippet[]): Completion[] {
   return BASE_COMPLETIONS.concat(snippetCompletions(snippets))
 }

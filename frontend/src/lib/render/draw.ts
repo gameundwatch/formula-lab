@@ -1,10 +1,7 @@
-// UI-support: Canvas 2D drawing for the four visualizers. Imperative render
-// functions that take a canvas + data (no module state). Ported for parity.
 import { chromaOf, hueOf, isChordTone } from '$lib/logic/dsp/chroma'
 import { N } from '$lib/logic/dsp/generate'
 
-/** Resize a canvas for the device pixel ratio and return its 2D context.
-    The logical (CSS) height is snapshotted in dataset.h to avoid DPR compounding. */
+/** The logical (CSS) height is snapshotted in dataset.h to avoid DPR compounding. */
 export function fitCanvas(c: HTMLCanvasElement): CanvasRenderingContext2D {
   const d = window.devicePixelRatio || 1
   if (!c.dataset.h) c.dataset.h = c.getAttribute('height') || '0'
@@ -25,7 +22,7 @@ export function logicalH(c: HTMLCanvasElement): number {
   return parseInt(c.dataset.h, 10)
 }
 
-/** Draw the current-frame waveform. Returns the crest-factor label. */
+/** Returns the crest-factor label. */
 export function drawWave(c: HTMLCanvasElement, buf: Float32Array | undefined): string {
   const g = fitCanvas(c)
   const W = c.getBoundingClientRect().width
@@ -62,7 +59,6 @@ export function drawWave(c: HTMLCanvasElement, buf: Float32Array | undefined): s
   return crest
 }
 
-/** Draw the spectrum (chroma-coloured bars). */
 export function drawSpec(
   c: HTMLCanvasElement,
   mag: Float32Array | undefined,
@@ -101,7 +97,6 @@ export interface TableCamera {
   pitch: number
 }
 
-/** Draw the all-frames 3D table overview. */
 export function drawTable(
   c: HTMLCanvasElement,
   table: Float32Array[],
@@ -161,7 +156,7 @@ export function drawTable(
   g.shadowBlur = 0
 }
 
-/** Draw the phase view. Returns the range info label. */
+/** Returns the range info label. */
 export function drawPhase(
   c: HTMLCanvasElement,
   phaseArr: Float32Array | null,

@@ -5,7 +5,6 @@ import { getFormulaSpace, VF } from './language'
 import { compile } from './parser'
 
 const R = makeR(0xc0ffee)
-// evaluate a base-mode formula at given variable values
 function evalAt(
   src: string,
   vars: { x?: number; w?: number; y?: number; z?: number; q?: number; IN?: number } = {},
@@ -60,7 +59,6 @@ describe('getFormulaSpace', () => {
   })
 
   it('returns null when no variable names a space', () => {
-    // these are the formulas whose space only the recorded Stage.type can settle
     expect(getFormulaSpace('')).toBeNull()
     expect(getFormulaSpace('   ')).toBeNull()
     expect(getFormulaSpace('.25')).toBeNull()
@@ -77,7 +75,6 @@ describe('getFormulaSpace', () => {
   })
 
   it('resolves a mixed formula in one fixed order: p, then q, then x/w', () => {
-    // `p` and `q` are the same quantity under two names; `p` claims phase
     expect(getFormulaSpace('q*p')).toBe('phase')
     expect(getFormulaSpace('in*q*x')).toBe('spectrum')
     expect(getFormulaSpace('p+x')).toBe('phase')

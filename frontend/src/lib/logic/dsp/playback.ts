@@ -1,13 +1,9 @@
-// Pure preview rendering: one audio block of the wavetable, read at a given
-// WT position. Kept out of the AudioWorklet processor so it stays testable
-// (playback.test.ts) — worklet scope cannot be imported from a test.
-
 import type { Frame } from '$lib/types'
 import { N } from './constants'
 
 /**
- * Fill `out` with one block. Bilinear: crossfade between the two frames around
- * `pos`, and between the two samples around the running phase.
+ * Bilinear: crossfades between the two frames around `pos`, and between the two
+ * samples around the running phase.
  *
  * @returns the phase to carry into the next block.
  */

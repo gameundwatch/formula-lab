@@ -1,4 +1,3 @@
-// Serum-compatible formula parser + compiler (tokenize -> parse -> codegen).
 import type { CompiledFn, FormulaSpace } from '$lib/types'
 import { CONSTS, FN_ARITY, FUNCS, RAND_FNS, SPACE_VARS, VFUNCS, varsFor } from './language'
 
@@ -236,19 +235,15 @@ export interface Compiled {
   fn: CompiledFn
 }
 
-/**
- * Compile a formula in a given space. Variables outside that space are unknown
- * identifiers — the spaces are exclusive (ADR-0004), so nothing is bound to a
- * placeholder value behind the user's back.
- */
+/** Variables outside `space` are unknown identifiers, not placeholder values. */
 export function compile(
   src: string,
   opts: { space: FormulaSpace; isBase?: boolean } = { space: 'spectrum' },
 ): Compiled {
   const ast = parse(tokenize(src), varsFor(opts.space, opts.isBase))
   const body = 'return (' + gen(ast) + ');'
-  // codegen: the body is built from a validated AST (whitelisted funcs/vars/ops),
-  // not from raw user text. See issues.md ISSUE-003 (CSP / new Function).
+  // the body is built from a validated AST (whitelisted funcs/vars/ops), never
+  // from raw user text
   const fn = new Function('x', 'w', 'y', 'z', 'q', 'R', 'VF', 'IN', body) as CompiledFn
   return { fn }
 }

@@ -28,8 +28,6 @@ vi.hoisted(() => {
   })) as unknown as typeof Element.prototype.animate
 })
 
-// Regression: dragging a stage must carry its formula with it, not just its badge.
-
 const rowTexts = (el: HTMLElement) =>
   [...el.querySelectorAll('.chain-list .summary-row .struct-ta')].map(
     (t) => (t as HTMLTextAreaElement).value,

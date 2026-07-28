@@ -1,7 +1,5 @@
 @import "tailwindcss";
 
-/* ---- Original prototype styles, ported verbatim for appearance parity.
-   (Phase 7). Tokens live in :root; components reuse these global classes. */
 :root {
     --bg: #0f0e16;
     --panel: #181624;
@@ -338,9 +336,7 @@ h1 .grad {
     padding: 10px;
     margin-top: 10px;
 }
-/* ===== formula rows (Base / Chain stages) — the row IS the editor (ADR-0003)
-   Grid, not flex: an open row moves its field to a second grid row WITHOUT
-   moving the lead/trail cells, so the badge, Mute and ✕ never shift. ===== */
+/* ===== formula rows (Base / Chain stages) ===== */
 .summary-row {
     position: relative;
     display: grid;
@@ -459,7 +455,7 @@ h1 .grad {
     text-align: center;
     white-space: nowrap;
 }
-/* one badge colour per variable space — ADR-0004 */
+/* one badge colour per variable space */
 .summary-badge.space-wave {
     background: #12301f;
     color: var(--sp-wave);
@@ -574,7 +570,6 @@ button.summary-badge:hover {
     font-size: 9.5px;
     letter-spacing: 0.06em;
 }
-/* the add affordance is a skeleton of the row it creates */
 .ghost-row {
     display: flex;
     align-items: center;
@@ -617,8 +612,7 @@ button.summary-badge:hover {
 .adv-headline-note {
     opacity: 0.85;
 }
-/* ===== the formula field: one markup, two skins (collapsed line / open editor).
-   The SAME textarea serves both, so focus and caret survive expanding. ===== */
+/* ===== the formula field: collapsed line / open editor ===== */
 .struct-editor {
     display: flex;
     overflow: hidden;
@@ -718,9 +712,8 @@ button.summary-badge:hover {
     color: var(--faint);
     font-style: italic;
 }
-/* NB: the textarea sits ON TOP of the highlighted <pre> and its own text is
-   transparent — so it must never get an opaque background, or it would hide
-   the syntax colours underneath. */
+/* transparent text over the highlighted <pre>: never give this an opaque
+   background */
 .struct-ta {
     position: absolute;
     inset: 0;

@@ -1,25 +1,18 @@
-// Data-access: Preset serialization + working-state persistence.
-// The ONLY place that knows the serialized shape (Diagram 1 seam). Internal
-// Stage is already canonical ({type:'filter'|'phaser', src, isMuted}), so this
-// is validation + (de)serialization — no DTO mapping. Canonical-only (no legacy).
 import type { Preset, Stage } from '$lib/types'
 
 export const PRESET_FORMAT_VERSION = 1
 export const FORMULA_STORE_KEY = 'formulaLab.formulas.v2'
 export const URL_SAFE_LIMIT = 2000 // practical safe URL length across browsers/servers
 
-/** Validate one serialized stage (canonical only). */
 function parseStage(s: unknown): Stage | null {
   if (!s || typeof s !== 'object') return null
   const o = s as Record<string, unknown>
   if (typeof o.src !== 'string') return null
-  // pre-v0.4.0 values ('filter' / 'phaser') are rejected, not remapped — a remap
-  // that ignores the formula changes the sound silently. See ADR-0004.
   if (o.type !== 'wave' && o.type !== 'spectrum' && o.type !== 'phase') return null
   return { type: o.type, src: o.src, isMuted: !!o.isMuted }
 }
 
-/** Validate a serialized chain, dropping invalid entries. */
+/** Invalid entries are dropped. */
 export function parseChain(arr: unknown): Stage[] {
   if (!Array.isArray(arr)) return []
   const out: Stage[] = []
@@ -34,7 +27,7 @@ export function buildPreset(name: string, base: string, chain: Stage[]): Preset 
   return { formatVersion: PRESET_FORMAT_VERSION, name, base, chain }
 }
 
-/** The serialized payload object (file JSON and URL-hash share the same shape). */
+/** File JSON and the URL hash share this shape. */
 export function toPayload(preset: Preset) {
   const name = preset.name.trim()
   return {
@@ -50,12 +43,11 @@ export function presetToJson(preset: Preset): string {
   return JSON.stringify(toPayload(preset), null, 2)
 }
 
-/** Compact JSON for URL-hash encoding (no indent). */
 export function presetToCompactJson(preset: Preset): string {
   return JSON.stringify(toPayload(preset))
 }
 
-/** Parse + validate a preset from JSON text. Returns null if malformed. */
+/** Returns null if the text is not a valid preset. */
 export function parsePreset(text: string): Preset | null {
   let data: unknown
   try {
@@ -74,7 +66,7 @@ export function parsePreset(text: string): Preset | null {
   }
 }
 
-// ---- working-state persistence (localStorage; base + chain only, no name) ----
+// ---- working-state persistence ----
 export function saveWorkingState(base: string, chain: Stage[]): void {
   try {
     localStorage.setItem(

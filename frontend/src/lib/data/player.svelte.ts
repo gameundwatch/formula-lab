@@ -1,14 +1,8 @@
-// Data-access: real-time preview via Web Audio (AudioWorklet).
-// The worklet runs on the audio thread and cannot read app state, so this is a
-// PUSH contract: params travel as AudioParams, the table by postMessage, and
-// the UI drives it with a single $effect calling sync(). See ADR-0001.
-
 import type { Frame } from '$lib/types'
 
 const WORKLET_URL = `${import.meta.env.BASE_URL}wavetable-processor.js`
 const OUTPUT_GAIN = 0.22
 
-/** Live parameters read on each sync (kept out of this module). */
 export interface PlayerParams {
   getTable(): Frame[]
   getFreqHz(): number
@@ -16,13 +10,8 @@ export interface PlayerParams {
 }
 
 export class WavetablePlayer {
-  /** Reactive so the UI can render the Play/Stop label without mirroring it. */
   isPlaying = $state(false)
-  /**
-   * Why playback is not producing sound, shown next to Play. Empty when healthy.
-   * Silence has several causes that look identical from the outside — a context
-   * stuck in suspended, a rejected resume, an empty wavetable — so name which.
-   */
+  /** Why playback is producing no sound, shown next to Play. Empty when healthy. */
   status = $state('')
 
   private params: PlayerParams
@@ -37,20 +26,7 @@ export class WavetablePlayer {
     this.params = params
   }
 
-  /**
-   * Create the AudioContext and start loading the worklet module.
-   *
-   * The context is published SYNCHRONOUSLY, before the module arrives, and that
-   * ordering is load-bearing: WebKit requires `resume()` to happen inside the
-   * user gesture, so Play must always find a context to unlock. Defer the
-   * publish until `addModule()` resolves and there is a window the length of a
-   * network fetch in which Play can only fail — silently, since the button
-   * still flips (issues.md ISSUE-002).
-   */
   preload(): Promise<void> {
-    // Cache the PROMISE, not the resolved context: while the module is still in
-    // flight — or after it failed — a second call must not build another
-    // AudioContext, because Safari caps how many one page may hold.
     this.loading ??= (async () => {
       const Ctor =
         window.AudioContext ||
@@ -75,15 +51,11 @@ export class WavetablePlayer {
       return
     }
     if (this.node) return
-    // set before any await so stop() can cancel a still-pending attach
     this.isPlaying = true
 
-    // Unlock FIRST, synchronously, while we are still inside the gesture.
     this.resumeInGesture(ac)
 
     if (this.isModuleReady) this.attach(ac)
-    // Module still in flight: the context is already unlocked, so attaching a
-    // moment later is safe — only the gesture-bound resume above had to be now.
     else loading.then(() => this.attach(ac)).catch(() => {})
   }
 
@@ -139,11 +111,7 @@ export class WavetablePlayer {
     else this.start()
   }
 
-  /**
-   * Push the current params to the worklet. Called from a `$effect`, so it must
-   * read every getter BEFORE bailing out — otherwise Svelte tracks nothing while
-   * stopped and never re-runs once playback starts.
-   */
+  /** Reads every getter before bailing out: `$effect` only tracks what it reads. */
   sync(): void {
     const pos = this.params.getPos()
     const freqHz = this.params.getFreqHz()
@@ -151,14 +119,12 @@ export class WavetablePlayer {
 
     const node = this.node
     if (!node) return
-    // an empty table renders silence — the other way playback looks broken
     if (!table.length) this.status = 'no wavetable — check the formula'
     else if (this.status.startsWith('no wavetable')) this.status = ''
     const posParam = node.parameters.get('pos')
     if (posParam) posParam.value = pos
     const freqParam = node.parameters.get('freqHz')
     if (freqParam) freqParam.value = freqHz
-    // structured-clone copy; the table is only rebuilt when generate() reruns
     if (table !== this.lastTable) {
       this.lastTable = table
       node.port.postMessage(table)

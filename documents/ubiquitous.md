@@ -33,7 +33,7 @@ existing term is a design change — do it deliberately.
 | スニペット辞典 | The user's collection of snippets (persisted in localStorage) | SnippetDictionary | Phase1(f) `userSnippets` |
 | スニペット分類 | The category enum of a snippet (spectrum / additive, etc.) | SnippetCategory | Phase1 `SNIPPET_CATEGORIES` |
 | エディタ | The single editing surface for the currently selected formula; it appears inline in whichever row is expanded | Editor | Phase1(a) `#advLayers`; current `makeEditor` |
-| 編集対象 | Which row is expanded into the Editor (Base or a specific Stage). Exactly one is always open — ADR-0003 | EditTarget (`{kind:'base'} \| {kind:'stage', i}`) | Phase1(c) `SEL` |
+| 編集対象 | Which row is expanded into the Editor (Base or a specific Stage), or nothing at all while a stage is being dragged. Exactly one row is open otherwise — ADR-0003 / ADR-0005 | EditTarget (`{kind:'base'} \| {kind:'stage', i} \| {kind:'none'}`) | Phase1(c) `SEL` |
 | 補完 | The editor's input completion candidates | completion | Phase1(b) `attachAutocomplete` |
 | 数値スクラブ | Adjusting a number by Alt+drag | numberScrub | Phase1(b) `Scrub` |
 | プレビュー(試聴) | Playback via Web Audio, with Note / Frames / WT Position | preview / playback | Phase1(a) `#play` |

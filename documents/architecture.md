@@ -176,6 +176,11 @@ communicated), so their shape lives in state (Diagram 3), not in the contract
 types (Diagram 2) — this separation prevents coupling. Implemented in
 `src/lib/state.svelte.ts` (Svelte 5 runes; the derived Wavetable is `$derived`).
 
+`chordVersion` is ui-local and carries no value of its own. The spectrum and
+phase views tint their bars by chroma, and the chord-tone set that decides the
+tint is not part of the `Wavetable` — bumping the counter is what re-renders
+them when that set changes.
+
 ## Diagram 4: Primary flow (💾 = crosses into data/, always via a service)
 
 ```mermaid

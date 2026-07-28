@@ -1,6 +1,3 @@
-// Serum-compatible formula language definition (single source of truth).
-// Every function the parser / compiler / highlighter / autocomplete know about
-// is declared ONCE here; derived tables are built from it.
 import type { FormulaSpace, VfHelpers } from '$lib/types'
 
 export interface FnEntry {
@@ -58,17 +55,13 @@ export const FN_ARITY: Record<string, number> = Object.fromEntries(
 )
 export const RAND_FNS = ['rand', 'rrnd']
 
-// The three variable spaces (ADR-0004). `y`/`z` (frame position) and `in` (the
-// previous stage's output) are shared; every other variable claims one space and
-// is unknown in the others. `p` and `q` are the same harmonic index under two
-// names — which name is present is what makes the space readable from the text.
 export const SPACE_VARS: Record<FormulaSpace, Set<string>> = {
   wave: new Set(['x', 'w', 'y', 'z', 'in']),
   spectrum: new Set(['q', 'y', 'z', 'in']),
   phase: new Set(['p', 'y', 'z', 'in']),
 }
 
-/** Variables a formula may reference. Base has no incoming signal, so no `in`. */
+/** Base has no incoming signal, so no `in`. */
 export function varsFor(space: FormulaSpace, isBase = false): Set<string> {
   if (!isBase) return SPACE_VARS[space]
   const vars = new Set(SPACE_VARS[space])
@@ -76,11 +69,7 @@ export function varsFor(space: FormulaSpace, isBase = false): Set<string> {
   return vars
 }
 
-/**
- * The space a formula's text names, or null when it names none (empty, constant,
- * or built only from the shared variables) — those are the formulas whose space
- * only a recorded Stage.type can settle.
- */
+/** Null when the text names no space: empty, constant, or shared variables only. */
 export function getFormulaSpace(src: string): FormulaSpace | null {
   const ids = src.match(/[a-zA-Z_][a-zA-Z0-9_]*/g)
   if (!ids) return null
@@ -93,7 +82,6 @@ export function getFormulaSpace(src: string): FormulaSpace | null {
 
 export const CONSTS: Record<string, string> = { pi: 'Math.PI', e: 'Math.E' }
 
-// variadic-function helpers injected as VF into a compiled fn
 export const VF: VfHelpers = {
   min: (a) => Math.min.apply(null, a),
   max: (a) => Math.max.apply(null, a),

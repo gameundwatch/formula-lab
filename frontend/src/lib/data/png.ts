@@ -1,8 +1,6 @@
-// Data-access: PNG encoding via a canvas (the only DOM-image dependency).
-
 import type { PngPixels } from '$lib/logic/serum-export'
 
-/** Encode raw RGBA pixels to a PNG Blob. Returns null if canvas is unavailable. */
+/** Returns null if canvas is unavailable. */
 export function encodePng(pixels: PngPixels): Promise<Blob | null> {
   const canvas = document.createElement('canvas')
   canvas.width = pixels.width

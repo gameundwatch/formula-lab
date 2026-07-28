@@ -1,12 +1,8 @@
-// Data-access: user snippet dictionary (localStorage) + import/export.
 import { SNIPPET_CATEGORIES, type Snippet, type SnippetCategory } from '$lib/types'
 
 export const SNIP_STORE_KEY = 'formulaLab.userSnippets.v1'
-// canonical category order for grouped display — the contract lives in types/
 export { SNIPPET_CATEGORIES } from '$lib/types'
 
-// Default snippet dictionary (seed). On first run these populate the editable
-// store; afterwards the user's stored dictionary is authoritative.
 export const DEFAULT_SNIPPETS: Snippet[] = [
   // basic: non-q waveform generators (time-domain, x-based)
   { label: 'tri', category: 'basic', insert: '1-2*abs(x)' },
@@ -71,7 +67,7 @@ export function saveSnippets(snippets: Snippet[]): void {
   }
 }
 
-/** Validate + normalise a single incoming entry; returns null if invalid. */
+/** Returns null if the entry is invalid. */
 export function normalizeImportedSnippet(s: unknown): Snippet | null {
   if (!s || typeof s !== 'object') return null
   const o = s as Record<string, unknown>
@@ -100,8 +96,8 @@ export interface ImportResult {
 }
 
 /**
- * Merge imported snippets into `current` by name (same-name overwrites, new ones
- * append). Accepts either a bare array or a {snippets:[...]} envelope.
+ * Merged by name: a same-name entry overwrites, a new one appends. Accepts
+ * either a bare array or a `{snippets:[...]}` envelope.
  */
 export function importSnippets(text: string, current: Snippet[]): ImportResult {
   let data: unknown
@@ -154,7 +150,6 @@ export function importSnippets(text: string, current: Snippet[]): ImportResult {
   return { ok: true, added, updated, skipped, snippets: merged }
 }
 
-/** Serialise the dictionary to the downloadable JSON envelope. */
 export function exportSnippetsJson(snippets: Snippet[]): string {
   const clean = snippets.map((s) => {
     const o: Snippet = { label: s.label, category: s.category || 'spectrum', insert: s.insert }

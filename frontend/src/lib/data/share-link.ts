@@ -1,9 +1,6 @@
-// Data-access: preset <-> URL hash codec (base64url). Copying the share URL is
-// a composition and lives in services/preset.ts (ADR-0002).
 import type { Preset } from '$lib/types'
 import { parsePreset, presetToCompactJson } from './preset'
 
-/** base64url over UTF-8 (no external deps). */
 export function b64urlEncode(str: string): string {
   const bytes = new TextEncoder().encode(str)
   let bin = ''
@@ -24,7 +21,7 @@ export function encodePresetToHash(preset: Preset): string {
   return b64urlEncode(presetToCompactJson(preset))
 }
 
-/** Read a preset from a URL hash (#p=...). Returns null if absent/malformed. */
+/** Returns null if the hash carries no preset, or a malformed one. */
 export function parsePresetFromHash(hash: string = location.hash): Preset | null {
   const m = /[#&]p=([^&]+)/.exec(hash)
   if (!m) return null

@@ -170,6 +170,10 @@ flowchart TD
 置かず状態として図3に置く(結合防止の分離)。実装は `src/lib/state.svelte.ts`
 (Svelte 5 runes、派生 Wavetable は `$derived`)。
 
+`chordVersion` は ui-local で、それ自体に値はない。spectrum / phase ビューは
+バーを chroma で色付けするが、色を決めるコードトーン集合は `Wavetable` の一部で
+はない。集合が変わったときに再描画させるのがこのカウンタの役目。
+
 ## 図4: 主要フロー(💾 = data/ を跨ぐ。必ず service 経由)
 
 ```mermaid
