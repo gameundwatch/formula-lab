@@ -35,7 +35,10 @@ changes (single-page app). 日本語版: `ja-JP/behavior-checklist.md`.
     Mute / ✕ / the char count do not move when a row expands.
 16. Mute → the stage is excluded, the waveform changes.
 17. Delete → removes it (falls back to Base if it was open).
-18. Drag the grip → reorders and re-evaluates.
+18. Drag the grip → the dragged row's Editor closes and the rows around it make
+    way live; releasing commits the order and re-evaluates.
+18b. Tab to the grip → Space picks it up, ↑↓ move it, Space commits / Esc cancels.
+    Announced as `Picked up Spectrum stage, position 2 of 4.` (ADR-0005).
 
 ## Preview / playback
 19. WT Position → the current-frame waveform updates.

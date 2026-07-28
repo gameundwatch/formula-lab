@@ -54,8 +54,8 @@ export interface Wavetable {
   isSpectral: boolean
 }
 
-/** What the Editor currently has open. */
-export type EditTarget = { kind: 'base' } | { kind: 'stage'; i: number }
+/** What the Editor currently has open. `none` = nothing (a stage is being dragged). */
+export type EditTarget = { kind: 'base' } | { kind: 'stage'; i: number } | { kind: 'none' }
 
 /** Deterministic rand streams handed to a compiled formula. */
 export interface RandStreams {
