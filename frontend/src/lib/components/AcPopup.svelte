@@ -22,6 +22,5 @@
         <span class="ac-desc">{item.desc}</span>
       </li>
     {/each}
-    <li class="ac-hint" role="presentation">Tab/Enter 確定 · Esc 閉じる</li>
   </ul>
 {/if}

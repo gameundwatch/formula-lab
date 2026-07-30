@@ -28,7 +28,7 @@ export function tokenize(src: string): Token[] {
       let j = i
       while (j < src.length && /[0-9.]/.test(src[j])) j++
       const num = src.slice(i, j)
-      if ((num.match(/\./g) || []).length > 1) throw new Error('数値が不正です: ' + num)
+      if ((num.match(/\./g) || []).length > 1) throw new Error('Invalid number: ' + num)
       push('num', num)
       i = j
       continue
@@ -51,7 +51,7 @@ export function tokenize(src: string): Token[] {
       i++
       continue
     }
-    throw new Error('不明な文字: "' + c + '"')
+    throw new Error('Unknown character: "' + c + '"')
   }
   // implicit multiplication: num/var/`)` followed by num/id/`(`
   const out: Token[] = []
@@ -80,7 +80,7 @@ export function parse(tokens: Token[], vars: Set<string> = SPACE_VARS.spectrum):
   const eat = () => tokens[p++]
   const expect = (v: string) => {
     const t = eat()
-    if (!t || t.v !== v) throw new Error('"' + v + '" が必要です')
+    if (!t || t.v !== v) throw new Error('Expected "' + v + '"')
   }
   function ternary(): AstNode {
     const c = or()
@@ -137,7 +137,7 @@ export function parse(tokens: Token[], vars: Set<string> = SPACE_VARS.spectrum):
   }
   function primary(): AstNode {
     const t = eat()
-    if (!t) throw new Error('式が途中で終わっています')
+    if (!t) throw new Error('Unexpected end of formula')
     if (t.t === 'num') return { k: 'num', v: parseFloat(t.v) }
     if (t.t === 'op' && t.v === '(') {
       const e = ternary()
@@ -161,7 +161,7 @@ export function parse(tokens: Token[], vars: Set<string> = SPACE_VARS.spectrum):
           args.push(ternary())
         }
         expect(')')
-        if (args.length < 1) throw new Error(name + '() は1個以上の引数が必要です')
+        if (args.length < 1) throw new Error(name + '() needs at least one argument')
         return { k: 'vcall', f: name, args }
       }
       if (FUNCS[name]) {
@@ -173,17 +173,18 @@ export function parse(tokens: Token[], vars: Set<string> = SPACE_VARS.spectrum):
         }
         expect(')')
         const need = FN_ARITY[name]
-        if (args.length !== need) throw new Error(name + '() の引数は' + need + '個です')
+        if (args.length !== need)
+          throw new Error(name + '() takes ' + need + ' argument' + (need === 1 ? '' : 's'))
         return { k: 'call', f: name, args }
       }
       if (vars.has(name)) return { k: 'var', v: name }
       if (CONSTS[name]) return { k: 'const', v: name }
-      throw new Error('未知の識別子: ' + t.v)
+      throw new Error('Unknown identifier: ' + t.v)
     }
-    throw new Error('予期しないトークン: ' + t.v)
+    throw new Error('Unexpected token: ' + t.v)
   }
   const ast = ternary()
-  if (p < tokens.length) throw new Error('式の末尾に余分なトークンがあります: ' + tokens[p].v)
+  if (p < tokens.length) throw new Error('Extra token after the end of the formula: ' + tokens[p].v)
   return ast
 }
 

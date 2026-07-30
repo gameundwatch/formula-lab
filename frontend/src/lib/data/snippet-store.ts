@@ -106,7 +106,7 @@ export function importSnippets(text: string, current: Snippet[]): ImportResult {
   } catch {
     return {
       ok: false,
-      msg: 'JSONとして解析できませんでした',
+      msg: 'Could not parse the file as JSON',
       added: 0,
       updated: 0,
       skipped: 0,
@@ -121,7 +121,7 @@ export function importSnippets(text: string, current: Snippet[]): ImportResult {
   if (!arr) {
     return {
       ok: false,
-      msg: 'スニペット配列が見つかりません(配列 または {snippets:[...]})',
+      msg: 'No snippet array found (expected an array or {snippets:[...]})',
       added: 0,
       updated: 0,
       skipped: 0,

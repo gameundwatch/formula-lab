@@ -26,8 +26,7 @@
       type="button"
       data-pc={pc}
       style={keyStyle(pc, enabled.has(pc))}
-      title={`${name}(クリックで切替)`}
+      title={name}
       onclick={() => toggle(pc)}>{name}</button>
   {/each}
-  <span class="note">← クリックで和音構成音を切替(デフォルトはR/3/5)</span>
 </div>

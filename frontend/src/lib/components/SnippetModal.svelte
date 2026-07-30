@@ -39,20 +39,20 @@
   function save() {
     const name = fName.trim()
     if (!name) {
-      formErr = '名前を入力してください'
+      formErr = 'Enter a name'
       return
     }
     if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(name)) {
-      formErr = '名前は英字で始まる英数字/アンダースコアのみ(補完で打てる形)'
+      formErr = 'Name must start with a letter and use only letters, digits and underscores'
       return
     }
     if (!fInsert.trim()) {
-      formErr = '式を入力してください'
+      formErr = 'Enter a formula'
       return
     }
     const dup = app.snippets.findIndex((s, idx) => s.label === name && idx !== editIndex)
     if (dup >= 0) {
-      formErr = '同名のスニペットが既にあります'
+      formErr = 'A snippet with that name already exists'
       return
     }
     const entry: Snippet = { label: name, category: fCategory, insert: fInsert }
@@ -88,9 +88,9 @@
         app.snippets = res.snippets
         persist()
         editIndex = -2
-        note = `インポート完了: ${res.added}件追加 / ${res.updated}件更新${res.skipped ? ` / ${res.skipped}件スキップ(無効)` : ''}`
+        note = `Import done: ${res.added} added / ${res.updated} updated${res.skipped ? ` / ${res.skipped} skipped (invalid)` : ''}`
       } else {
-        note = 'インポート失敗: ' + res.msg
+        note = 'Import failed: ' + res.msg
       }
       setTimeout(() => (note = ''), 4000)
     }
@@ -127,43 +127,43 @@
       <div class="modal-head">
         <span class="section-title" id="snipModalTitle">Snippet Dictionary</span>
         <div class="modal-head-actions">
-          <button class="btn" title="JSONに書き出す" onclick={doExport}><i class="fa-solid fa-download"></i> Export</button>
-          <button class="btn" title="JSONから読み込む" onclick={() => importFile?.click()}><i class="fa-solid fa-upload"></i> Import</button>
+          <button class="btn" onclick={doExport}><i class="fa-solid fa-download"></i> Export</button>
+          <button class="btn" onclick={() => importFile?.click()}><i class="fa-solid fa-upload"></i> Import</button>
           <input bind:this={importFile} type="file" accept="application/json,.json" style="display:none" onchange={onImport} />
-          <button class="modal-close" title="閉じる" onclick={() => (app.showSnippets = false)}><i class="fa-solid fa-xmark"></i></button>
+          <button class="modal-close" title="Close" onclick={() => (app.showSnippets = false)}><i class="fa-solid fa-xmark"></i></button>
         </div>
       </div>
       <div class="modal-body" id="snippetsBody">
         {#if note}<div class="snip-import-note">{note}</div>{/if}
 
         {#if editIndex === -2}
-          <button class="btn snip-add-btn" onclick={openAdd}><i class="fa-solid fa-plus"></i> 新しいスニペットを追加</button>
+          <button class="btn snip-add-btn" onclick={openAdd}><i class="fa-solid fa-plus"></i> Add a new snippet</button>
         {:else}
           <div class="snip-form">
             <div class="snip-field">
-              <label for="snipName">名前</label>
-              <input id="snipName" type="text" placeholder="例: mytilt" bind:value={fName} />
+              <label for="snipName">Name</label>
+              <input id="snipName" type="text" placeholder="e.g. mytilt" bind:value={fName} />
             </div>
             <div class="snip-field">
-              <label for="snipCategory">カテゴリ</label>
+              <label for="snipCategory">Category</label>
               <select id="snipCategory" bind:value={fCategory}>
                 {#each SNIPPET_CATEGORIES as c (c)}<option value={c}>{c}</option>{/each}
               </select>
             </div>
             <div class="snip-field snip-field-wide">
-              <label for="snipInsert">式</label>
-              <input id="snipInsert" type="text" spellcheck="false" placeholder="例: min(1,8/q)^.5" bind:value={fInsert} />
+              <label for="snipInsert">Formula</label>
+              <input id="snipInsert" type="text" spellcheck="false" placeholder="e.g. min(1,8/q)^.5" bind:value={fInsert} />
             </div>
             <div class="snip-form-actions">
-              <button class="btn" onclick={cancelForm}>キャンセル</button>
-              <button class="btn primary" onclick={save}>{editIndex >= 0 ? '更新' : '追加'}</button>
+              <button class="btn" onclick={cancelForm}>Cancel</button>
+              <button class="btn primary" onclick={save}>{editIndex >= 0 ? 'Update' : 'Add'}</button>
             </div>
             {#if formErr}<div class="snip-form-err">{formErr}</div>{/if}
           </div>
         {/if}
 
         {#if !app.snippets.length}
-          <div class="modal-empty">スニペットがありません。上のフォームから追加できます。</div>
+          <div class="modal-empty">No snippets</div>
         {:else}
           {#each groups as group (group.cat)}
             <div class="snip-cat-group">
@@ -174,8 +174,8 @@
                     <div class="snip-meta"><span class="snip-name">{app.snippets[i].label}</span></div>
                     <code class="snip-code">{app.snippets[i].insert}</code>
                     <div class="snip-row-actions">
-                      <button class="adv-btn snip-edit" title="編集" onclick={() => openEdit(i)}><i class="fa-solid fa-pen"></i></button>
-                      <button class="adv-btn adv-del snip-del" title="削除" onclick={() => del(i)}><i class="fa-solid fa-xmark"></i></button>
+                      <button class="adv-btn snip-edit" title="Edit" onclick={() => openEdit(i)}><i class="fa-solid fa-pen"></i></button>
+                      <button class="adv-btn adv-del snip-del" title="Delete" onclick={() => del(i)}><i class="fa-solid fa-xmark"></i></button>
                     </div>
                   </div>
                 {/each}
