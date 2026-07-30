@@ -70,12 +70,11 @@
 <div class="formula-card signal-card">
   <div class="switch-bar">
     <span class="section-title">Base — f(x) / A(q)</span>
-    <span class="ms-hint" style="opacity:.7">クリックでエディタが開く</span>
   </div>
 
   <div class="summary-row" class:open={isBaseOpen}>
     <span class="row-lead">
-      <span class="summary-badge space-{app.baseSpace}" title="Base の変数空間(式から判別)">Base</span>
+      <span class="summary-badge space-{app.baseSpace}">Base</span>
     </span>
     <Editor
       value={app.base}
@@ -89,20 +88,18 @@
     />
     <span
       class="charcount-overlay"
-      style={charCount > 100 ? 'color:#ffb05c' : ''}
-      title="Serum Formula欄に直貼りするBase式の文字数">{charCount} chars</span>
+      style={charCount > 100 ? 'color:#ffb05c' : ''}>{charCount} chars</span>
   </div>
 
   <div class="card-sep"></div>
 
   <div class="switch-bar">
     <span class="section-title">Chain</span>
-    <span class="ms-hint" style="opacity:.7">Filter式 / Phase式 を順に適用 · グリップをドラッグで並べ替え</span>
   </div>
 
   <div id="chainList" class="chain-list" role="list">
     {#if !app.chain.length}
-      <div class="chain-empty">ステージなし — Base波形がそのまま出力されます。</div>
+      <div class="chain-empty">No stages</div>
     {:else}
       <div class="chain-conn"><i class="fa-solid fa-arrow-down"></i><span class="chain-conn-label">Base</span></div>
       <DragDropProvider {plugins} {onDragStart} {onDragOver} {onDragEnd}>
@@ -114,7 +111,7 @@
     {/if}
   </div>
 
-  <button class="ghost-row" title="段を追加(空間は書いた式が決める)" onclick={() => app.addStage()}>
+  <button class="ghost-row" onclick={() => app.addStage()}>
     <span class="summary-badge ghost">+ Stage</span>
     <span class="ghost-field"></span>
   </button>

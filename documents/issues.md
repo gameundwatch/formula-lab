@@ -94,7 +94,15 @@ Append over time.
 ### ISSUE-004 — i18n: strings are hardcoded Japanese
 - The migration covers only "string-externalization readiness". Translation
   catalogs + a language switch are features, not implemented.
-- **status**: deferred
+- **Resolution (v0.5.0)**: **won't-do**. No i18n. Music gear is rarely labelled
+  in anything but English, so localizing the UI buys nothing. Instead the UI
+  dropped Japanese entirely and **hardcodes English** — no catalog, no `t()`
+  (with one language, indirection is all it would add). The five footer help
+  lines were removed outright: the people who use this tool already know that
+  material. Regressions are caught by "No Japanese in shipped UI" in
+  `.github/workflows/lint.yml`.
+- **Left as future work**: Reference dock / English README → `roadmaps/unassigned.md`
+- **status**: done (v0.5.0)
 
 ---
 

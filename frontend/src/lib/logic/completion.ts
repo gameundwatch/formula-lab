@@ -14,11 +14,11 @@ export interface Completion {
 
 // variables shown in completion (order is significant)
 const VAR_DESCS: [string, string][] = [
-  ['q', '倍音番号(振幅)'],
-  ['p', '倍音番号(位相)'],
-  ['in', '入力値(Filter:波形/振幅, Phase:位相)'],
-  ['y', 'フレーム0..1'],
-  ['z', 'フレーム-1..1'],
+  ['q', 'harmonic index (amplitude)'],
+  ['p', 'harmonic index (phase)'],
+  ['in', 'input (Wave: sample, Spectrum: magnitude, Phase: phase)'],
+  ['y', 'frame 0..1'],
+  ['z', 'frame -1..1'],
   ['x', '-1..1'],
   ['w', '0..1'],
 ]

@@ -76,7 +76,13 @@
 
 ### ISSUE-004 — i18n: 文字列は日本語ハードコード
 - 移行では「文字列外部化の readiness」までが範囲。翻訳カタログ + 言語切替UI は機能なので未実装。
-- **status**: deferred
+- **決着(v0.5.0)**: **won't-do**。i18n はやらない。音楽機材で英語以外の表記をする慣例が
+  薄く、UI 上の国際化に価値がないため。代わりに **UI から日本語を全廃し、英語をベタ書き**した
+  (翻訳カタログも `t()` も作らない — 言語が1つならインダイレクションが増えるだけ)。
+  footer のヘルプ5行は、利用者がその内容を理解している前提で足りるため撤去した。
+  混入の再発は `.github/workflows/lint.yml` の "No Japanese in shipped UI" が止める。
+- **残った将来機能**: Reference ドック / README の英語化 → `roadmaps/unassigned.md`
+- **status**: done(v0.5.0)
 
 ---
 

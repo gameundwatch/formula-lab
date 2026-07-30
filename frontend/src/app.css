@@ -272,10 +272,6 @@ h1 .grad {
     margin-bottom: 12px;
     flex-wrap: wrap;
 }
-.ms-hint {
-    font-size: 11px;
-    color: var(--dim);
-}
 .seg {
     display: inline-flex;
     background: var(--inset);
@@ -643,22 +639,6 @@ button.summary-badge:hover {
     border-color: var(--vio);
     box-shadow: 0 0 0 2px var(--vio-soft);
 }
-.fx-hints {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    font-size: 10.5px;
-    color: var(--dim);
-    padding: 7px 2px 1px;
-}
-.fx-hints kbd {
-    font-family: var(--mono);
-    font-size: 10px;
-    background: #1c1930;
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    padding: 1px 4px;
-}
 .struct-gutter {
     flex: none;
     position: sticky;
@@ -828,7 +808,7 @@ button.summary-badge:hover {
     font-weight: 700;
     font-size: 11px;
 }
-/* Mute: 赤枠赤文字 <-> 赤背景白文字 */
+/* Mute: red outline on red text <-> white text on red fill */
 .adv-op.mute {
     border-color: #ff5c7a;
     background: transparent;
@@ -919,14 +899,6 @@ button.summary-badge:hover {
     font-family: var(--body);
     margin-left: auto;
     white-space: nowrap;
-}
-.ac-hint {
-    font-size: 10px;
-    color: var(--faint);
-    padding: 5px 9px 3px;
-    border-top: 1px solid var(--line);
-    margin-top: 3px;
-    font-family: var(--body);
 }
 .btn {
     font-family: var(--body);
@@ -1035,11 +1007,6 @@ canvas {
     outline: 2px solid var(--pink);
     outline-offset: 2px;
 }
-.legend .note {
-    font-size: 10.5px;
-    color: var(--faint);
-    margin-left: 6px;
-}
 /* controls */
 .controls {
     display: flex;
@@ -1117,17 +1084,6 @@ input[type="range"] {
     color: #4cc9f0;
     display: inline-block;
     min-width: 64px;
-}
-footer {
-    margin-top: 18px;
-    color: var(--faint);
-    font-size: 12px;
-    line-height: 1.7;
-}
-footer code {
-    font-family: var(--mono);
-    color: var(--dim);
-    font-size: 11px;
 }
 @media (prefers-reduced-motion: reduce) {
     * {
