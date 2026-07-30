@@ -66,6 +66,13 @@
 - **decision**: `../adr/0001-audioworklet-push-contract.md`
 - **完了条件**: behavior-checklist の項目22。**CI では検証不能** — 実機の Safari で
   `pnpm build && pnpm preview --host` を踏むまで done にしない。
+- **2026-07-30(v0.5.1)**: macOS ローカルで `playwright test --project=webkit` を実行。
+  **通った** — `e2e/audio-worklet.spec.ts`(Play を実クリック → `addModule` 成功 →
+  `AudioWorkletNode` 生成 → `AudioContext.state === 'running'`、同一オリジンの失敗
+  レスポンス・console error なし)。import/reload の2本も green、export の2本は
+  blob download が WebKit で不安定なため skip。
+  ただし **Playwright の WebKit は Safari そのものではない**(エンジンビルド。ヘッドレスは
+  無音出力なので「鳴ったか」は assert できない)。上の完了条件はそのまま残す。
 - **status**: in-progress(v0.2.0。AudioWorklet 移行で ISSUE-001 と同時解決)
 
 ### ISSUE-003 — CSP: `new Function` は `unsafe-eval` を要求

@@ -80,6 +80,15 @@ Append over time.
 - **closure condition**: behavior-checklist item 22. **Not verifiable in CI** —
   stays open until a real Safari device is exercised via
   `pnpm build && pnpm preview --host`.
+- **2026-07-30 (v0.5.1)**: ran `playwright test --project=webkit` locally on
+  macOS. **It passed** — `e2e/audio-worklet.spec.ts` (real click on Play →
+  `addModule` resolves → an `AudioWorkletNode` is constructed →
+  `AudioContext.state === 'running'`, with no failed same-origin response and no
+  console error). The import/reload specs are green too; the two export specs
+  skip (blob downloads are unreliable in Playwright WebKit).
+  But **Playwright's WebKit is not Safari** (an engine build; headless output is
+  silent, so "was there sound" cannot be asserted). The closure condition above
+  stays.
 - **status**: in-progress (v0.2.0; resolved together with ISSUE-001 by the
   AudioWorklet migration)
 

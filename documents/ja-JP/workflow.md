@@ -36,9 +36,26 @@ flowchart LR
   logic に Svelte を import しない。命名文法に従う。
 - **Test**: logic 層は Vitest。可能なら origin 出力とのパリティで DSP 忠実性を担保。
   UI は振る舞いチェックリスト(`behavior-checklist.md`)。毎変更で
-  `pnpm check`+`biome`+`test` を green に。
+  `pnpm check`+`biome`+`test` を green に。Playwright に回すものは後述「ランナー2つ」。
 - **Release**: 「dev サーバが動く + 静的ビルド成功」まで。デプロイは引き渡し後。
 
+## ランナー2つの線引き(v0.5.1)
+
+- **logic 層の純関数と state の単体 = Vitest**(`src/**/*.test.ts`、jsdom)。DSP 忠実性は
+  ここで固定する。出力の正準は `generate.parity.test.ts`。
+- **ブラウザでしか壊れない経路 = Playwright**(`e2e/*.spec.ts`): AudioWorklet、blob
+  ダウンロード、file input、リロード、実レイアウト上のポインタ操作。Vitest で書けるものは
+  Vitest に置く。
+- `pnpm test:e2e` は **ビルド版**(`pnpm build && pnpm preview`、base `/formula-lab/`)に
+  対して Chromium で回す。dev サーバ(base `/`)だと Pages でしか出ない worklet URL の
+  不具合を見逃す。
+- WebKit / Firefox は project 定義だけ置き、リリース前にローカルで任意実行
+  (`pnpm exec playwright test --project=webkit`)。CI は Chromium のみ。
+- ブラウザ側に Node とのバイト一致は要求しない。健全性(例外なし / NaN なし / 全ゼロで
+  ない)だけを見る。**ブラウザ側の不一致で `generate.ts` を触ってはいけない**。ADR-0006。
+- ロケータは `data-testid`(play / export-wav / export-png / import-preset / refresh)。
+  文言変更や UI 再設計で無効化されないため。
+
 ## CI
-push で `pnpm install → typecheck → biome ci → test`。ワークフローファイルは導入時に
-追加(テンプレートとして残す)。
+push で `pnpm install → typecheck → biome ci → test`。加えて e2e ジョブ
+(`playwright install --with-deps chromium` をキャッシュして `pnpm test:e2e`)。

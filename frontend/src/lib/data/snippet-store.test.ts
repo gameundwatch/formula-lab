@@ -6,7 +6,7 @@ describe('snippet normalize', () => {
   it('accepts a valid entry, coercing category fallback', () => {
     expect(normalizeImportedSnippet({ label: 'foo', category: 'bogus', insert: 'q*2' })).toEqual({
       label: 'foo',
-      category: 'spectrum', // fallback
+      category: 'spectrum',
       insert: 'q*2',
     })
   })
@@ -39,9 +39,9 @@ describe('snippet import (merge by name)', () => {
   it('accepts a bare array; counts add/update/skip', () => {
     const res = importSnippets(
       JSON.stringify([
-        { label: 'keep', category: 'basic', insert: 'x*2' }, // update
-        { label: 'fresh', category: 'spectrum', insert: 'q' }, // add
-        { label: '1bad', category: 'basic', insert: 'x' }, // skip
+        { label: 'keep', category: 'basic', insert: 'x*2' },
+        { label: 'fresh', category: 'spectrum', insert: 'q' },
+        { label: '1bad', category: 'basic', insert: 'x' },
       ]),
       current,
     )

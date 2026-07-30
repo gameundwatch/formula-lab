@@ -30,10 +30,10 @@ describe('preset serializer', () => {
   it('parseChain keeps canonical, drops invalid, coerces isMuted', () => {
     expect(
       parseChain([
-        { type: 'wave', src: 'a' }, // isMuted missing -> false
-        { type: 'phase', src: 'b', isMuted: 1 }, // truthy -> true
+        { type: 'wave', src: 'a' },
+        { type: 'phase', src: 'b', isMuted: 1 },
         { type: 'filter', src: 'c' }, // pre-v0.4.0 type -> dropped, never remapped
-        { type: 'wave', src: 5 }, // bad src -> dropped
+        { type: 'wave', src: 5 },
         null,
       ]),
     ).toEqual([

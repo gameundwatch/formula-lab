@@ -89,10 +89,10 @@
         <button class="btn icon-btn" title="Base/Chain を JSON に保存" onclick={onSavePreset}><i class="fa-solid fa-download"></i></button>
         <button class="btn icon-btn" title="JSON から読み込み" onclick={() => presetFile.click()}><i class="fa-solid fa-upload"></i></button>
         <button class="btn icon-btn" title="共有URLをコピー" onclick={onSharePreset}><i class="fa-solid fa-link"></i></button>
-        <input bind:this={presetFile} type="file" accept="application/json,.json" style="display:none" onchange={onLoadPreset} />
+        <input bind:this={presetFile} data-testid="import-preset" type="file" accept="application/json,.json" style="display:none" onchange={onLoadPreset} />
         <span class="header-sep"></span>
         <button class="btn icon-btn" title="乱数シードを変更" onclick={() => app.reseed()}><i class="fa-solid fa-dice"></i></button>
-        <button class="btn primary" title="式を再評価" onclick={() => app.persist()}>Refresh ↵</button>
+        <button class="btn primary" data-testid="refresh" title="式を再評価" onclick={() => app.persist()}>Refresh ↵</button>
       </div>
     </div>
   </header>
@@ -139,7 +139,7 @@
             <option value={261.63}>C4</option>
           </select>
         </div>
-        <button class="btn primary" id="play" onclick={() => player.toggle()}
+        <button class="btn primary" id="play" data-testid="play" onclick={() => player.toggle()}
           >{player.isPlaying ? '■ Stop' : '▶ Play'}</button
         >
         {#if player.status}<span class="audio-status">{player.status}</span>{/if}
@@ -148,8 +148,8 @@
     <div class="controls-section export-section">
       <span class="section-title">Export to Serum</span>
       <div class="controls-row">
-        <button class="btn" onclick={onExportWav}>⬇ .wav (Serum)</button>
-        <button class="btn" onclick={onExportPng}>⬇ .png (Serum Image)</button>
+        <button class="btn" data-testid="export-wav" onclick={onExportWav}>⬇ .wav (Serum)</button>
+        <button class="btn" data-testid="export-png" onclick={onExportPng}>⬇ .png (Serum Image)</button>
       </div>
     </div>
   </div>

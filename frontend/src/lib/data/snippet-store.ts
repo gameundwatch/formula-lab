@@ -67,7 +67,6 @@ export function saveSnippets(snippets: Snippet[]): void {
   }
 }
 
-/** Returns null if the entry is invalid. */
 export function normalizeImportedSnippet(s: unknown): Snippet | null {
   if (!s || typeof s !== 'object') return null
   const o = s as Record<string, unknown>
@@ -77,7 +76,7 @@ export function normalizeImportedSnippet(s: unknown): Snippet | null {
   if (!insert.trim()) return null
   const category = (
     SNIPPET_CATEGORIES.includes(o.category as SnippetCategory) ? o.category : 'spectrum'
-  ) as SnippetCategory // fallback
+  ) as SnippetCategory
   const out: Snippet = { label, category, insert }
   if (Array.isArray(o.sel) && o.sel.length === 2 && o.sel.every((n) => Number.isFinite(n))) {
     out.sel = [o.sel[0], o.sel[1]]

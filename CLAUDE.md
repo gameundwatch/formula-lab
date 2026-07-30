@@ -83,7 +83,8 @@ logic/ ・ types/ = 依存ゼロの純粋コア。どの層からでも参照可
 ## 3. 技術スタックと「入れなかったもの」(Tech stack)
 
 採用: **TypeScript(strict)/ Vite(素 Svelte+Vite、SvelteKit ではない)/ Svelte 5(runes)
-/ Tailwind v4 / shadcn-svelte(後述)/ Vitest / Biome / pnpm**。CSR/SPA・静的ホスティング。
+/ Tailwind v4 / shadcn-svelte(後述)/ Vitest / Playwright(E2E、CI は Chromium)/
+Biome / pnpm**。CSR/SPA・静的ホスティング。
 詳細と根拠は `documents/ja-JP/tech-stack.md`。
 
 **意図的に入れていないもの(将来、無駄に足さないこと)**:
@@ -106,9 +107,12 @@ logic/ ・ types/ = 依存ゼロの純粋コア。どの層からでも参照可
 ソロ・長期成長前提。詳細は `documents/ja-JP/workflow.md`。
 - `main` は常時リリース可能。短命トピックブランチ、セルフレビュー(PR必須にしない)。
 - 変更ごとに **`pnpm check`(型)+ `pnpm lint`(Biome)+ `pnpm test`(Vitest)** を green に。
-- push で CI(typecheck/biome/test)を回す想定(ワークフローファイルは導入時に追加)。
+  ブラウザ経路(worklet/ダウンロード/import/リロード)を触ったら **`pnpm test:e2e`** も。
+- push で CI(typecheck/biome/test/e2e)を回す。
 - logic 層は単体テスト、可能なら origin 出力パリティで DSP 忠実性を担保。UI は
   振る舞い(`documents/ja-JP/behavior-checklist.md` の40項目)で確認。
+- **ランナー2つの線引き**: 純関数と state の単体 = Vitest / ブラウザでしか壊れない経路
+  = Playwright(`frontend/e2e/`)。ADR-0006。
 
 ---
 
@@ -124,7 +128,9 @@ logic/ ・ types/ = 依存ゼロの純粋コア。どの層からでも参照可
   設計変更(慎重に)。
   - 注意: 段の **PhaserStage**(`type:'phaser'`)と倍音の **phase**(量)を識別子で区別。
 - **DSP を変えたらパリティテスト**。出力が1bitでも変わる変更は意図的な場合のみ、テストを
-  更新した上で行う。
+  更新した上で行う。**出力の正準は Node 側の `generate.parity.test.ts` のみ** —
+  ブラウザ側(Playwright)は健全性しか見ない。**ブラウザ側の不一致で `generate.ts` を
+  触ってはいけない**(ADR-0006)。
 - **機能追加と再現の区別**。移行は機能を変えていない。新機能は別途、この CLAUDE.md の
   規律下で。
 
@@ -139,9 +145,13 @@ pnpm dev        # 開発サーバ(http://localhost:5173)
 pnpm build      # 本番ビルド(dist/)
 pnpm check      # 型チェック(svelte-check + tsc)
 pnpm test       # Vitest(DSP パリティ含む)
+pnpm test:e2e   # Playwright(Chromium。build + preview を自動起動)
 pnpm lint       # Biome
 pnpm format     # Biome 自動整形
 ```
+
+- WebKit / Firefox は CI に置かず、リリース前にローカルで:
+  `pnpm exec playwright test --project=webkit`(ADR-0006)。
 
 - Node 22 系 / pnpm 10 系で確認済み。
 - 静的ホスティング前提。デプロイは引き渡し後の作業(この CLAUDE.md 下で)。

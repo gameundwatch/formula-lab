@@ -43,9 +43,30 @@ flowchart LR
 - **Test**: Vitest for the logic layer; where feasible, lock DSP fidelity by
   parity against origin output. UI: the behavior checklist
   (`behavior-checklist.md`). Every change: `pnpm check` + `biome` + `test` green.
+  See "Two runners" below for what goes to Playwright instead.
 - **Release**: up to "dev server runs + static build succeeds". Deploy is
   post-handoff.
 
+## Two runners: Vitest and Playwright (v0.5.1)
+
+- **Pure functions of the logic layer, and state units → Vitest** (`src/**/*.test.ts`,
+  jsdom). This is where DSP fidelity is locked; `generate.parity.test.ts` is the
+  canonical output.
+- **Paths that only break in a browser → Playwright** (`e2e/*.spec.ts`):
+  AudioWorklet, blob downloads, file input, a second page load, real pointer
+  layout. A test that could run in Vitest belongs in Vitest.
+- `pnpm test:e2e` runs Chromium against the **built** app (`pnpm build && pnpm
+  preview`, base `/formula-lab/`) — the dev server's base `/` would hide
+  worklet-URL bugs that only appear on Pages.
+- WebKit/Firefox are defined as projects but run locally on demand
+  (`pnpm exec playwright test --project=webkit`), before a release. CI runs
+  Chromium only.
+- The browser is never asked to match Node's bytes — only for sanity (no
+  exception / no NaN / not all zero). **A browser-side mismatch is never a reason
+  to touch `generate.ts`.** ADR-0006.
+- Locators go through `data-testid` (play / export-wav / export-png /
+  import-preset / refresh) so wording and UI redesign do not invalidate them.
+
 ## CI
-On push: `pnpm install → typecheck → biome ci → test`. Add the workflow file when
-adopting CI (kept as a template).
+On push: `pnpm install → typecheck → biome ci → test`, plus a separate e2e job
+(`playwright install --with-deps chromium`, cached, then `pnpm test:e2e`).

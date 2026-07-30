@@ -15,6 +15,7 @@ it stops future developers from re-adding unnecessary dependencies. 日本語版
 | Styling | **Tailwind v4** + CSS-variable theme | utilities + tokens |
 | State | **Svelte built-ins** (`$state`/`$derived`) | no dedicated library |
 | Testing | **Vitest** | logic-layer unit tests; DSP locked by origin-output parity |
+| E2E | **Playwright** (Chromium in CI) | only what breaks in a browser: worklet, downloads, import, reload (ADR-0006) |
 | Lint/format | **Biome** | discipline from day one (.ts; svelte-check for .svelte) |
 | Package manager | **pnpm** | — |
 | Rendering | **CSR/SPA, static hosting** | pure client tool |
@@ -49,4 +50,5 @@ pnpm add -D tailwindcss @tailwindcss/vite
 pnpm dlx shadcn-svelte@latest init      # when doing the visual/theming task
 pnpm add -D @biomejs/biome && pnpm exec biome init
 pnpm add -D vitest @testing-library/svelte jsdom
+pnpm add -D @playwright/test && pnpm exec playwright install chromium
 ```
