@@ -29,9 +29,9 @@ existing term is a design change — do it deliberately.
 | シード | The RNG seed for rand()/rrnd(); the key to reproducibility | seed | Phase1(c) `SEED`; `#reseed` |
 | プリセット | The unit of save/share: `{ name, base, chain }` | Preset | contract Preset; Phase1(f) |
 | プリセット名 | The optional name of a preset | presetName | Phase1(a) `#presetName` |
-| スニペット | A reusable formula fragment insertable via completion: `{ label, category, insert }` | Snippet | Phase1(a) `DEFAULT_SNIPPETS` |
-| スニペット辞典 | The user's collection of snippets (persisted in localStorage) | SnippetDictionary | Phase1(f) `userSnippets` |
-| スニペット分類 | The category enum of a snippet (spectrum / additive, etc.) | SnippetCategory | Phase1 `SNIPPET_CATEGORIES` |
+| スニペット | A reusable formula fragment insertable via completion: `{ label, insert, tags? }` | Snippet | Phase1(a) `DEFAULT_SNIPPETS` |
+| スニペット辞典 | The user's collection of snippets (persisted in localStorage). A management surface only — it never inserts | SnippetDictionary | Phase1(f) `userSnippets` |
+| スニペットタグ | A free label a user puts on a snippet to say what it is *for*. Lowercased identifier (`[a-z][a-z0-9_]*`), several per snippet. Purpose only: a snippet's variable space is derivable from its text and is deliberately not a tag | SnippetTag (`Snippet.tags`) | v0.6.0; ADR-0007 |
 | エディタ | The single editing surface for the currently selected formula; it appears inline in whichever row is expanded | Editor | Phase1(a) `#advLayers`; current `makeEditor` |
 | 編集対象 | Which row is expanded into the Editor (Base or a specific Stage), or nothing at all while a stage is being dragged. Exactly one row is open otherwise — ADR-0003 / ADR-0005 | EditTarget (`{kind:'base'} \| {kind:'stage', i} \| {kind:'none'}`) | Phase1(c) `SEL` |
 | 補完 | The editor's input completion candidates | completion | Phase1(b) `attachAutocomplete` |
@@ -70,6 +70,8 @@ different concept.
 | スキャン | A mode that auto-scans WT Position via an LFO during playback | scan | v0.2.0 | Unused. Its `onScanPos` callback was the only worklet → main channel; removing it made preview communication one-way. See ADR-0001. |
 | Filterステージ / Filter式 | A stage that received the previous waveform as `in` and transformed it; time domain without `q`, FFT-bin domain with it | FilterStage (`type:'filter'`) | v0.4.0 | One term covered two variable spaces, so the row could not say which one it was in — the defect v0.4.0 exists to fix. Split into **WaveStage** and **SpectrumStage**. The serialized value `'filter'` is rejected on load, not remapped. See ADR-0004. |
 | Phaseステージ / Phase式 | A stage that adds φ(p) to each harmonic's phase | PhaserStage (`type:'phaser'`) | v0.4.0 | Renamed to **PhaseStage** (`type:'phase'`). "Phaser" names an established all-pass comb effect, which this is not; with the space names in place, the `Stage` suffix now carries the disambiguation the old spelling was doing. See ADR-0004. |
+| スニペット分類 | The category enum of a snippet: `basic / spectrum / modulator / additive / q-map / phase` | SnippetCategory (`SNIPPET_CATEGORIES`) | v0.6.0 | Replaced by **SnippetTag**. A fixed enum decides the six purposes on the user's behalf, and one of the six was never used by any snippet. The obvious replacement — classifying by the derivable variable space — is rejected in ADR-0007. Old values are dropped on load, not remapped. |
+| スニペット挿入指定 | Where the caret lands, or what gets selected, right after a snippet is inserted | `Snippet.sel` / `Snippet.caret` | v0.6.0 | Removed with the rewrite of `DEFAULT_SNIPPETS`; the offsets were hand-counted per formula. `Completion.caret` survives — function completions (`sin()`) still place the caret inside the parens — but `Completion.sel` had no other producer and went with it. |
 
 ### Operating rules
 - **Append-only.** When new code needs a new concept, register it here before

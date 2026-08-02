@@ -137,14 +137,27 @@ Append over time.
 - Problem: the granularity/naming does not match real use. E.g. `modulator` is
   defined in `SNIPPET_CATEGORIES` but has no entry in `DEFAULT_SNIPPETS` (unused);
   the spectrum / additive / q-map boundaries are fuzzy and hard to search by goal.
-- Direction (draft): redesign the category system from the actual snippet set —
-  tidy naming/granularity, remove-or-repurpose unused categories, reassign
-  existing snippets. Also weigh the UI (modal grouping) and import/export
-  compatibility (how to treat old categories).
-- Blast radius: `snippet-store.ts` (category defs + DEFAULT_SNIPPETS), the
-  SnippetModal grouping, backward compat with existing localStorage / exported JSON.
-- **scope**: content (data) design; outside the h2p reproduction scope (post-handoff).
-- **priority**: low (UX improvement, non-breaking)
+- **Resolution (v0.6.0)**: the system was not redesigned — the **axis was removed**.
+  Categories are replaced by free tags (`Snippet.tags`), because a fixed enum
+  decides the six purposes on the user's behalf and purpose differs per user.
+  Old values are dropped on load rather than remapped (the storage key stays).
+  The seemingly obvious alternative — classifying by the derivable variable
+  space — is rejected in **ADR-0007**.
+- **status**: done (v0.6.0)
+
+### ISSUE-009 — Completion does not filter snippets by variable space
+- Symptom: `refresh()` in `autocomplete.svelte.ts` filters *variables* by the
+  target's `vars` set but lets **snippets through untouched** (its own comment:
+  "functions, consts and snippets remain"). Editing a Wave stage therefore hides
+  `q` from the candidates while still offering a snippet whose body is
+  `min(1,8/q)^.5`. Inserting it is a parse error.
+- The completion popup is the only surface that inserts, so this is the **only
+  place a wrong-space snippet actually bites**.
+- Fix: the space is derivable via `getFormulaSpace`, and "not allowed in Base" is
+  the presence of `in` (ADR-0007). One more condition in the `refresh()` filter.
+- **Why not in v0.6.0**: it is a behaviour change separate from the
+  classification rework; bundling them would make one diff argue two cases.
+- **priority**: low
 - **status**: deferred
 
 ---
