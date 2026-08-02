@@ -31,7 +31,7 @@ class AppState {
 
   private result = $derived.by(() => {
     const base = this.base
-    if (!base?.trim()) return { wt: null as Wavetable | null, err: 'Base式を入力してください' }
+    if (!base?.trim()) return { wt: null as Wavetable | null, err: 'Enter a Base formula' }
     try {
       return {
         wt: generate(base, this.chain, { seed: this.seed, frameCount: this.frameCount }),

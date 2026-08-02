@@ -47,13 +47,11 @@
   <span class="row-lead">
     <span
       class="drag-handle"
-      title="ドラッグ、またはSpace＋矢印キーで並べ替え"
       role="button"
       tabindex="0"
       {@attach sortable.attachHandle}><i class="fa-solid fa-grip-vertical"></i></span>
     <button
       class="summary-badge space-{stage.type}"
-      title="クリックで変数空間を切替(Wave → Spectrum → Phase)"
       onclick={(e) => {
         e.stopPropagation()
         app.cycleStageSpace(i)
@@ -73,14 +71,13 @@
     <button
       class="adv-btn adv-op mute"
       class:on-mute={stage.isMuted}
-      title="Mute(このステージをバイパス)"
       onclick={(e) => {
         e.stopPropagation()
         app.toggleMute(i)
       }}>Mute</button>
     <button
       class="adv-btn adv-del"
-      title="削除"
+      title="Delete"
       onclick={(e) => {
         e.stopPropagation()
         app.removeStage(i)

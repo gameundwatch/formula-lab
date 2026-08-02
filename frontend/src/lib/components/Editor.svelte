@@ -322,15 +322,6 @@
       ></textarea>
     </div>
   </div>
-  {#if isOpen}
-    <div class="fx-hints">
-      <span><kbd>Shift+Alt+F</kbd> 整形</span>
-      <span><kbd>Tab</kbd>/<kbd>Shift+Tab</kbd> インデント</span>
-      <span><kbd>(</kbd> 選択を囲む</span>
-      <span><kbd>Alt</kbd>+ドラッグ 数値調整</span>
-      <span><kbd>Esc</kbd> 抜ける</span>
-    </div>
-  {/if}
 </div>
 
 <AcPopup {ac} oncommit={(idx) => ac.commit(ta, ac.items[idx], onAcCommit)} />

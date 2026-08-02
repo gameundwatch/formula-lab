@@ -71,9 +71,9 @@
     <div class="header-top">
       <div class="header-title">
         <h1>FORMULA <span class="grad">LAB</span></h1>
-        <span class="sub">Spectral / Additive Wavetable Editor · Serum 2 formula互換</span>
+        <span class="sub">Spectral / Additive Wavetable Editor · Serum 2 formula compatible</span>
       </div>
-      <button class="btn" id="snippetsBtn" title="スニペット辞典を開く" onclick={() => (app.showSnippets = true)}><i class="fa-solid fa-book"></i> Snippets</button>
+      <button class="btn" id="snippetsBtn" onclick={() => (app.showSnippets = true)}><i class="fa-solid fa-book"></i> Snippets</button>
     </div>
     <div class="header-bar">
       <input
@@ -86,13 +86,13 @@
         bind:value={app.presetName}
       />
       <div class="header-actions">
-        <button class="btn icon-btn" title="Base/Chain を JSON に保存" onclick={onSavePreset}><i class="fa-solid fa-download"></i></button>
-        <button class="btn icon-btn" title="JSON から読み込み" onclick={() => presetFile.click()}><i class="fa-solid fa-upload"></i></button>
-        <button class="btn icon-btn" title="共有URLをコピー" onclick={onSharePreset}><i class="fa-solid fa-link"></i></button>
-        <input bind:this={presetFile} data-testid="import-preset" type="file" accept="application/json,.json" style="display:none" onchange={onLoadPreset} />
+        <button class="btn icon-btn" title="Save" onclick={onSavePreset}><i class="fa-solid fa-download"></i></button>
+        <button class="btn icon-btn" title="Load" onclick={() => presetFile.click()}><i class="fa-solid fa-upload"></i></button>
+        <button class="btn icon-btn" title="Share" onclick={onSharePreset}><i class="fa-solid fa-link"></i></button>
+        <input bind:this={presetFile} type="file" accept="application/json,.json" style="display:none" onchange={onLoadPreset} />
         <span class="header-sep"></span>
-        <button class="btn icon-btn" title="乱数シードを変更" onclick={() => app.reseed()}><i class="fa-solid fa-dice"></i></button>
-        <button class="btn primary" data-testid="refresh" title="式を再評価" onclick={() => app.persist()}>Refresh ↵</button>
+        <button class="btn icon-btn" title="Reseed" onclick={() => app.reseed()}><i class="fa-solid fa-dice"></i></button>
+        <button class="btn primary" onclick={() => app.persist()}>Refresh ↵</button>
       </div>
     </div>
   </header>
@@ -153,14 +153,6 @@
       </div>
     </div>
   </div>
-
-  <footer>
-    <b style="color:var(--dim)">変数:</b> <code>x</code>(-1..1, 波形位置) <code>w</code>(0..1) <code>y</code>(0..1, フレーム) <code>z</code>(-1..1, フレーム) <code>q</code>(倍音番号 — 含めるとFFT/加算モード) <code>p</code>(倍音番号 — Phase式用) <code>in</code>(入力波形サンプル — Filter式用)<br />
-    <b style="color:var(--dim)">Serum検証済みの共通構文:</b> <code>sin cos tan asin acos atan sinh cosh tanh asinh acosh atanh log2 log10 log(=底10) ln(=底e) exp sqrt abs sign rint min max sum avg pow rand() rrnd() pi e + - * / % ^ &lt; &gt; == != &amp;&amp; || ?:</code><br />
-    <b style="color:var(--dim)">Filter式(Chain):</b> 前段の波形を <code>in</code> として受け取り変形します。<b>q を含めない場合は時間領域</b>(in=サンプル値。例: <code>sin(in*pi)</code>)、<b>q を含めるとFFTビン領域</b>(in=その倍音の振幅。例: <code>(q%8==3)?in:0</code>)。<br />
-    <b style="color:var(--dim)">Phase式(Chain):</b> 前段の各倍音位相に φ(p) を<b>加算</b>します。<code>in</code> はその倍音の既存位相(サイクル, 0..1)を返すため、<code>0-in</code> で位相リセットも表現できます。<b>単位はサイクル(1 = 2π = 360°)</b>。<br />
-    <b style="color:#ffb05c">注意:</b> Serum側のFormula入力欄には文字数上限があります。長い式は .png / .wav エクスポート経由でSerumへ持ち込んでください(本ツール側の式長は無制限)。書き出した .wav はSerum独自の <code>clm</code> チャンク(フレーム長2048)を含むため、Serum 2のオシレータへ直接ドラッグ&ドロップすればウェーブテーブルとして認識されます。
-  </footer>
 </div>
 
 <SnippetModal />

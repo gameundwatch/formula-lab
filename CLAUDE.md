@@ -19,7 +19,9 @@ Formula Lab は HTML プロトタイプから h2p(html-to-project)で移行さ�
   プリセット共有で拡張し、Serum が読める形式(clm 付き `.wav` / Image用 `.png`)で
   書き出す。
 - **利用者**: 公開Webアプリ。Serum 2 ユーザーで数式表現(倍音・加算合成・FFT・位相)に
-  抵抗のない層。ロールは単一。UI は日本語。
+  抵抗のない層。ロールは単一。**UI は英語**(v0.5.0 で日本語を全廃。i18n はやらない —
+  音楽機材で英語以外の表記をする慣例が薄いため。ISSUE-004 は won't-do でクローズ)。
+  開発ドキュメント(このファイル・`documents/ja-JP/`・`README.md`)は日本語のまま。
 
 ### 開発の優先順位(何を守り、何を犠牲にするか)
 1. **DSP 忠実性が最優先**。生成波形/スペクトル/位相/エクスポートバイトが Serum 互換で
@@ -164,8 +166,9 @@ pnpm format     # Biome 自動整形
 - **ISSUE-002(high)**: Safari で試聴が無音(WebKit の ScriptProcessorNode 不安定)。
   Chrome系は動作。**AudioWorklet 化**で ISSUE-001(高速スクラブ時の途切れ)と同時解決。
   音エンジンは `src/lib/data/player.ts` に隔離済みで差し替えやすい。
-- i18n(現状 日本語ハードコード、外部化は readiness まで)、CDN セルフホスト、
-  Zod 化、レスポンシブ、スニペット分類の再設計 も同ファイル参照。
+- CDN セルフホスト、Zod 化、レスポンシブ、スニペット分類の再設計 も同ファイル参照。
+  (i18n = ISSUE-004 は v0.5.0 で won't-do クローズ。UI は英語ベタ書きで、翻訳カタログも
+  言語切替も作らない。混入は `lint.yml` の "No Japanese in shipped UI" が止める)
 
 ---
 

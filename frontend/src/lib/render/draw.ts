@@ -170,7 +170,7 @@ export function drawPhase(
     g.fillStyle = '#5b5673'
     g.font = '11px JetBrains Mono'
     g.textAlign = 'center'
-    g.fillText('— Phaseステージがありません(全倍音サイン整列)—', W / 2, H / 2)
+    g.fillText('— No Phase stage —', W / 2, H / 2)
     return ''
   }
   const SHOW = showBins
