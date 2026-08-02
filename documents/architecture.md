@@ -122,14 +122,11 @@ classDiagram
   }
   class Snippet {
     +string label
-    +SnippetCategory category
     +string insert
-    +int[2] sel?
-    +int caret?
+    +string[] tags?
   }
   Preset "1" *-- "0..*" Stage : chain (ordered)
   Stage --> StageType
-  Snippet --> SnippetCategory
 ```
 
 The internal Stage is already canonical (`type:'filter'|'phaser'`, `isMuted`),

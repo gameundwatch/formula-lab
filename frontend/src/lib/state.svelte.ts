@@ -28,6 +28,7 @@ class AppState {
   // snippet dictionary
   snippets = $state<Snippet[]>([])
   showSnippets = $state(false)
+  snippetDraft = $state('')
 
   private result = $derived.by(() => {
     const base = this.base

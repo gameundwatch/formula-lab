@@ -13,24 +13,11 @@ export interface Preset {
   chain: Stage[]
 }
 
-export type SnippetCategory = 'basic' | 'spectrum' | 'modulator' | 'additive' | 'q-map' | 'phase'
-
-/** Display order. */
-export const SNIPPET_CATEGORIES: SnippetCategory[] = [
-  'basic',
-  'spectrum',
-  'modulator',
-  'additive',
-  'q-map',
-  'phase',
-]
-
 export interface Snippet {
   label: string
-  category: SnippetCategory
   insert: string
-  sel?: [number, number]
-  caret?: number
+  /** An empty array and `undefined` mean the same thing: no tags. */
+  tags?: string[]
 }
 
 export type Frame = Float32Array
