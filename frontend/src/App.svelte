@@ -89,10 +89,17 @@
         <button class="btn icon-btn" title="Save" onclick={onSavePreset}><i class="fa-solid fa-download"></i></button>
         <button class="btn icon-btn" title="Load" onclick={() => presetFile.click()}><i class="fa-solid fa-upload"></i></button>
         <button class="btn icon-btn" title="Share" onclick={onSharePreset}><i class="fa-solid fa-link"></i></button>
-        <input bind:this={presetFile} type="file" accept="application/json,.json" style="display:none" onchange={onLoadPreset} />
+        <input
+          bind:this={presetFile}
+          type="file"
+          accept="application/json,.json"
+          style="display:none"
+          data-testid="import-preset"
+          onchange={onLoadPreset}
+        />
         <span class="header-sep"></span>
         <button class="btn icon-btn" title="Reseed" onclick={() => app.reseed()}><i class="fa-solid fa-dice"></i></button>
-        <button class="btn primary" onclick={() => app.persist()}>Refresh ↵</button>
+        <button class="btn primary" data-testid="refresh" onclick={() => app.persist()}>Refresh ↵</button>
       </div>
     </div>
   </header>
