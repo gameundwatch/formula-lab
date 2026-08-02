@@ -108,8 +108,11 @@ Append over time.
   dropped Japanese entirely and **hardcodes English** — no catalog, no `t()`
   (with one language, indirection is all it would add). The five footer help
   lines were removed outright: the people who use this tool already know that
-  material. Regressions are caught by "No Japanese in shipped UI" in
-  `.github/workflows/lint.yml`.
+  material. `frontend/src` is English throughout — UI strings and comments
+  alike — as a convention, with no CI check behind it. v0.5.0 added a grep for
+  Japanese codepoints; v0.6.0 removed it. Once the UI was English there was
+  little regression left to watch for, and the grep could not tell a UI string
+  from a comment, so it policed the source rather than the shipped UI it named.
 - **Left as future work**: Reference dock / English README → `roadmaps/unassigned.md`
 - **status**: done (v0.5.0)
 
