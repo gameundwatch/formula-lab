@@ -1244,19 +1244,57 @@ input[type="range"] {
     color: var(--vio);
     font-weight: 600;
 }
-.snip-cat-group {
-    margin-bottom: 14px;
-}
-.snip-cat-head {
-    font-family: var(--body);
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+.snip-row-tags {
+    font-family: var(--mono);
+    font-size: 10.5px;
     color: var(--faint);
-    margin-bottom: 6px;
-    padding-bottom: 4px;
+}
+.snip-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.snip-filter {
+    margin-bottom: 12px;
+    padding-bottom: 12px;
     border-bottom: 1px solid var(--line);
+}
+.snip-chip {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+    background: var(--inset);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px 10px;
+    cursor: pointer;
+}
+.snip-chip:hover {
+    color: var(--vio);
+    border-color: var(--vio);
+}
+.snip-chip.on {
+    color: #fff;
+    background: var(--vio);
+    border-color: var(--vio);
+}
+.snip-confirm {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: #3a2a16;
+    border: 1px solid #b8862f;
+    color: #f2d59a;
+    font-size: 12px;
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin-bottom: 12px;
+}
+.snip-confirm-actions {
+    display: flex;
+    gap: 8px;
+    flex: 0 0 auto;
 }
 .snip-code {
     flex: 1;

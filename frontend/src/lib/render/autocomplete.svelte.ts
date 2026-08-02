@@ -72,20 +72,10 @@ export class Autocomplete {
     const c = ta.selectionStart
     const before = ta.value.slice(0, c - this.word.length)
     const after = ta.value.slice(c)
-    const base = before.length
-    let s: number
-    let en: number
-    if (item.sel) {
-      s = base + item.sel[0]
-      en = base + item.sel[0] + item.sel[1]
-    } else if (item.caret != null) {
-      s = en = base + item.caret
-    } else {
-      s = en = base + item.insert.length
-    }
+    const c2 = before.length + (item.caret ?? item.insert.length)
     this.open = false
     ta.value = before + item.insert + after
-    ta.setSelectionRange(s, en)
+    ta.setSelectionRange(c2, c2)
     onCommit()
   }
 

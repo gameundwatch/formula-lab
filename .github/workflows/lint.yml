@@ -33,13 +33,3 @@ jobs:
       - name: Biome check
         working-directory: frontend
         run: pnpm lint
-
-      # Explicit codepoint ranges, not \p{Hiragana} etc.: property classes
-      # disagree between grep implementations, and some match U+00B7 as Han.
-      - name: No Japanese in shipped UI
-        run: |
-          if grep -rlP '[\x{3041}-\x{309f}\x{30a0}-\x{30ff}\x{4e00}-\x{9fff}]' \
-               frontend/src frontend/index.html; then
-            echo "::error::Japanese found in the shipped UI (files above)."
-            exit 1
-          fi

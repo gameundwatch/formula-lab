@@ -180,6 +180,16 @@
       edReplaceAll(formatFormula(unformatFormula(ta.value)))
       return
     }
+    // Shift+Alt+S: register the selection as a snippet
+    if (e.altKey && e.shiftKey && e.code === 'KeyS') {
+      e.preventDefault()
+      const sel = ta.value.slice(ta.selectionStart, ta.selectionEnd).trim()
+      if (!sel) return // no surface announces this key, so a misfire stays silent
+      // the open editor has reflowed the text; a snippet stores the folded form
+      app.snippetDraft = unformatFormula(sel)
+      app.showSnippets = true
+      return
+    }
     // Tab / Shift+Tab: indent / outdent
     if (e.key === 'Tab') {
       e.preventDefault()

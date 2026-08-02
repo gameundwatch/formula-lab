@@ -118,14 +118,11 @@ classDiagram
   }
   class Snippet {
     +string label
-    +SnippetCategory category
     +string insert
-    +int[2] sel?
-    +int caret?
+    +string[] tags?
   }
   Preset "1" *-- "0..*" Stage : chain(順序あり)
   Stage --> StageType
-  Snippet --> SnippetCategory
 ```
 
 内部の Stage も正準形(`type:'filter'|'phaser'`, `isMuted`)で、シリアライズ形と一致。

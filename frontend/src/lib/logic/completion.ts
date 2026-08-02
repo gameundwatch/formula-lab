@@ -9,7 +9,6 @@ export interface Completion {
   desc: string
   insert: string
   caret?: number
-  sel?: [number, number]
 }
 
 // variables shown in completion (order is significant)
@@ -72,10 +71,8 @@ export function snippetCompletions(snippets: Snippet[]): Completion[] {
   return snippets.map((s) => ({
     label: s.label,
     kind: 'snip' as const,
-    desc: s.category || 'snippet',
+    desc: s.tags?.join(' ') || 'snippet',
     insert: s.insert,
-    sel: s.sel,
-    caret: s.caret,
   }))
 }
 

@@ -1,47 +1,50 @@
-import { SNIPPET_CATEGORIES, type Snippet, type SnippetCategory } from '$lib/types'
+import type { Snippet } from '$lib/types'
 
+// Bumping this to .v2 would strand every snippet a user wrote by hand.
 export const SNIP_STORE_KEY = 'formulaLab.userSnippets.v1'
-export { SNIPPET_CATEGORIES } from '$lib/types'
 
+export const TAG_RE = /^[A-Za-z][A-Za-z0-9_]*$/
+export const TAG_MAX_LENGTH = 32
+export const TAGS_PER_SNIPPET = 8
+
+// Tags state a purpose. The variable space is derivable from the text and is
+// deliberately not one of them. These strings ship in the UI, so English only.
 export const DEFAULT_SNIPPETS: Snippet[] = [
-  // basic: non-q waveform generators (time-domain, x-based)
-  { label: 'tri', category: 'basic', insert: '1-2*abs(x)' },
-  { label: 'square', category: 'basic', insert: '(x>0)?1:-1' },
-  { label: 'fm', category: 'basic', insert: 'sin(pi*x+2*sin(pi*x))', sel: [10, 1] },
-  { label: 'fm_ratio', category: 'basic', insert: 'sin(pi*x+3*sin(pi*2*x))', sel: [12, 1] },
-  { label: 'pd_soft', category: 'basic', insert: 'sin(pi*sign(x)*abs(x)^.5)', sel: [22, 2] },
-  { label: 'pd_hard', category: 'basic', insert: 'sin(pi*sign(x)*abs(x)^2)', sel: [22, 1] },
-  // spectrum: q-based waveform generators
-  {
-    label: 'pccloud',
-    category: 'spectrum',
-    insert: 'max(0,cos((12*log2(q)-0)*pi/6))^8',
-    sel: [22, 1],
-  },
-  { label: 'sub', category: 'spectrum', insert: '(q==1)+(q==2)*.7', caret: 16 },
-  { label: 'spike_rand', category: 'spectrum', insert: '(abs(rand())>.66)*.9', sel: [14, 3] },
+  { label: 'tri', insert: '1-2*abs(x)', tags: ['osc'] },
+  { label: 'square', insert: '(x>0)?1:-1', tags: ['osc'] },
+  { label: 'pwm', insert: '(x>z)?1:-1', tags: ['osc', 'motion'] },
+  { label: 'fold', insert: 'sin(2*pi*x*(1+3*y))', tags: ['osc', 'motion'] },
+  { label: 'fm', insert: 'sin(pi*x+2*sin(pi*x))', tags: ['osc', 'fm'] },
+  { label: 'fm_ratio', insert: 'sin(pi*x+3*sin(pi*2*x))', tags: ['osc', 'fm'] },
+  { label: 'pd_soft', insert: 'sin(pi*sign(x)*abs(x)^.5)', tags: ['osc', 'phase_distortion'] },
+  { label: 'pd_hard', insert: 'sin(pi*sign(x)*abs(x)^2)', tags: ['osc', 'phase_distortion'] },
+  { label: 'saw_series', insert: '1/q', tags: ['harmonic'] },
+  { label: 'odd_only', insert: '(q%2)/q', tags: ['harmonic'] },
+  { label: 'sub', insert: '(q==1)+(q==2)*.7', tags: ['harmonic'] },
+  { label: 'spike_rand', insert: '(abs(rand())>.66)*.9', tags: ['harmonic', 'random'] },
   {
     label: 'spike_scale',
-    category: 'spectrum',
     insert: 'max(0,cos((12*log2(q)-round(12*log2(q)))*pi))^4',
-    sel: [46, 1],
+    tags: ['harmonic', 'tuning'],
   },
-  // additive: q-based spectral shaping (multiply/divide factor)
-  { label: 'tilt', category: 'additive', insert: 'min(1,8/q)^.5', sel: [6, 1] },
-  { label: 'mod_sin', category: 'additive', insert: '(.6+.4*sin(2*pi*y+q))' },
-  { label: 'lpf', category: 'additive', insert: '1/(1+(q/(8+z*120))^2)', sel: [8, 1] },
-  { label: 'hpf', category: 'additive', insert: '1-1/(1+(q/(8+z*120))^2)', sel: [10, 1] },
-  { label: 'formant', category: 'additive', insert: '1/(1+((q-32)/3)^2)', sel: [8, 2] },
+  {
+    label: 'pccloud',
+    insert: 'max(0,cos((12*log2(q)-0)*pi/6))^8',
+    tags: ['harmonic', 'tuning'],
+  },
+  { label: 'tilt', insert: 'min(1,8/q)^.5', tags: ['additive'] },
+  { label: 'mod_sin', insert: '(.6+.4*sin(2*pi*y+q))', tags: ['additive', 'motion'] },
+  { label: 'lpf', insert: '1/(1+(q/(8+z*120))^2)', tags: ['filter', 'motion'] },
+  { label: 'hpf', insert: '1-1/(1+(q/(8+z*120))^2)', tags: ['filter', 'motion'] },
+  { label: 'formant', insert: '1/(1+((q-32)/3)^2)', tags: ['filter', 'formant'] },
   {
     label: 'growl',
-    category: 'additive',
     insert: '1/(1+((q-(3+2*sin(2*pi*y)))/1.5)^2)+.7/(1+((q-(7+3*sin(2*pi*y+1)))/2)^2)',
+    tags: ['filter', 'formant', 'motion'],
   },
-  // q-map: remap q to another q
-  { label: 'pitch_shift', category: 'q-map', insert: '(q-round(12*y))', sel: [9, 2] },
-  { label: 'pitch_widener', category: 'q-map', insert: '((q-1)*3+1)', sel: [8, 1] },
-  // phase: p-based phase shaping, in cycles (1 = 2π = 360°, matches Serum's p)
-  { label: 'disperse', category: 'phase', insert: '.008*p^2', sel: [1, 3] },
+  { label: 'pitch_shift', insert: '(q-round(12*y))', tags: ['pitch', 'motion'] },
+  { label: 'pitch_widener', insert: '((q-1)*3+1)', tags: ['pitch'] },
+  { label: 'disperse', insert: '.008*p^2', tags: ['dispersion'] },
 ]
 
 export function loadSnippets(): Snippet[] {
@@ -67,6 +70,22 @@ export function saveSnippets(snippets: Snippet[]): void {
   }
 }
 
+/**
+ * Drops what it cannot accept — a malformed tag, and everything past the eighth
+ * — rather than rejecting the snippet that carries it.
+ */
+export function normalizeTags(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return []
+  const out: string[] = []
+  for (const t of raw) {
+    if (typeof t !== 'string' || t.length > TAG_MAX_LENGTH || !TAG_RE.test(t)) continue
+    const tag = t.toLowerCase()
+    if (!out.includes(tag)) out.push(tag)
+    if (out.length === TAGS_PER_SNIPPET) break
+  }
+  return out
+}
+
 export function normalizeImportedSnippet(s: unknown): Snippet | null {
   if (!s || typeof s !== 'object') return null
   const o = s as Record<string, unknown>
@@ -74,14 +93,9 @@ export function normalizeImportedSnippet(s: unknown): Snippet | null {
   const insert = typeof o.insert === 'string' ? o.insert : ''
   if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(label)) return null // must be a typable identifier
   if (!insert.trim()) return null
-  const category = (
-    SNIPPET_CATEGORIES.includes(o.category as SnippetCategory) ? o.category : 'spectrum'
-  ) as SnippetCategory
-  const out: Snippet = { label, category, insert }
-  if (Array.isArray(o.sel) && o.sel.length === 2 && o.sel.every((n) => Number.isFinite(n))) {
-    out.sel = [o.sel[0], o.sel[1]]
-  }
-  if (Number.isFinite(o.caret)) out.caret = o.caret as number
+  const out: Snippet = { label, insert }
+  const tags = normalizeTags(o.tags)
+  if (tags.length) out.tags = tags
   return out
 }
 
@@ -151,10 +165,11 @@ export function importSnippets(text: string, current: Snippet[]): ImportResult {
 
 export function exportSnippetsJson(snippets: Snippet[]): string {
   const clean = snippets.map((s) => {
-    const o: Snippet = { label: s.label, category: s.category || 'spectrum', insert: s.insert }
-    if (Array.isArray(s.sel)) o.sel = s.sel
-    if (s.caret != null) o.caret = s.caret
+    const o: Snippet = { label: s.label, insert: s.insert }
+    if (s.tags?.length) o.tags = s.tags.slice()
     return o
   })
-  return JSON.stringify({ format: 'formula-lab.snippets', version: 1, snippets: clean }, null, 2)
+  // Nothing reads `version` back — it is here as the place to branch from when
+  // the shape one day breaks in a way field-by-field reading cannot absorb.
+  return JSON.stringify({ format: 'formula-lab.snippets', version: 2, snippets: clean }, null, 2)
 }
