@@ -25,3 +25,9 @@ dist-ssr
 
 # built AudioWorklet bundle (vite.worklet.config.ts; see prebuild/predev)
 public/wavetable-processor.js
+
+# Playwright
+test-results
+playwright-report
+blob-report
+.playwright

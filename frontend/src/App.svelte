@@ -89,10 +89,17 @@
         <button class="btn icon-btn" title="Save" onclick={onSavePreset}><i class="fa-solid fa-download"></i></button>
         <button class="btn icon-btn" title="Load" onclick={() => presetFile.click()}><i class="fa-solid fa-upload"></i></button>
         <button class="btn icon-btn" title="Share" onclick={onSharePreset}><i class="fa-solid fa-link"></i></button>
-        <input bind:this={presetFile} type="file" accept="application/json,.json" style="display:none" onchange={onLoadPreset} />
+        <input
+          bind:this={presetFile}
+          type="file"
+          accept="application/json,.json"
+          style="display:none"
+          data-testid="import-preset"
+          onchange={onLoadPreset}
+        />
         <span class="header-sep"></span>
         <button class="btn icon-btn" title="Reseed" onclick={() => app.reseed()}><i class="fa-solid fa-dice"></i></button>
-        <button class="btn primary" onclick={() => app.persist()}>Refresh ↵</button>
+        <button class="btn primary" data-testid="refresh" onclick={() => app.persist()}>Refresh ↵</button>
       </div>
     </div>
   </header>
@@ -139,7 +146,7 @@
             <option value={261.63}>C4</option>
           </select>
         </div>
-        <button class="btn primary" id="play" onclick={() => player.toggle()}
+        <button class="btn primary" id="play" data-testid="play" onclick={() => player.toggle()}
           >{player.isPlaying ? '■ Stop' : '▶ Play'}</button
         >
         {#if player.status}<span class="audio-status">{player.status}</span>{/if}
@@ -148,8 +155,8 @@
     <div class="controls-section export-section">
       <span class="section-title">Export to Serum</span>
       <div class="controls-row">
-        <button class="btn" onclick={onExportWav}>⬇ .wav (Serum)</button>
-        <button class="btn" onclick={onExportPng}>⬇ .png (Serum Image)</button>
+        <button class="btn" data-testid="export-wav" onclick={onExportWav}>⬇ .wav (Serum)</button>
+        <button class="btn" data-testid="export-png" onclick={onExportPng}>⬇ .png (Serum Image)</button>
       </div>
     </div>
   </div>

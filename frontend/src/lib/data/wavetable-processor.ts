@@ -23,7 +23,7 @@ class WavetableProcessor extends AudioWorkletProcessor {
 
   static get parameterDescriptors() {
     return [
-      // k-rate: one value per block, matching how the UI drives them
+      // one value per block is enough — the UI only moves these between blocks
       { name: 'pos', defaultValue: 0, minValue: 0, maxValue: 255, automationRate: 'k-rate' },
       {
         name: 'freqHz',

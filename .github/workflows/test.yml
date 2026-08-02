@@ -1,7 +1,8 @@
 name: Test
 
-# Vitest (incl. DSP parity) + production build verification.
-# Runs during PRs (and on main after merge).
+# Vitest (incl. DSP parity) + production build verification, and Playwright
+# (Chromium only — see roadmaps/v0.5.1.md §5) for the paths that only break in a
+# browser. Runs during PRs (and on main after merge).
 on:
   pull_request:
     branches: [main]
@@ -37,3 +38,38 @@ jobs:
       - name: Build verification
         working-directory: frontend
         run: pnpm build
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Install
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+      # The browser binary is ~150MB; keyed on the lockfile so it re-downloads
+      # only when @playwright/test moves.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('frontend/pnpm-lock.yaml') }}
+      - name: Install Chromium
+        working-directory: frontend
+        run: pnpm exec playwright install --with-deps chromium
+      # webServer runs `pnpm build && pnpm preview` (base = /formula-lab/).
+      - name: E2E (Playwright, Chromium)
+        working-directory: frontend
+        run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: frontend/playwright-report
+          retention-days: 7

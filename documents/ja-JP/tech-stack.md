@@ -14,6 +14,7 @@
 | スタイル | **Tailwind v4** + CSS変数テーマ | ユーティリティ + トークン |
 | 状態 | **Svelte built-ins**(`$state`/`$derived`) | 専用ライブラリなし |
 | テスト | **Vitest** | logic 層の単体テスト。DSP は origin 出力パリティで固定 |
+| E2E | **Playwright**(CI は Chromium) | ブラウザでしか壊れない経路のみ: worklet・ダウンロード・import・リロード(ADR-0006) |
 | Lint/Format | **Biome** | 初日から規律(.ts 担当。.svelte は svelte-check) |
 | パッケージ管理 | **pnpm** | — |
 | レンダリング | **CSR/SPA・静的ホスティング** | 純クライアントツール |
@@ -44,4 +45,5 @@ pnpm add -D tailwindcss @tailwindcss/vite
 pnpm dlx shadcn-svelte@latest init      # 見た目変更タスク時に
 pnpm add -D @biomejs/biome && pnpm exec biome init
 pnpm add -D vitest @testing-library/svelte jsdom
+pnpm add -D @playwright/test && pnpm exec playwright install chromium
 ```

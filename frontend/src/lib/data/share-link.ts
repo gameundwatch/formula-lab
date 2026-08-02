@@ -21,7 +21,6 @@ export function encodePresetToHash(preset: Preset): string {
   return b64urlEncode(presetToCompactJson(preset))
 }
 
-/** Returns null if the hash carries no preset, or a malformed one. */
 export function parsePresetFromHash(hash: string = location.hash): Preset | null {
   const m = /[#&]p=([^&]+)/.exec(hash)
   if (!m) return null

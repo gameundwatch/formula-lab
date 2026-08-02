@@ -47,7 +47,6 @@ export function presetToCompactJson(preset: Preset): string {
   return JSON.stringify(toPayload(preset))
 }
 
-/** Returns null if the text is not a valid preset. */
 export function parsePreset(text: string): Preset | null {
   let data: unknown
   try {
@@ -66,7 +65,6 @@ export function parsePreset(text: string): Preset | null {
   }
 }
 
-// ---- working-state persistence ----
 export function saveWorkingState(base: string, chain: Stage[]): void {
   try {
     localStorage.setItem(

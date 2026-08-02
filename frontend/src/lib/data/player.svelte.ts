@@ -60,7 +60,7 @@ export class WavetablePlayer {
   }
 
   private resumeInGesture(ac: AudioContext): void {
-    // silent 1-frame buffer kick — unlocks WebKit audio where resume() alone won't
+    // WebKit will not unlock on resume() alone; it needs a buffer actually played
     try {
       const kick = ac.createBufferSource()
       kick.buffer = ac.createBuffer(1, 1, ac.sampleRate)

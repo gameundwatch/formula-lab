@@ -3,7 +3,7 @@
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["src/**/*.ts", "src/**/*.json", "*.ts", "*.json", "!**/*.svelte"]
+    "includes": ["src/**/*.ts", "src/**/*.json", "e2e/**/*.ts", "*.ts", "*.json", "!**/*.svelte"]
   },
   "formatter": {
     "enabled": true,
