@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "lexicon": {
+      "commit": "2137d97ddc303f0de9b9c48b9016caa50630f53f",
+      "computedHash": "55e6eac20efd84c3549123a1fb18a4b7ecaf945380a0331e06ec2d0466363538",
+      "skillPath": "skills/lexicon/SKILL.md",
+      "source": "gameundwatch/lexicon",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
