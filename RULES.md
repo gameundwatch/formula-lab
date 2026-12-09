@@ -41,6 +41,7 @@
 - [ ] ルートのディレクトリはmainブランチを維持し、ブランチを切ったものには該当worktreeディレクトリで作業をする
 - [ ] worktree配置先はリポジトリの配置ディレクトリと同じ階層に、並列で配置
 - [ ] マージしたら、そのブランチの worktree とブランチを消す
+- [ ] ブランチの上流(upstream)を `origin/main` にしない。作成は `git worktree add --no-track -b <branch> <path> origin/main` で行い、上流は push するときに同名のリモートブランチへ張る(`git push -u origin <branch>`)
 
 ### remote
 - [ ] pushは原則しない。指示がある場合は行ってよい
