@@ -107,7 +107,8 @@ Biome / pnpm**。CSR/SPA・静的ホスティング。
 ## 4. 開発ワークフロー(Workflow)
 
 ソロ・長期成長前提。詳細は `docs/ja-JP/workflow.md`。
-- `main` は常時リリース可能。短命トピックブランチ、セルフレビュー(PR必須にしない)。
+- `main` は常時リリース可能で、直接コミットしない。変更は種別付きのブランチ
+  (`RULES.md`「Git」)、セルフレビュー(PR必須にしない)。
 - 変更ごとに **`pnpm check`(型)+ `pnpm lint`(Biome)+ `pnpm test`(Vitest)** を green に。
   ブラウザ経路(worklet/ダウンロード/import/リロード)を触ったら **`pnpm test:e2e`** も。
 - push で CI(typecheck/biome/test/e2e)を回す。
