@@ -51,7 +51,8 @@ Append over time.
   only; the Worker (#2) and scrub throttling (#3) are explicitly out of scope.
 - **closure condition**: behavior-checklist item 41 (no dropout while Alt+dragging
   a number during playback).
-- **status**: in-progress (v0.2.0)
+- **2026-12-09**: item 41 recorded as manually verified by the user (verification date unknown).
+- **status**: done (v0.2.0)
 
 ---
 
@@ -89,7 +90,9 @@ Append over time.
   But **Playwright's WebKit is not Safari** (an engine build; headless output is
   silent, so "was there sound" cannot be asserted). The closure condition above
   stays.
-- **status**: in-progress (v0.2.0; resolved together with ISSUE-001 by the
+- **2026-12-09**: item 22 recorded as verified by the user on a real Safari device
+  (verification date unknown).
+- **status**: done (v0.2.0; resolved together with ISSUE-001 by the
   AudioWorklet migration)
 
 ### ISSUE-003 — CSP: `new Function` requires `unsafe-eval`

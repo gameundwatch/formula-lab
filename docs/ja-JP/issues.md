@@ -40,7 +40,8 @@
 - **decision**: `../adr/0001-audioworklet-push-contract.md`(v0.2.0 で fix#1 のみ着手。
   fix#2 の Worker 化・fix#3 のスロットルは含めない)
 - **完了条件**: behavior-checklist の項目41(再生中の Alt+ドラッグで音が途切れない)。
-- **status**: in-progress(v0.2.0)
+- **2026-12-09**: 項目41 をユーザーが手で確認済みと記録(確認した日は不明)。
+- **status**: done(v0.2.0)
 
 ---
 
@@ -73,7 +74,8 @@
   blob download が WebKit で不安定なため skip。
   ただし **Playwright の WebKit は Safari そのものではない**(エンジンビルド。ヘッドレスは
   無音出力なので「鳴ったか」は assert できない)。上の完了条件はそのまま残す。
-- **status**: in-progress(v0.2.0。AudioWorklet 移行で ISSUE-001 と同時解決)
+- **2026-12-09**: 項目22 を実機の Safari でユーザーが確認済みと記録(確認した日は不明)。
+- **status**: done(v0.2.0。AudioWorklet 移行で ISSUE-001 と同時解決)
 
 ### ISSUE-003 — CSP: `new Function` は `unsafe-eval` を要求
 - 数式は codegen(`new Function`)で評価。高速だが公開Web で CSP `script-src 'unsafe-eval'`
