@@ -11,10 +11,46 @@
 - ...
 ```
 
+## Git
 
-## version
+### branch
+- [ ] `main` は常にリリース可能に保ち、`main` に直接コミットしない。変更はすべてブランチに切り、マージで `main` に入れる
+- [ ] コードとドキュメントの変更を同じブランチに混ぜない。feature/ に応じて変わった内容をマージ後、変更に応じて docs/ を更新
+- [ ] ブランチは最新の `main` から切り、`<種別>/<name-of-target>` と名付ける
+  - `v0.0.0`のようには付けない
+  - コード・CI は `feature/<verb-object>`
+  - ドキュメントの変更は `docs/<verb-object>`
+  - マージしたブランチの修正は`hotfix/<fix-in-verb-object>`
+  - どれも当てはまらない設定など`chore/<verb-object>`
 
-- [ ] commitメッセージは `<Verb>: <Target> \n <Description>` の形式に従う
+### commit
+- [ ] コミットメッセージは `<Verb>: <Target> \n <Description>` の形式に従う
+- [ ] コミットは最小限の複雑さに分け、無関係な変更を1コミットに混ぜない
+- [ ] ステージはパスを明示する。`git add -A` / `git add .` を使わない
+- [ ] コードを変えたコミットの前に以下のテストやリントを通す
+  1. `pnpm check`
+  2. `pnpm lint`
+  3. `pnpm test`
+  4. `pnpm test:e2e` (ブラウザ経路に触れた場合)
+- [ ] 秘密情報(`.env`、`settings.local.json` など)をコミットせず、`.gitignore`で弾く
+- [ ] 履歴の書き換え(rebase / amend / reset / force push)は push 前のコミットに限る
+- [ ] エージェントは作業の区切りでコミットしてよい。
+
+### worktree
+- [ ] 並列作業を可能にするため、ブランチを切った場合には独立したworktreeを作成する
+- [ ] ルートのディレクトリはmainブランチを維持し、ブランチを切ったものには該当worktreeディレクトリで作業をする
+- [ ] worktree配置先はリポジトリの配置ディレクトリと同じ階層に、並列で配置
+- [ ] マージしたら、そのブランチの worktree とブランチを消す
+
+### remote
+- [ ] pushは原則しない。指示がある場合は行ってよい
+
+### tag
+- [ ] タグはGitHub Actionsでの自動化でしか原則触らない
+- [ ] リリースの版はタグ `vX.Y.Z` で管理する
+
+### release
+- [ ] ReleaseもGitHub Actionsでの自動化でしか原則触らない
 
 ## UI
 
