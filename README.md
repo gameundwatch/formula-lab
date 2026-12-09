@@ -2,12 +2,12 @@
 
 **Serum 2 のための数式ウェーブテーブル・エディタ。** Serum 内蔵の Formula 入力を拡張し、
 上限のない編集面・シンタックスハイライト/整形/補完/数値スクラブ・波形/スペクトル/位相/
-3D俯瞰の可視化・Web Audio 試聴・Filter/Phaser の段積み・スニペット辞典・プリセット共有を
+3D俯瞰の可視化・Web Audio 試聴・Wave/Spectrum/Phase の段積み・スニペット辞典・プリセット共有を
 備え、Serum が読める形式(clm 付き `.wav` / Image用 `.png`)で書き出す。
 
 ## 特徴
 
-- **数式で波形設計** — Serum 互換の式で Base 波形と Chain(Filter/Phaser)を記述
+- **数式で波形設計** — Serum 互換の式で Base 波形と Chain(Wave/Spectrum/Phase)を記述
 - **専用エディタ** — ハイライト / 整形(Shift+Alt+F)/ 補完 / Alt+ドラッグ数値スクラブ /
   括弧マッチ / 選択を括弧で囲む / 自動インデント
 - **可視化** — 現フレーム波形・スペクトル(chroma)・位相・全フレーム3D俯瞰
@@ -54,9 +54,6 @@ formula-lab/
 
 ## 既知の制約
 
-- ~~**Safari では試聴音が出ない**(WebKit の ScriptProcessorNode 由来)。Chrome / Chromium
-  系で動作。将来 AudioWorklet 化で解決予定(`docs/ja-JP/issues.md` ISSUE-002)。~~
-    -> v0.1.0にて修正
 - UI は英語(v0.5.0 で日本語を全廃)。デスクトップ前提レイアウト。
 
 ## 開発

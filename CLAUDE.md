@@ -114,7 +114,7 @@ Biome / pnpm**。CSR/SPA・静的ホスティング。
 - **版は SemVer 2.0.0**。公開 API の宣言と上げ方は `docs/ja-JP/workflow.md`
   「バージョニング」、仕様の原文は `docs/semver.md`。
 - logic 層は単体テスト、可能なら origin 出力パリティで DSP 忠実性を担保。UI は
-  振る舞い(`docs/ja-JP/behavior-checklist.md` の40項目)で確認。
+  振る舞い(`docs/ja-JP/behavior-checklist.md` の41項目)で確認。
 - **ランナー2つの線引き**: 純関数と state の単体 = Vitest / ブラウザでしか壊れない経路
   = Playwright(`frontend/e2e/`)。ADR-0006。
 
@@ -165,10 +165,12 @@ pnpm format     # Biome 自動整形
 ## 7. 既知の課題(Known issues)
 
 技術課題・後回し事項は **`docs/ja-JP/issues.md`**(英語版 `docs/issues.md`)に集約。特筆:
-- **ISSUE-002(high)**: Safari で試聴が無音(WebKit の ScriptProcessorNode 不安定)。
-  Chrome系は動作。**AudioWorklet 化**で ISSUE-001(高速スクラブ時の途切れ)と同時解決。
-  音エンジンは `src/lib/data/player.ts` に隔離済みで差し替えやすい。
-- CDN セルフホスト、Zod 化、レスポンシブ、スニペット分類の再設計 も同ファイル参照。
+- 未解決: CSP の `unsafe-eval`(ISSUE-003)、CDN セルフホスト(ISSUE-005)、Zod 化
+  (ISSUE-006)、レスポンシブ(ISSUE-007)、補完がスニペットを変数空間で絞らない
+  (ISSUE-009)。
+- 解決済み: 試聴の途切れと Safari 無音(ISSUE-001/002)は v0.2.0 の AudioWorklet 化で
+  done。音エンジンは `src/lib/data/player.svelte.ts` に隔離されている。スニペット分類の
+  再設計(ISSUE-008)は v0.6.0 で done。
   (i18n = ISSUE-004 は v0.5.0 で won't-do クローズ。UI は英語ベタ書きで、翻訳カタログも
   言語切替も作らない。`frontend/src` は UI 文字列もコメントも英語 — 規約であって CI 検査は
   置かない。v0.5.0 で入れた日本語混入 grep は v0.6.0 で撤去した:
