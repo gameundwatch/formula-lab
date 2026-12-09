@@ -1,2 +1,5 @@
-# periplus working files
-/.periplus/
+# env
+.env
+
+# macOS
+.DS_STORE
