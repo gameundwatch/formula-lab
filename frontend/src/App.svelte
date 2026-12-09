@@ -103,20 +103,6 @@
     </div>
   </header>
 
-  <SignalCard />
-
-  <div class="grid">
-    <div class="panel">
-      <WaveView />
-      <TableView />
-    </div>
-    <div class="panel">
-      <SpectrumView />
-      <PhaseView />
-      <Legend />
-    </div>
-  </div>
-
   <div class="controls">
     <button
       class="btn primary play-btn"
@@ -168,6 +154,21 @@
       </div>
     </div>
   </div>
+
+  <SignalCard />
+
+  <div class="grid">
+    <div class="panel">
+      <WaveView />
+      <TableView />
+    </div>
+    <div class="panel">
+      <SpectrumView />
+      <PhaseView />
+      <Legend />
+    </div>
+  </div>
+
 </div>
 
 <SnippetModal />
