@@ -91,7 +91,7 @@
   v0.5.0 で足した日本語混入 grep は v0.6.0 で撤去した。英語化が完遂した時点で見張るべき
   戻りが乏しく、また UI 文字列とコメントを区別できないため、名前に反してソース全体を
   取り締まる検査になっていたため。
-- **残った将来機能**: Reference ドック / README の英語化 → `roadmaps/unassigned.md`
+- **残った将来機能**: Reference ドック / README の英語化 → `docs/milestones/unassigned.md`
 - **status**: done(v0.5.0)
 
 ---

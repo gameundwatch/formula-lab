@@ -113,7 +113,7 @@ Append over time.
   Japanese codepoints; v0.6.0 removed it. Once the UI was English there was
   little regression left to watch for, and the grep could not tell a UI string
   from a comment, so it policed the source rather than the shipped UI it named.
-- **Left as future work**: Reference dock / English README → `roadmaps/unassigned.md`
+- **Left as future work**: Reference dock / English README → `docs/milestones/unassigned.md`
 - **status**: done (v0.5.0)
 
 ---

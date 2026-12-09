@@ -1,7 +1,7 @@
 name: Test
 
 # Vitest (incl. DSP parity) + production build verification, and Playwright
-# (Chromium only — see roadmaps/v0.5.1.md §5) for the paths that only break in a
+# (Chromium only — see docs/milestones/v0.5.1.md §5) for the paths that only break in a
 # browser. Runs during PRs (and on main after merge).
 on:
   pull_request:

@@ -15,7 +15,7 @@ the code and are recorded here.
 
 ## We do not collapse on blur
 
-The obvious reading — and what `roadmaps/v0.3.0.md` originally said — is "focus
+The obvious reading — and what `docs/milestones/v0.3.0.md` originally said — is "focus
 expands the row, blur collapses it". It is wrong for an editor that expands
 **in place**.
 

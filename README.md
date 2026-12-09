@@ -46,6 +46,7 @@ formula-lab/
 │   ├── adr/             意思決定記録(英語のみ)
 │   ├── codifier/        コードと履歴から起こした規約の記事
 │   ├── issues.md        既知の課題・後回し事項の台帳(英語)/ ja-JP/ に日本語版
+│   ├── milestones/      版ごとの計画(vX.Y.Z.md)と版未定の将来機能(unassigned.md)
 │   └── ubiquitous.md    用語台帳(英語正準)
 └── CLAUDE.md            開発の統治ドキュメント(まず読む)
 ```
