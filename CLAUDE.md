@@ -1,8 +1,8 @@
 # CLAUDE.md — Formula Lab
 
 このファイルはプロジェクト全体の**統治ドキュメント**。移行後の開発はここが定める
-規律に従う。設計判断の詳細は `documents/` を、既知の課題は `documents/ja-JP/issues.md`
-(英語版 `documents/issues.md`)を参照。
+規律に従う。設計判断の詳細は `docs/` を、既知の課題は `docs/ja-JP/issues.md`
+(英語版 `docs/issues.md`)を参照。
 
 Formula Lab は HTML プロトタイプから h2p(html-to-project)で移行された。**機能は
 一切変えず**、非機能要件(構造・保守性・拡張性・テスト容易性)を整えた状態。~~移行の
@@ -21,7 +21,7 @@ Formula Lab は HTML プロトタイプから h2p(html-to-project)で移行さ�
 - **利用者**: 公開Webアプリ。Serum 2 ユーザーで数式表現(倍音・加算合成・FFT・位相)に
   抵抗のない層。ロールは単一。**UI は英語**(v0.5.0 で日本語を全廃。i18n はやらない —
   音楽機材で英語以外の表記をする慣例が薄いため。ISSUE-004 は won't-do でクローズ)。
-  開発ドキュメント(このファイル・`documents/ja-JP/`・`README.md`)は日本語のまま。
+  開発ドキュメント(このファイル・`docs/ja-JP/`・`README.md`)は日本語のまま。
 
 ### 開発の優先順位(何を守り、何を犠牲にするか)
 1. **DSP 忠実性が最優先**。生成波形/スペクトル/位相/エクスポートバイトが Serum 互換で
@@ -38,7 +38,7 @@ Formula Lab は HTML プロトタイプから h2p(html-to-project)で移行さ�
 ## 2. アーキテクチャ(Architecture)
 
 frontend 単体(backend なし)。**3層 + 一方向依存 + 依存ゼロの純粋コア**。詳細図は
-`documents/ja-JP/architecture.md`(Mermaid 4図)、決定記録は `documents/adr/0002`。
+`docs/ja-JP/architecture.md`(Mermaid 4図)、決定記録は `docs/adr/0002`。
 
 ```
 state 層     src/App.svelte / components/ / render/ / state.svelte.ts
@@ -87,7 +87,7 @@ logic/ ・ types/ = 依存ゼロの純粋コア。どの層からでも参照可
 採用: **TypeScript(strict)/ Vite(素 Svelte+Vite、SvelteKit ではない)/ Svelte 5(runes)
 / Tailwind v4 / shadcn-svelte(後述)/ Vitest / Playwright(E2E、CI は Chromium)/
 Biome / pnpm**。CSR/SPA・静的ホスティング。
-詳細と根拠は `documents/ja-JP/tech-stack.md`。
+詳細と根拠は `docs/ja-JP/tech-stack.md`。
 
 **意図的に入れていないもの(将来、無駄に足さないこと)**:
 - **Router** — 単一ページ。ルート無し。URLハッシュは共有プリセット運搬のみ。
@@ -100,19 +100,19 @@ Biome / pnpm**。CSR/SPA・静的ホスティング。
 
 > **shadcn-svelte** はスタックに含むが init は未実施(再現は bespoke CSS)。カラーテーマ・
 > ボタン等コンポーネントの**見た目変更タスク時**に `pnpm dlx shadcn-svelte@latest init`
-> して導入する(`documents/tech-stack.md` の Scaffold commands 参照)。
+> して導入する(`docs/tech-stack.md` の Scaffold commands 参照)。
 
 ---
 
 ## 4. 開発ワークフロー(Workflow)
 
-ソロ・長期成長前提。詳細は `documents/ja-JP/workflow.md`。
+ソロ・長期成長前提。詳細は `docs/ja-JP/workflow.md`。
 - `main` は常時リリース可能。短命トピックブランチ、セルフレビュー(PR必須にしない)。
 - 変更ごとに **`pnpm check`(型)+ `pnpm lint`(Biome)+ `pnpm test`(Vitest)** を green に。
   ブラウザ経路(worklet/ダウンロード/import/リロード)を触ったら **`pnpm test:e2e`** も。
 - push で CI(typecheck/biome/test/e2e)を回す。
 - logic 層は単体テスト、可能なら origin 出力パリティで DSP 忠実性を担保。UI は
-  振る舞い(`documents/ja-JP/behavior-checklist.md` の40項目)で確認。
+  振る舞い(`docs/ja-JP/behavior-checklist.md` の40項目)で確認。
 - **ランナー2つの線引き**: 純関数と state の単体 = Vitest / ブラウザでしか壊れない経路
   = Playwright(`frontend/e2e/`)。ADR-0006。
 
@@ -125,7 +125,7 @@ Biome / pnpm**。CSR/SPA・静的ホスティング。
 - **レイヤを混ぜない**。logic に Svelte/DOM を import しない(`data/` は継ぎ目を
   UI から観測させる必要がある場合に限り runes 可 — `*.svelte.ts`)。UI にネットワーク/
   永続化ロジックを書かない。**上層から `data/` を直接 import しない**(§2 の例外2つを除く)。
-- **命名は用語台帳に従う**(`documents/ubiquitous.md` — 英語正準の単一ソース)。Part 1(台帳)= 概念↔英語識別子、
+- **命名は用語台帳に従う**(`docs/ubiquitous.md` — 英語正準の単一ソース)。Part 1(台帳)= 概念↔英語識別子、
   Part 2(命名文法)= 動詞辞書・修飾規則。**新概念は使う前に台帳へ登録**。既存語の改名は
   設計変更(慎重に)。
   - 注意: 段の **PhaserStage**(`type:'phaser'`)と倍音の **phase**(量)を識別子で区別。
@@ -162,7 +162,7 @@ pnpm format     # Biome 自動整形
 
 ## 7. 既知の課題(Known issues)
 
-技術課題・後回し事項は **`documents/ja-JP/issues.md`**(英語版 `documents/issues.md`)に集約。特筆:
+技術課題・後回し事項は **`docs/ja-JP/issues.md`**(英語版 `docs/issues.md`)に集約。特筆:
 - **ISSUE-002(high)**: Safari で試聴が無音(WebKit の ScriptProcessorNode 不安定)。
   Chrome系は動作。**AudioWorklet 化**で ISSUE-001(高速スクラブ時の途切れ)と同時解決。
   音エンジンは `src/lib/data/player.ts` に隔離済みで差し替えやすい。
@@ -175,11 +175,11 @@ pnpm format     # Biome 自動整形
 ---
 
 ## 参照
-- 設計記録: **`documents/ja-JP/`(日本語)** と **`documents/`(en-US, 英語)**
+- 設計記録: **`docs/ja-JP/`(日本語)** と **`docs/`(en-US, 英語)**
   — architecture / requirements / tech-stack / workflow / behavior-checklist。
-  用語台帳 `documents/ubiquitous.md` は英語正準の単一ソース(ja-JP からは参照)。
-- 意思決定記録(ADR): **`documents/adr/`**(英語のみ、日英ミラーしない)。
+  用語台帳 `docs/ubiquitous.md` は英語正準の単一ソース(ja-JP からは参照)。
+- 意思決定記録(ADR): **`docs/adr/`**(英語のみ、日英ミラーしない)。
   戻しにくく・文脈なしでは意味不明で・実際のトレードオフがあった決定だけを書く。
-- 課題台帳: `documents/ja-JP/issues.md`(日本語)/ `documents/issues.md`(英語)
+- 課題台帳: `docs/ja-JP/issues.md`(日本語)/ `docs/issues.md`(英語)
 - 移行の決定記録: `.h2p-archive/`
 - 元本(凍結): `origin/`

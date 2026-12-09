@@ -42,7 +42,9 @@ formula-lab/
 │       │   ├── state.svelte.ts  状態(Svelte 5 runes)
 │       │   └── types/   ドメイン型
 │       └── App.svelte
-├── documents/           設計記録 + 課題台帳(ja-JP/ = 日本語, ルート = en-US)
+├── docs/                設計記録 + 課題台帳(ja-JP/ = 日本語, ルート = en-US)
+│   ├── adr/             意思決定記録(英語のみ)
+│   ├── codifier/        コードと履歴から起こした規約の記事
 │   ├── issues.md        既知の課題・後回し事項の台帳(英語)/ ja-JP/ に日本語版
 │   └── ubiquitous.md    用語台帳(英語正準)
 └── CLAUDE.md            開発の統治ドキュメント(まず読む)
@@ -51,14 +53,14 @@ formula-lab/
 ## 既知の制約
 
 - ~~**Safari では試聴音が出ない**(WebKit の ScriptProcessorNode 由来)。Chrome / Chromium
-  系で動作。将来 AudioWorklet 化で解決予定(`documents/ja-JP/issues.md` ISSUE-002)。~~
+  系で動作。将来 AudioWorklet 化で解決予定(`docs/ja-JP/issues.md` ISSUE-002)。~~
     -> v0.1.0にて修正
 - UI は英語(v0.5.0 で日本語を全廃)。デスクトップ前提レイアウト。
 
 ## 開発
 
 開発の方針・規律・不可侵の設計原則は **`CLAUDE.md`** を参照。設計判断の記録は
-`documents/`、課題は `documents/ja-JP/issues.md`(英語版 `documents/issues.md`)。
+`docs/`、課題は `docs/ja-JP/issues.md`(英語版 `docs/issues.md`)。
 
 ## ライセンス
 
