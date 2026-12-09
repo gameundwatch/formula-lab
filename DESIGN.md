@@ -7,7 +7,7 @@
 | WHAT | Serum 2 の Formula 入力を拡張する数式ウェーブテーブル・エディタ |
 | WHY | Serum 内蔵 Formula 欄の入力体験(文字数上限・ハイライト/補完/可視化/試聴/段積みなし)を補う |
 | WHO | Serum 2 ユーザー(倍音・加算合成・FFT・位相に抵抗のない層)。ロールは単一 |
-| WHEN | v0.6.0 リリース済み → v0.7.0(Preview & Export)着手中 |
+| WHEN | v0.6.0 リリース済み → v0.7.0(Preview & Export)実装済み(PR #14)|
 | WHERE | ブラウザ(CSR/SPA・静的ホスティング)。backend なし |
 | HOW | Svelte 5 + Vite + TypeScript。式 → 自作パーサ/DSP → Serum 形式(clm 付き `.wav` / `.png`)で書き出す |
 
@@ -56,7 +56,7 @@
 
 ```
 frontend/src/
-├── App.svelte          ルート。ヘッダー / SignalCard / 可視化 / Preview / Export
+├── App.svelte          ルート。ヘッダー / Preview・Export / SignalCard / 可視化
 ├── state.svelte.ts     runes の単一ストア(domain / runtime / ui、派生 Wavetable)
 └── lib/
     ├── types/index.ts  契約型 Preset / Stage / Snippet / FormulaSpace / Frame
@@ -86,7 +86,7 @@ frontend/src/
 
 | 版 | 変わる場所 | 出典 |
 |---|---|---|
-| v0.7.0 | `App.svelte` の Preview / Export / Refresh、E2E 1本 | `docs/milestones/v0.7.0.md` |
+| v0.7.0 | ✅ `App.svelte` の Preview / Export を1行に統合しヘッダー直下へ、Refresh 撤去、E2E 1本 | `docs/milestones/v0.7.0.md` |
 | v0.8.0 | `components/` を shadcn-svelte で再構成、フォント/アイコンのセルフホスト、UI 文言を `RULES.md` に揃える | `docs/milestones/v0.8.0.md` |
 | v0.9.0 | `logic/dsp/generate.ts` / `logic/formula/` / `constants.ts`(Serum parity) | `docs/milestones/v0.9.0.md` |
 
@@ -106,6 +106,7 @@ frontend/src/
 | D-10 | `floor` `ceil` `round` `pow` `!` は Serum に無いが、Formula Lab 独自機能として残す | 2026-12-09 Serum 2 解析後 |
 | D-11 | Serum との差の是正は v0.9.0「Serum parity」に集める | 2026-12-09 |
 | D-12 | 開発ルールは `RULES.md` に従う(UI ラベルは1語、ボタンは動詞・ラベルは名詞 等) | `RULES.md` |
+| D-13 | Preview / Export は1行(Play・Note・Position │ Frames・Export)でヘッダー直下。Refresh は撤去 | v0.7.0(PR #14)、モック r4 |
 
 ## Milestone Track
 
@@ -116,7 +117,7 @@ frontend/src/
 | v0.4.0 / v0.4.1 | 変数空間を見せる / Chain の並べ替え | ✅ |
 | v0.5.0 / v0.5.1 | UI の英語化 / Playwright 基盤 | ✅ |
 | v0.6.0 | スニペットの分類を enum からタグへ | ✅ |
-| v0.7.0 | Preview & Export update | 着手中(UI 案をモックで比較中) |
+| v0.7.0 | Preview & Export update | ✅ 実装済み(PR #14)。レイアウトは後続で詰める |
 | v0.8.0 | Style update | 計画済 |
 | v0.9.0 | Serum parity | 計画済(項目ごとに議論) |
 | — | 説明書 + Reference ドック / README 英語化 ほか | `docs/milestones/unassigned.md` |
@@ -125,9 +126,9 @@ frontend/src/
 
 | ID | Item | Note |
 |---|---|---|
-| U-1 | Preview / Export 欄の配置 | v0.7.0。A(2段のまま)/ B(1行に統合)/ C(試聴と書き出しで分割)をモックで比較中 |
-| U-2 | Refresh の扱い | `app.persist()` を呼ぶだけで、保存は編集ごとに自動。アイコン化か撤去か |
-| U-3 | Export の区別のつけ方 | 用語台帳で修飾必須。アイコン+ツールチップ / 拡張子の札 / メニュー内の修飾語 |
+| ~~U-1~~ | ~~Preview / Export 欄の配置~~ | 解決 → D-13 |
+| ~~U-2~~ | ~~Refresh の扱い~~ | 解決 → D-13(撤去) |
+| ~~U-3~~ | ~~Export の区別のつけ方~~ | 解決 → アイコン+拡張子の札、`aria-label` は `Export .wav` / `Export .png` |
 | U-4 | y と z の定義 | v0.9.0 §1。Serum 実装はマニュアルと逆の疑い。実機確認が前提 |
 | U-5 | `%` の意味 | v0.9.0 §2。Serum は整数の剰余、Formula Lab は浮動小数の剰余 |
 | U-6 | 計算精度 | v0.9.0 §3。float32 まで揃えるか |
@@ -139,6 +140,7 @@ frontend/src/
 | U-12 | レスポンシブ / モバイル | ISSUE-007(deferred) |
 | U-13 | 補完がスニペットを変数空間で絞らない | ISSUE-009(deferred) |
 | U-14 | codifier の粒度しきい値 | `docs/codifier/config.json` が無く、仮の値(convention ≥2 / principle ≥5)で数えている |
+| U-15 | `e2e/snippet-roundtrip.spec.ts` の不安定さ | 1本が時々落ちる(main で 6回中1回)。e2e は Ruleset の必須チェックなので PR が止まりうる |
 
 ## Skills
 
