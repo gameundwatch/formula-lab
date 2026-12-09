@@ -5,7 +5,8 @@ name: Release
 # lint.yml, typecheck.yml, and test.yml — make them required checks via branch
 # protection so a merged v* PR implies CI passed. This workflow only tags the
 # merge commit and creates the GitHub Release (auto notes). The tag/version
-# comes from the PR head branch name; package.json is left untouched.
+# comes from the PR head branch name (SemVer, docs/workflow.md "Versioning");
+# package.json is not written here — it is bumped on the version branch.
 # (pages.yml builds from the tag, so a broken build would fail the deploy too.)
 on:
   pull_request:

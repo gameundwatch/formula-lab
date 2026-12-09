@@ -67,6 +67,36 @@ flowchart LR
 - Locators go through `data-testid` (play / export-wav / export-png /
   import-preset / refresh) so wording and UI redesign do not invalidate them.
 
+## Versioning
+
+- **Standard**: Semantic Versioning 2.0.0. See [`semver.md`](./semver.md)
+  (source: https://semver.org/).
+- **Notation**: tags and version branches are `v` + semver (`v0.7.0`).
+  `frontend/package.json` `version` holds the same value without the `v`; bump
+  it on the version branch before merging.
+- **Public API** (the declaration spec item 1 requires): what users keep and
+  exchange.
+  1. Saved data — preset JSON / share link / localStorage / snippet export.
+     The canonical shapes live in `frontend/src/lib/types/`.
+  2. The formula language — accepted syntax, variables and functions.
+  3. Exports — the Serum `.wav` (clm chunk) / `.png` formats.
+
+| Change | From 1.0.0 | While 0.y.z |
+| --- | --- | --- |
+| Breaks backward compatibility of the public API | MAJOR | MINOR |
+| Backward-compatible feature / deprecation | MINOR | MINOR |
+| Backward-compatible bug fix | PATCH | PATCH |
+| Touches no public API (tests, CI, docs) | no release | no release |
+
+- **While 0.y.z**, spec item 4 applies. A breaking change bumps MINOR and is
+  marked "breaking" in the milestone (`docs/milestones/`) and the release notes. The condition for
+  1.0.0 is decided separately.
+- **Scope**: from the version after v0.6.0. Tags and Releases v0.1.0–v0.6.0 are
+  not rewritten (spec item 3); their numbers stay as they were assigned.
+- **Format numbers are separate**: `Preset.formatVersion`, the snippet export
+  `version`, and the `.v1` / `.v2` localStorage keys move independently of the
+  app version.
+
 ## CI
 On push: `pnpm install → typecheck → biome ci → test`, plus a separate e2e job
 (`playwright install --with-deps chromium`, cached, then `pnpm test:e2e`).

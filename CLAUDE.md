@@ -111,6 +111,8 @@ Biome / pnpm**。CSR/SPA・静的ホスティング。
 - 変更ごとに **`pnpm check`(型)+ `pnpm lint`(Biome)+ `pnpm test`(Vitest)** を green に。
   ブラウザ経路(worklet/ダウンロード/import/リロード)を触ったら **`pnpm test:e2e`** も。
 - push で CI(typecheck/biome/test/e2e)を回す。
+- **版は SemVer 2.0.0**。公開 API の宣言と上げ方は `docs/ja-JP/workflow.md`
+  「バージョニング」、仕様の原文は `docs/semver.md`。
 - logic 層は単体テスト、可能なら origin 出力パリティで DSP 忠実性を担保。UI は
   振る舞い(`docs/ja-JP/behavior-checklist.md` の40項目)で確認。
 - **ランナー2つの線引き**: 純関数と state の単体 = Vitest / ブラウザでしか壊れない経路

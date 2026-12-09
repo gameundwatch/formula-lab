@@ -56,6 +56,32 @@ flowchart LR
 - ロケータは `data-testid`(play / export-wav / export-png / import-preset / refresh)。
   文言変更や UI 再設計で無効化されないため。
 
+## バージョニング
+
+- **準拠**: Semantic Versioning 2.0.0。参照: [`semver.md`](./semver.md)
+  (原文 [`../semver.md`](../semver.md)、出典 https://semver.org/)
+- **表記**: タグと版ブランチは `v` + semver(`v0.7.0`)。`frontend/package.json` の
+  `version` は `v` を除いた同じ値。版ブランチの上で上げてからマージする。
+- **公開 API**(仕様 1 の宣言): 利用者が保持・交換するもの。
+  1. 保存データ — プリセット JSON / 共有リンク / localStorage / スニペットの export。
+     形の正準は `frontend/src/lib/types/`。
+  2. 式の言語 — 受け付ける構文・変数・関数。
+  3. 書き出し — Serum 向け `.wav`(clm チャンク)/ `.png` の形式。
+
+| 変更 | 1.0.0 以降 | 0.y.z の間 |
+| --- | --- | --- |
+| 公開 API の後方互換を壊す | MAJOR | MINOR |
+| 後方互換の機能追加 / 廃止予定化 | MINOR | MINOR |
+| 後方互換のバグ修正 | PATCH | PATCH |
+| 公開 API に触れない変更(テスト・CI・ドキュメント) | 版を切らない | 版を切らない |
+
+- **0.y.z の間**は仕様 4 に従う。後方互換を壊す変更は MINOR で上げ、milestone(`docs/milestones/`)とリリース
+  ノートに「破壊的」と明記する。1.0.0 へ上げる条件は別途決める。
+- **適用範囲**: v0.6.0 の次の版から。v0.1.0〜v0.6.0 のタグと Release は書き換えない
+  (仕様 3)。過去の番号は当時の付け方のまま残す。
+- **形式番号は別物**: `Preset.formatVersion`、スニペット export の `version`、
+  localStorage キーの `.v1` / `.v2` はアプリの版と独立して動く。
+
 ## CI
 push で `pnpm install → typecheck → biome ci → test`。加えて e2e ジョブ
 (`playwright install --with-deps chromium` をキャッシュして `pnpm test:e2e`)。
