@@ -31,3 +31,7 @@ test-results
 playwright-report
 blob-report
 .playwright
+
+# agent skills (installed locally from skills-lock.json)
+/.agents/
+/.claude/
