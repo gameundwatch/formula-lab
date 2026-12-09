@@ -1,53 +1,85 @@
 name: Release
 
-# Fires when a version branch (vX.Y.Z) PR is merged into main.
-# Verification (lint / typecheck / test / build) is done during the PR by
-# lint.yml, typecheck.yml, and test.yml — make them required checks via branch
-# protection so a merged v* PR implies CI passed. This workflow only tags the
-# merge commit and creates the GitHub Release (auto notes). The tag/version
-# comes from the PR head branch name (SemVer, docs/workflow.md "Versioning");
-# package.json is not written here — it is bumped on the version branch.
-# (pages.yml builds from the tag, so a broken build would fail the deploy too.)
+# Fires when frontend/package.json reaches main. If its "version" has no
+# matching vX.Y.Z tag yet, this verifies the commit (typecheck / lint / unit
+# tests / build), then tags it and creates the GitHub Release (auto notes).
+# The version comes only from package.json: bump it on a branch and merge
+# (RULES.md "Git"; branches never carry a version name, tags are never made
+# by hand). A push that touches package.json without changing the version
+# finds the tag already present and does nothing.
+# (pages.yml deploys after this workflow succeeds.)
 on:
-  pull_request:
+  push:
     branches: [main]
-    types: [closed]
+    paths:
+      - frontend/package.json
 
 permissions:
   contents: write
 
 concurrency:
-  group: release-${{ github.event.pull_request.head.ref }}
+  group: release
   cancel-in-progress: false
 
 jobs:
-  release:
-    # only when a v* branch PR is actually merged (not just closed)
-    if: >-
-      github.event.pull_request.merged == true &&
-      startsWith(github.event.pull_request.head.ref, 'v')
+  version:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.read.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.merge_commit_sha }}
           fetch-depth: 0
+
+      - id: read
+        name: Read version and check for an existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./frontend/package.json').version")
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::frontend/package.json version '$VERSION' is not SemVer."
+            exit 1
+          fi
+          TAG="v$VERSION"
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::notice::$TAG already exists; nothing to release."
+            exit 0
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: version
+    if: needs.version.outputs.tag != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Verify (typecheck / lint / unit tests / build)
+        working-directory: frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm check
+          pnpm lint
+          pnpm test
+          pnpm build
 
       - name: Create tag + GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
         run: |
-          VERSION="${{ github.event.pull_request.head.ref }}"
-          if [[ ! "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.+-].*)?$ ]]; then
-            echo "::notice::Branch '$VERSION' is not a vX.Y.Z release branch; skipping release."
-            exit 0
-          fi
-          SHA="${{ github.event.pull_request.merge_commit_sha }}"
-          if gh release view "$VERSION" >/dev/null 2>&1; then
-            echo "::notice::Release $VERSION already exists; skipping."
-            exit 0
-          fi
-          gh release create "$VERSION" \
-            --target "$SHA" \
-            --title "$VERSION" \
+          gh release create "$TAG" \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
             --generate-notes
