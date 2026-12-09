@@ -1,0 +1,150 @@
+# Formula Lab Design Specification
+
+## 5W1H
+
+| | |
+|---|---|
+| WHAT | Serum 2 の Formula 入力を拡張する数式ウェーブテーブル・エディタ |
+| WHY | Serum 内蔵 Formula 欄の入力体験(文字数上限・ハイライト/補完/可視化/試聴/段積みなし)を補う |
+| WHO | Serum 2 ユーザー(倍音・加算合成・FFT・位相に抵抗のない層)。ロールは単一 |
+| WHEN | v0.6.0 リリース済み → v0.7.0(Preview & Export)着手中 |
+| WHERE | ブラウザ(CSR/SPA・静的ホスティング)。backend なし |
+| HOW | Svelte 5 + Vite + TypeScript。式 → 自作パーサ/DSP → Serum 形式(clm 付き `.wav` / `.png`)で書き出す |
+
+詳細: `CLAUDE.md`(統治)/ `docs/ja-JP/requirements.md`(要件)/ `docs/ja-JP/tech-stack.md`(採用と不採用)
+
+## Architecture
+
+```
+ state 層    App.svelte / components/ / render/ / state.svelte.ts
+   │  ▲ 戻り値のみ
+   ▼  │
+ services 層 services/   ── data/ への唯一の入口。app を import しない
+   │
+   ▼
+ data 層     data/       ── localStorage / file / clipboard / Web Audio / シリアライズ
+
+ logic/ ・ types/ ── 依存ゼロの純粋コア。どの層からでも参照可(層ではない)
+```
+
+例外2つ(上層が data/ を直接触る): `WavetablePlayer` の保持 / store の `persist()`。
+根拠: ADR-0002。図の詳細: `docs/ja-JP/architecture.md`
+
+## Signal Model
+
+```
+ Base 式 ──▶ Chain(段を順に適用)──────────────▶ Wavetable(派生・永続化しない)
+  F(x)        Wave段 F(x) ─ Spectrum段 A(q) ─ Phase段 Φ(p)        │
+                                                                 ├─▶ 可視化(Wave / Spectrum / Phase / Table)
+                                                                 ├─▶ 試聴(AudioWorklet、main → worklet の一方向)
+                                                                 └─▶ 書き出し(.wav clm / .png)
+```
+
+| Property | Value |
+|---|---|
+| 1フレームの点数 N | 2048 |
+| スペクトル bin 数 | 512(Serum 実装は 1024 の疑い → U-8) |
+| フレーム数 | 1 / 16 / 64 / 128 / 256 |
+| 変数空間 | `wave` / `spectrum` / `phase`。式のテキストから導出(ADR-0004) |
+| 計算精度 | double で計算、`Float32Array` に格納(Serum は float32 → U-6) |
+| 出力の正準 | Node のパリティテスト `generate.parity.test.ts` のみ(ADR-0006) |
+| 公開 API | 保存データ / 式の言語 / 書き出し形式(`docs/ja-JP/workflow.md`「バージョニング」) |
+
+## Module Map
+
+### Current(v0.6.0)
+
+```
+frontend/src/
+├── App.svelte          ルート。ヘッダー / SignalCard / 可視化 / Preview / Export
+├── state.svelte.ts     runes の単一ストア(domain / runtime / ui、派生 Wavetable)
+└── lib/
+    ├── types/index.ts  契約型 Preset / Stage / Snippet / FormulaSpace / Frame
+    ├── logic/          formula/(language・parser)/ dsp/(fft・rand・generate・chroma・playback)
+    │                   format / completion / serum-export
+    ├── services/       preset / snippet / wavetable-export
+    ├── data/           preset / share-link / snippet-store / file-io / clipboard / png
+    │                   player.svelte.ts / wavetable-processor.ts(AudioWorklet)
+    ├── render/         draw / number-scrub / caret / autocomplete
+    └── components/     SignalCard / ChainRow / Editor / AcPopup / SnippetModal / Legend
+                        WaveView / SpectrumView / PhaseView / TableView
+```
+
+テスト(Vitest は `*.test.ts` を対象の隣に、Playwright は `frontend/e2e/`):
+
+| Runner | File | 見るもの |
+|---|---|---|
+| Vitest | `logic/dsp/generate.parity.test.ts` | DSP 出力の正準 |
+| Vitest | `logic/dsp/generate.test.ts` / `playback.test.ts` | 生成 / 試聴ブロック |
+| Vitest | `logic/formula/parser.test.ts` / `logic/format.test.ts` | パース / 整形 |
+| Vitest | `logic/serum-export.test.ts` | .wav / .png のバイト |
+| Vitest | `data/preset.test.ts` / `data/snippet-store.test.ts` | シリアライズと検証 |
+| Vitest | `components/SignalCard.reorder.test.ts` | Chain の並べ替え |
+| Playwright | `e2e/audio-worklet` / `export` / `import-reload` / `snippet-roundtrip` | ブラウザでしか壊れない経路 |
+
+### Target
+
+| 版 | 変わる場所 | 出典 |
+|---|---|---|
+| v0.7.0 | `App.svelte` の Preview / Export / Refresh、E2E 1本 | `docs/milestones/v0.7.0.md` |
+| v0.8.0 | `components/` を shadcn-svelte で再構成、フォント/アイコンのセルフホスト、UI 文言を `RULES.md` に揃える | `docs/milestones/v0.8.0.md` |
+| v0.9.0 | `logic/dsp/generate.ts` / `logic/formula/` / `constants.ts`(Serum parity) | `docs/milestones/v0.9.0.md` |
+
+## Confirmed Decisions
+
+| ID | Decision | Context |
+|---|---|---|
+| D-1 | 試聴は AudioWorklet、契約は push 型 | ADR-0001(v0.2.0) |
+| D-2 | 3層 + 依存ゼロの純粋コア。シリアライザも data/ に置く | ADR-0002(v0.2.0) |
+| D-3 | Editor は Base/Stage の行の中で開き、常に1行だけ開く | ADR-0003 |
+| D-4 | 変数空間は式から導出し、Chain は段の型として記録する | ADR-0004(v0.4.0) |
+| D-5 | Chain の並べ替えは dnd-kit。段の id は契約に出さない | ADR-0005(v0.4.1) |
+| D-6 | テストランナーは Vitest と Playwright。ブラウザにバイト一致を求めない | ADR-0006(v0.5.1) |
+| D-7 | スニペットは自由タグで分類し、変数空間を分類に使わない | ADR-0007(v0.6.0) |
+| D-8 | UI は英語のみ。i18n はやらない(ISSUE-004 won't-do) | v0.5.0 |
+| D-9 | 版は SemVer 2.0.0。v0.6.0 の次から適用、0.y.z の間は破壊的変更で MINOR | 2026-12-09 `docs/ja-JP/workflow.md` |
+| D-10 | `floor` `ceil` `round` `pow` `!` は Serum に無いが、Formula Lab 独自機能として残す | 2026-12-09 Serum 2 解析後 |
+| D-11 | Serum との差の是正は v0.9.0「Serum parity」に集める | 2026-12-09 |
+| D-12 | 開発ルールは `RULES.md` に従う(UI ラベルは1語、ボタンは動詞・ラベルは名詞 等) | `RULES.md` |
+
+## Milestone Track
+
+| 版 | 主題 | Status |
+|---|---|---|
+| v0.2.0 | AudioWorklet 移行 / 3層の再定義(ISSUE-001/002) | ✅ |
+| v0.3.0 | Fix Editor update | ✅ |
+| v0.4.0 / v0.4.1 | 変数空間を見せる / Chain の並べ替え | ✅ |
+| v0.5.0 / v0.5.1 | UI の英語化 / Playwright 基盤 | ✅ |
+| v0.6.0 | スニペットの分類を enum からタグへ | ✅ |
+| v0.7.0 | Preview & Export update | 着手中(UI 案をモックで比較中) |
+| v0.8.0 | Style update | 計画済 |
+| v0.9.0 | Serum parity | 計画済(項目ごとに議論) |
+| — | 説明書 + Reference ドック / README 英語化 ほか | `docs/milestones/unassigned.md` |
+
+## Undecided
+
+| ID | Item | Note |
+|---|---|---|
+| U-1 | Preview / Export 欄の配置 | v0.7.0。A(2段のまま)/ B(1行に統合)/ C(試聴と書き出しで分割)をモックで比較中 |
+| U-2 | Refresh の扱い | `app.persist()` を呼ぶだけで、保存は編集ごとに自動。アイコン化か撤去か |
+| U-3 | Export の区別のつけ方 | 用語台帳で修飾必須。アイコン+ツールチップ / 拡張子の札 / メニュー内の修飾語 |
+| U-4 | y と z の定義 | v0.9.0 §1。Serum 実装はマニュアルと逆の疑い。実機確認が前提 |
+| U-5 | `%` の意味 | v0.9.0 §2。Serum は整数の剰余、Formula Lab は浮動小数の剰余 |
+| U-6 | 計算精度 | v0.9.0 §3。float32 まで揃えるか |
+| U-7 | モードの判定 | v0.9.0 §4。p/q の優先、大文字、`min` → `in` の誤検出 |
+| U-8 | q の範囲 | v0.9.0 §5。1..512 か 1..1024 か。実機確認が前提 |
+| U-9 | CSP の `unsafe-eval` | ISSUE-003(deferred) |
+| U-10 | CDN のセルフホスト | ISSUE-005(deferred、v0.8.0 で扱う) |
+| U-11 | import 検証の Zod 化 | ISSUE-006(deferred) |
+| U-12 | レスポンシブ / モバイル | ISSUE-007(deferred) |
+| U-13 | 補完がスニペットを変数空間で絞らない | ISSUE-009(deferred) |
+| U-14 | codifier の粒度しきい値 | `docs/codifier/config.json` が無く、仮の値(convention ≥2 / principle ≥5)で数えている |
+
+## Skills
+
+| Skill | Purpose | Ref |
+|---|---|---|
+| `codifier` | コードと履歴から規約の記事を起こし `docs/codifier/` に書く | `frontend/skills-lock.json`(gameundwatch/codifier) |
+| `codifier-collect` | 履歴から決定、コードから定義を拾う | 同上 |
+| `codifier-disjoint` | 重複する記事を見つけ、早い方へ統合を指示する | 同上 |
+| `lexicon` | 用語の読み書き | `frontend/skills-lock.json`(gameundwatch/lexicon) |
