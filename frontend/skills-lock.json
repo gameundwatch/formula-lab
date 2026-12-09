@@ -1,8 +1,8 @@
 {
   "skills": {
     "codifier": {
-      "commit": "58910fdb9c6710105c3b5f8d8107418986ed567a",
-      "computedHash": "328558926c55cbb655fc46380661adc1c4a50b756097131cc85f522e43fab667",
+      "commit": "d9a33c9c014d95495b1776a3b43ff89ab24631e4",
+      "computedHash": "11fad68ede46b156ae3ef42cf2fe344cddf62258b568cfe21ec029987cecf7fb",
       "skillPath": "skills/codifier/SKILL.md",
       "source": "gameundwatch/codifier",
       "sourceType": "github"
@@ -15,23 +15,9 @@
       "sourceType": "github"
     },
     "codifier-disjoint": {
-      "commit": "58910fdb9c6710105c3b5f8d8107418986ed567a",
-      "computedHash": "101371748ae14c78ba1fb3a47c8a0423af1288943a1f740ec708080b5b273e8f",
+      "commit": "d9a33c9c014d95495b1776a3b43ff89ab24631e4",
+      "computedHash": "5a90ee3749515172189cd9ab257efbd5ced5c1f23d70ffa0d0c268c4efa03a65",
       "skillPath": "skills/codifier-disjoint/SKILL.md",
-      "source": "gameundwatch/codifier",
-      "sourceType": "github"
-    },
-    "codifier-escalate": {
-      "commit": "58910fdb9c6710105c3b5f8d8107418986ed567a",
-      "computedHash": "8ae20330348dbfe28e2816373353530aab2f1165376e2767a0c228710ca00461",
-      "skillPath": "skills/codifier-escalate/SKILL.md",
-      "source": "gameundwatch/codifier",
-      "sourceType": "github"
-    },
-    "codifier-graph": {
-      "commit": "58910fdb9c6710105c3b5f8d8107418986ed567a",
-      "computedHash": "ab783716b438197d2784017b4e055f9808d2727ef60c7e8d4af8042c7db743f8",
-      "skillPath": "skills/codifier-graph/SKILL.md",
       "source": "gameundwatch/codifier",
       "sourceType": "github"
     },

@@ -1,0 +1,3351 @@
+<!doctype html>
+<!--
+    Generated from articles.yaml on every run. Never edit by hand.
+
+    Fill in exactly two placeholders and copy everything else as it stands:
+      LANG               the language the statements are written in
+      ARTICLES_AS_JSON   articles.yaml converted to a JSON array, keys unchanged
+
+    The page lays the articles out itself. Do not compute positions, and do not
+    add markup per article. Single file, no external resources.
+
+    UI labels are one word each, never a sentence.
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>codifier</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font: 14px/1.6 system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif; color: #24262b; display: flex; }
+
+  .canvas {
+    position: relative; flex: 1; overflow: hidden; cursor: grab;
+    background: #fafaf8 radial-gradient(#d9d9d3 1px, transparent 1px) 0 0 / 20px 20px;
+  }
+  .canvas.panning { cursor: grabbing; }
+  .world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .world svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+  .tools { position: absolute; left: 12px; top: 12px; display: flex; gap: 6px; z-index: 5; }
+  .tools button, .tools input {
+    font: inherit; font-size: 12px; border: 1px solid #d8d8d2; background: #fff;
+    border-radius: 6px; padding: 5px 9px; color: inherit;
+  }
+  .tools button { cursor: pointer; }
+  .tools input { width: 180px; }
+
+  .card {
+    position: absolute; width: 210px; background: #fff; border: 1px solid #d0d0ca;
+    border-radius: 8px; padding: 9px 11px 9px 15px; cursor: pointer; user-select: none;
+    box-shadow: 0 1px 2px #0000000d; transition: opacity .2s, box-shadow .2s, border-color .2s;
+  }
+  .card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; border-radius: 8px 0 0 8px; background: var(--g); }
+  .card .st { font-size: 13px; line-height: 1.45; font-weight: 600; }
+  .card .ov { font-size: 11.5px; color: #9a9ca2; text-decoration: line-through; margin-top: 3px; }
+  .card .ft { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; font: 10.5px ui-monospace, Menlo, monospace; color: #8a8c92; }
+  .card .gr { color: var(--g); font-weight: 700; }
+  .card.dim { opacity: .18; }
+  .card.sel { border-color: #24262b; box-shadow: 0 0 0 2px #24262b22, 0 6px 18px #0000001a; }
+
+  .edge { fill: none; stroke: #9da0a8; stroke-width: 1.4; transition: opacity .2s; }
+  .edge.out { stroke: #2f6fd6; stroke-width: 2; }
+  .edge.in { stroke: #c2410c; stroke-width: 2; }
+  .edge.dim { opacity: .12; }
+
+  aside {
+    width: 300px; border-left: 1px solid #ececea; background: #fff; padding: 16px; overflow: auto;
+    font-size: 12.5px; line-height: 1.65;
+  }
+  aside h2 { font-size: 15px; margin-bottom: 4px; }
+  aside h3 { font-size: 11px; color: #7c7e85; letter-spacing: .05em; margin: 14px 0 3px; }
+  aside .mono, aside code { font: 11px ui-monospace, Menlo, monospace; color: #7c7e85; }
+  aside ul { padding-left: 16px; }
+  aside del { color: #9a9ca2; }
+  aside a { color: #2f6fd6; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<main class="canvas">
+  <div class="tools">
+    <button data-act="fit">Fit</button>
+    <input data-act="filter" placeholder="Filter" type="search">
+  </div>
+  <div class="world"></div>
+</main>
+<aside></aside>
+
+<script type="application/json" id="articles">
+[
+ {
+  "id": "acpopup-is-the-completion-popup",
+  "statement": "`AcPopup` は補完候補を出すポップアップを指す",
+  "timecode": "2026-07-23T15:25:22+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "f683a12",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/components/AcPopup.svelte"
+    },
+    {
+     "file": "frontend/src/lib/components/Editor.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "addindentguides-marks-indent",
+  "statement": "`addIndentGuides` はハイライト済み HTML にインデントガイドを足す処理を指す",
+  "timecode": "2026-07-23T11:07:17+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "062a0e1",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/format.ts"
+    },
+    {
+     "file": "frontend/src/lib/components/Editor.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "adr-written-in-english-only",
+  "statement": "ADR は英語だけで書き、`ja-JP/` に訳を置かない",
+  "timecode": "2026-08-02T21:52:27+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "references": [
+    "docs-en-root-ja-subdir"
+   ],
+   "implementation": [
+    {
+     "commit": "213f7a9",
+     "shows": "最初の ADR が英語だけで入った"
+    },
+    {
+     "commit": "c1a0dbe",
+     "shows": "追加の ADR も英語だけ"
+    },
+    {
+     "commit": "b89eb62",
+     "shows": "7本目も英語だけで入った(反復)"
+    },
+    {
+     "file": "docs/adr"
+    }
+   ]
+  }
+ },
+ {
+  "id": "allcompletions-lists-candidates",
+  "statement": "`allCompletions` は関数・変数・定数・スニペットを合わせた補完候補の一覧を指す",
+  "timecode": "2026-07-23T01:50:07+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "567efce",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/completion.ts"
+    },
+    {
+     "file": "frontend/src/lib/render/autocomplete.svelte.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "app-component-is-the-root",
+  "statement": "`App` はアプリ全体を組むルートコンポーネントを指す",
+  "timecode": "2026-07-22T15:48:21+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "d8db64c",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/App.svelte"
+    },
+    {
+     "file": "frontend/src/main.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "app-is-the-store",
+  "statement": "`app` はアプリ全体の状態を持つ単一ストアを指す",
+  "timecode": "2026-07-23T01:39:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/state.svelte.ts"
+    },
+    {
+     "file": "frontend/src/App.svelte"
+    },
+    {
+     "file": "frontend/src/lib/components/ChainRow.svelte"
+    },
+    {
+     "file": "frontend/src/lib/components/Editor.svelte"
+    },
+    {
+     "file": "frontend/src/lib/components/Legend.svelte"
+    },
+    {
+     "file": "frontend/src/lib/components/PhaseView.svelte"
+    },
+    {
+     "file": "frontend/src/lib/components/SignalCard.reorder.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/components/SignalCard.svelte"
+    },
+    {
+     "file": "frontend/src/lib/components/SnippetModal.svelte"
+    },
+    {
+     "file": "frontend/src/lib/components/SpectrumView.svelte"
+    },
+    {
+     "file": "frontend/src/lib/components/TableView.svelte"
+    },
+    {
+     "file": "frontend/src/lib/components/WaveView.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "audio-unlocks-inside-gesture",
+  "statement": "AudioContext の解錠はユーザー操作のハンドラの中で行う",
+  "timecode": "2026-07-25T14:29:54+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "references": [
+    "playback-runs-in-audioworklet"
+   ],
+   "implementation": [
+    {
+     "commit": "7d9a34f",
+     "shows": "resume() を待つ形に変えた"
+    },
+    {
+     "commit": "378db15",
+     "shows": "ジェスチャ内で無音バッファを鳴らす形に変えた"
+    },
+    {
+     "commit": "963e2cc",
+     "shows": "AudioWorklet 側でもジェスチャ内の解錠に揃え、以後変わっていない(収束)"
+    },
+    {
+     "file": "frontend/src/lib/data/player.svelte.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "autocomplete-drives-popup",
+  "statement": "`Autocomplete` はエディタの補完状態と操作を指す",
+  "timecode": "2026-07-23T15:25:22+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "f683a12",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/render/autocomplete.svelte.ts"
+    },
+    {
+     "file": "frontend/src/lib/components/AcPopup.svelte"
+    },
+    {
+     "file": "frontend/src/lib/components/Editor.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "bins-is-spectrum-size",
+  "statement": "`BINS` はスペクトルのビン数(512)を指す",
+  "timecode": "2026-07-25T11:51:11+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "230dc4b",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/constants.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/generate.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "buildpngpixels-lays-out-image",
+  "statement": "`buildPngPixels` はWavetable を Serum の Image Import 用の画素に並べる処理を指す",
+  "timecode": "2026-07-23T01:20:52+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "f79434b",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/serum-export.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/serum-export.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/services/wavetable-export.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "buildpreset-makes-preset",
+  "statement": "`buildPreset` は名前・Base・Chain から Preset を組む処理を指す",
+  "timecode": "2026-07-23T01:19:23+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "65999e8",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/data/preset.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/preset.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/services/preset.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "buildwavbytes-writes-wav",
+  "statement": "`buildWavBytes` はWavetable を clm チャンク付き WAV のバイトにする処理を指す",
+  "timecode": "2026-07-23T01:20:52+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "f79434b",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/serum-export.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/serum-export.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/services/wavetable-export.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "caretcoords-locates-caret",
+  "statement": "`caretCoords` はtextarea 内のキャレットの画面座標を求める処理を指す",
+  "timecode": "2026-07-23T01:50:07+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "567efce",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/render/caret.ts"
+    },
+    {
+     "file": "frontend/src/lib/render/autocomplete.svelte.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "chain-reorder-uses-dnd-kit",
+  "statement": "Chain の並べ替えは dnd-kit で行う。自前のドラッグ処理は持たない",
+  "timecode": "2026-07-28T22:07:30+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "cd2a848",
+     "shows": "自前のドラッグで並べ替えが入った"
+    },
+    {
+     "commit": "0e9e787",
+     "shows": "自前経路で式だけ反映されないバグを修正"
+    },
+    {
+     "commit": "0be7c86",
+     "shows": "自前経路で動かないバグと視認性を修正"
+    },
+    {
+     "commit": "43b3b01",
+     "shows": "dnd-kit に置き換え、この系統の修正が止まった(収束)"
+    },
+    {
+     "file": "frontend/src/lib/components/ChainRow.svelte"
+    },
+    {
+     "file": "frontend/src/lib/components/SignalCard.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "chainrow-is-one-stage-row",
+  "statement": "`ChainRow` はChain の1段を表す行を指す",
+  "timecode": "2026-07-28T22:07:30+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "43b3b01",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/components/ChainRow.svelte"
+    },
+    {
+     "file": "frontend/src/lib/components/SignalCard.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "chord-enabled-is-default-chord",
+  "statement": "`CHORD_ENABLED` は既定で有効な和音構成音(R/3/5)を指す",
+  "timecode": "2026-07-23T01:39:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/chroma.ts"
+    },
+    {
+     "file": "frontend/src/lib/components/Legend.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "chromaof-maps-harmonic",
+  "statement": "`chromaOf` は倍音番号をピッチクラスに写す処理を指す",
+  "timecode": "2026-07-23T01:39:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/chroma.ts"
+    },
+    {
+     "file": "frontend/src/lib/render/draw.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "comments-state-reasons-only",
+  "statement": "コメントには理由だけを書く。コードの言い換えと ADR への参照は書かない",
+  "timecode": "2026-07-28T23:04:31+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "16642af",
+     "shows": "自己言及的なコメントを削除"
+    },
+    {
+     "commit": "60e4c68",
+     "shows": "冗長なコメントを削除"
+    },
+    {
+     "commit": "541c6aa",
+     "shows": "ADR への参照コメントを削除"
+    },
+    {
+     "commit": "890d510",
+     "shows": "同じ削除を全体に広げ、以後止まった(反復)"
+    },
+    {
+     "file": "frontend/src"
+    }
+   ]
+  }
+ },
+ {
+  "id": "compile-builds-function",
+  "statement": "`compile` は式を検証して実行可能な関数にする処理を指す",
+  "timecode": "2026-07-22T15:58:20+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "385ce3f",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/parser.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/snippet-store.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/generate.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/parser.test.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "compiledfn-is-compiled-formula",
+  "statement": "`CompiledFn` はコンパイル済みの式の呼び出し形を指す",
+  "timecode": "2026-07-22T15:58:20+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "385ce3f",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/types/index.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/generate.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/parser.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "completion-is-a-candidate",
+  "statement": "`Completion` は補完候補1件の形を指す",
+  "timecode": "2026-07-23T01:50:07+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "567efce",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/completion.ts"
+    },
+    {
+     "file": "frontend/src/lib/render/autocomplete.svelte.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "consts-lists-constants",
+  "statement": "`CONSTS` は式で使える定数(pi / e)を指す",
+  "timecode": "2026-07-22T15:58:20+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "385ce3f",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/language.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/completion.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/format.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/parser.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "contract-types-live-in-types-index",
+  "statement": "保存・交換される型は `types/index.ts` の1ファイルに置く",
+  "timecode": "2026-08-02T22:21:42+09:00",
+  "granularity": "convention",
+  "rationale": [
+   "Stage の形と保存キーの扱いが、どちらも型の置き場が一つであることを前提にしている"
+  ],
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "d8db64c",
+     "shows": "types/index.ts が置かれた"
+    },
+    {
+     "commit": "1deab85",
+     "shows": "層が増えても型の置き場は分かれなかった"
+    },
+    {
+     "commit": "ad7c5a1",
+     "shows": "FormulaSpace の追加も同じファイル"
+    },
+    {
+     "commit": "ce17402",
+     "shows": "Snippet の作り直しも同じファイルで済んだ(静止)"
+    },
+    {
+     "file": "frontend/src/lib/types/index.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "copytext-writes-clipboard",
+  "statement": "`copyText` はテキストをクリップボードに書く処理を指す",
+  "timecode": "2026-07-25T11:54:51+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "1deab85",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/data/clipboard.ts"
+    },
+    {
+     "file": "frontend/src/lib/services/preset.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "cross-dir-imports-use-lib",
+  "statement": "ディレクトリをまたぐ import は `$lib/` で書き、`../` を使わない",
+  "timecode": "2026-07-25T11:54:51+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "385ce3f",
+     "shows": "移植時から $lib で書かれた"
+    },
+    {
+     "commit": "1deab85",
+     "shows": "services 層の新設でファイルが動いても $lib のまま(静止)"
+    },
+    {
+     "file": "frontend/src"
+    }
+   ]
+  }
+ },
+ {
+  "id": "default-snippets-is-the-builtin-set",
+  "statement": "`DEFAULT_SNIPPETS` は同梱スニペットの一覧を指す",
+  "timecode": "2026-08-02T22:21:42+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "ce17402",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/data/snippet-store.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/snippet-store.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/services/snippet.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "deferred-features-go-to-unassigned",
+  "statement": "見送った機能は消さず、milestones の unassigned.md へ移す",
+  "timecode": "2026-08-02T18:48:31+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "05acf0e",
+     "shows": "unassigned.md が置かれた"
+    },
+    {
+     "commit": "b7ddf71",
+     "shows": "見送った項目を unassigned.md に移した"
+    },
+    {
+     "commit": "f121c02",
+     "shows": "更新通知の見送りも同じ形で移した(反復)"
+    },
+    {
+     "file": "docs/milestones/unassigned.md"
+    }
+   ]
+  }
+ },
+ {
+  "id": "docs-en-root-ja-subdir",
+  "statement": "ドキュメントは英語版を直下、日本語版を `ja-JP/` に置く",
+  "timecode": "2026-07-23T17:42:19+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "5bef7a5",
+     "shows": "日英が混ざったドキュメントが置かれた"
+    },
+    {
+     "commit": "ad8bb40",
+     "shows": "英語を直下、日本語を ja-JP/ に分けた"
+    },
+    {
+     "commit": "cd43ca3",
+     "shows": "issues.md も同じ形にし、以後変わっていない(収束)"
+    },
+    {
+     "file": "docs/ja-JP"
+    }
+   ]
+  }
+ },
+ {
+  "id": "downloadblob-saves-bytes",
+  "statement": "`downloadBlob` はバイト列をファイルとして保存させる処理を指す",
+  "timecode": "2026-07-23T01:39:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/data/file-io.ts"
+    },
+    {
+     "file": "frontend/src/lib/services/wavetable-export.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "downloadtext-saves-text",
+  "statement": "`downloadText` はテキストをファイルとして保存させる処理を指す",
+  "timecode": "2026-07-23T01:39:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/data/file-io.ts"
+    },
+    {
+     "file": "frontend/src/lib/services/preset.ts"
+    },
+    {
+     "file": "frontend/src/lib/services/snippet.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "drawphase-draws-phase",
+  "statement": "`drawPhase` は位相を canvas に描く純関数を指す",
+  "timecode": "2026-07-23T01:39:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/render/draw.ts"
+    },
+    {
+     "file": "frontend/src/lib/components/PhaseView.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "drawspec-draws-spectrum",
+  "statement": "`drawSpec` はスペクトルを canvas に描く純関数を指す",
+  "timecode": "2026-07-23T01:39:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/render/draw.ts"
+    },
+    {
+     "file": "frontend/src/lib/components/SpectrumView.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "drawtable-draws-frames",
+  "statement": "`drawTable` は全フレームを canvas に描く純関数を指す",
+  "timecode": "2026-07-23T01:39:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/render/draw.ts"
+    },
+    {
+     "file": "frontend/src/lib/components/TableView.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "drawwave-draws-wave",
+  "statement": "`drawWave` は波形を canvas に描く純関数を指す",
+  "timecode": "2026-07-23T01:39:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/render/draw.ts"
+    },
+    {
+     "file": "frontend/src/lib/components/WaveView.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "e2e-locates-by-data-testid",
+  "statement": "E2E テストは要素を `data-testid` で掴む",
+  "timecode": "2026-08-02T17:50:41+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "b16c7fb",
+     "shows": "Playwright の導入と同時に data-testid が入った"
+    },
+    {
+     "commit": "c68620e",
+     "shows": "欠けていた要素に同じ属性を足した(反復)"
+    },
+    {
+     "file": "frontend/src/App.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "editor-is-the-formula-editor",
+  "statement": "`Editor` は式を整形表示で編集するエディタを指す",
+  "timecode": "2026-07-23T01:39:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/components/Editor.svelte"
+    },
+    {
+     "file": "frontend/src/lib/components/ChainRow.svelte"
+    },
+    {
+     "file": "frontend/src/lib/components/SignalCard.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "editor-opens-in-selected-row",
+  "statement": "式の編集は選んだ行で開く Editor 1つが受け持ち、別の行内入力部品を置かない",
+  "timecode": "2026-07-26T03:10:06+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "Editor が独立した面として入った"
+    },
+    {
+     "commit": "f683a12",
+     "shows": "行内入力の SummaryInput を足した"
+    },
+    {
+     "commit": "ca7fb6f",
+     "shows": "SummaryInput を消し、Editor を選んだ行で開く形に統合した(収束)"
+    },
+    {
+     "file": "frontend/src/lib/components/Editor.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "edittarget-is-open-row",
+  "statement": "`EditTarget` はエディタで開いている対象(Base / 段 / なし)を指す",
+  "timecode": "2026-07-23T01:39:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/types/index.ts"
+    },
+    {
+     "file": "frontend/src/lib/state.svelte.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "encodepng-encodes-png",
+  "statement": "`encodePng` は画素列を PNG の Blob にする処理を指す",
+  "timecode": "2026-07-25T11:54:51+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "1deab85",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/data/png.ts"
+    },
+    {
+     "file": "frontend/src/lib/services/wavetable-export.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "encodepresettohash-makes-link",
+  "statement": "`encodePresetToHash` はPreset を URL ハッシュに符号化する処理を指す",
+  "timecode": "2026-07-23T01:19:23+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "65999e8",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/data/share-link.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/preset.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/services/preset.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "exportsnippets-saves-file",
+  "statement": "`exportSnippets` はスニペットをファイルとして保存させる処理を指す",
+  "timecode": "2026-07-25T11:54:51+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "1deab85",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/services/snippet.ts"
+    },
+    {
+     "file": "frontend/src/lib/components/SnippetModal.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "exportsnippetsjson-serializes-snippets",
+  "statement": "`exportSnippetsJson` はスニペットを書き出し用 JSON にする処理を指す",
+  "timecode": "2026-07-23T01:19:23+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "65999e8",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/data/snippet-store.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/snippet-store.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/services/snippet.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "exportwavetablepng-saves-png",
+  "statement": "`exportWavetablePng` はWavetable を PNG として保存させる処理を指す",
+  "timecode": "2026-07-25T11:54:51+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "1deab85",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/services/wavetable-export.ts"
+    },
+    {
+     "file": "frontend/src/App.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "exportwavetablewav-saves-wav",
+  "statement": "`exportWavetableWav` はWavetable を WAV として保存させる処理を指す",
+  "timecode": "2026-07-25T11:54:51+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "1deab85",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/services/wavetable-export.ts"
+    },
+    {
+     "file": "frontend/src/App.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "fft-transforms-in-place",
+  "statement": "`fft` はその場で行う FFT / 逆 FFTを指す",
+  "timecode": "2026-07-22T15:58:20+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "385ce3f",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/fft.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/generate.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "findmatchparen-finds-pair",
+  "statement": "`findMatchParen` は対応する括弧の位置を探す処理を指す",
+  "timecode": "2026-07-23T01:32:04+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "7ce4c38",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/format.ts"
+    },
+    {
+     "file": "frontend/src/lib/components/Editor.svelte"
+    },
+    {
+     "file": "frontend/src/lib/logic/format.test.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "fn-arity-lists-arity",
+  "statement": "`FN_ARITY` は関数ごとの引数の数を指す",
+  "timecode": "2026-07-22T15:58:20+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "385ce3f",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/language.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/parser.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "fn-table-lists-functions",
+  "statement": "`FN_TABLE` は式で使える関数の一覧(実装・引数・説明)を指す",
+  "timecode": "2026-07-23T01:19:23+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "65999e8",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/language.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/completion.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/format.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "formatformula-pretty-prints",
+  "statement": "`formatFormula` は式を複数行に整形する処理を指す",
+  "timecode": "2026-07-23T01:32:04+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "7ce4c38",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/format.ts"
+    },
+    {
+     "file": "frontend/src/lib/components/Editor.svelte"
+    },
+    {
+     "file": "frontend/src/lib/logic/format.test.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "formula-compiles-from-checked-ast",
+  "statement": "式は parse 済みの AST から関数本体を組み、`new Function` に生の入力を渡さない",
+  "timecode": "2026-07-27T18:43:41+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "385ce3f",
+     "shows": "parse から gen を経て new Function に渡す形で入った"
+    },
+    {
+     "commit": "ad7c5a1",
+     "shows": "許可する変数の集合が空間ごとに変わっても経路は同じ(静止)"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/parser.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "formulaspace-is-variable-space",
+  "statement": "`FormulaSpace` は式の変数空間(wave / spectrum / phase)を指す",
+  "timecode": "2026-07-27T18:43:41+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "ad7c5a1",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/types/index.ts"
+    },
+    {
+     "file": "frontend/src/lib/components/ChainRow.svelte"
+    },
+    {
+     "file": "frontend/src/lib/components/Editor.svelte"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/generate.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/format.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/language.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/parser.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/parser.ts"
+    },
+    {
+     "file": "frontend/src/lib/state.svelte.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "frame-is-one-cycle",
+  "statement": "`Frame` は1フレーム分のサンプル列を指す",
+  "timecode": "2026-07-23T01:20:52+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "f79434b",
+     "shows": "定義したファイルの外から初めて名指しされた。併存: 同じ概念が `Float32Array` の直書きでも綴られている(generate.ts / draw.ts / playback.ts / fft.ts / wavetable-processor.ts)"
+    },
+    {
+     "file": "frontend/src/lib/types/index.ts"
+    },
+    {
+     "file": "frontend/src/App.svelte"
+    },
+    {
+     "file": "frontend/src/lib/data/player.svelte.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/wavetable-processor.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/playback.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/playback.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/serum-export.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/serum-export.ts"
+    },
+    {
+     "file": "frontend/src/lib/services/wavetable-export.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "funcs-maps-scalar-functions",
+  "statement": "`FUNCS` はスカラー関数名から実装への対応を指す",
+  "timecode": "2026-07-22T15:58:20+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "385ce3f",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/language.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/parser.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "generate-builds-wavetable",
+  "statement": "`generate` はBase 式と Chain から Wavetable を生成する純関数を指す",
+  "timecode": "2026-07-22T15:58:20+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "385ce3f",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/generate.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/generate.parity.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/generate.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/state.svelte.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "getformulaspace-derives-space",
+  "statement": "`getFormulaSpace` は式のテキストから変数空間を導出する処理を指す",
+  "timecode": "2026-07-27T18:34:21+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "f7c2489",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/language.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/snippet-store.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/generate.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/parser.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/state.svelte.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "highlightcode-highlights-formula",
+  "statement": "`highlightCode` は式を意味に沿ってハイライトする処理を指す",
+  "timecode": "2026-07-23T01:32:04+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "7ce4c38",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/format.ts"
+    },
+    {
+     "file": "frontend/src/lib/components/Editor.svelte"
+    },
+    {
+     "file": "frontend/src/lib/logic/format.test.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "hueof-maps-pitch-class",
+  "statement": "`hueOf` はピッチクラスを色相に写す処理を指す",
+  "timecode": "2026-07-23T01:39:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/chroma.ts"
+    },
+    {
+     "file": "frontend/src/lib/components/Legend.svelte"
+    },
+    {
+     "file": "frontend/src/lib/render/draw.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "importresult-reports-import",
+  "statement": "`ImportResult` はスニペット取り込みの結果(件数と中身)を指す",
+  "timecode": "2026-07-25T11:54:51+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "1deab85",
+     "shows": "定義したファイルの外から初めて名指しされた。併存: 同じ `ImportResult` が `$lib/data/snippet-store` と `$lib/services/snippet`(再 export)の2経路で名指しされている"
+    },
+    {
+     "file": "frontend/src/lib/data/snippet-store.ts"
+    },
+    {
+     "file": "frontend/src/lib/components/SnippetModal.svelte"
+    },
+    {
+     "file": "frontend/src/lib/services/snippet.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "importsnippets-merges-snippets",
+  "statement": "`importSnippets` は取り込んだ JSON を既存スニペットに統合する処理を指す",
+  "timecode": "2026-07-23T01:19:23+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "65999e8",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/data/snippet-store.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/snippet-store.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/services/snippet.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "importsnippetsfromfile-reads-file",
+  "statement": "`importSnippetsFromFile` はファイルからスニペットを取り込む処理を指す",
+  "timecode": "2026-07-25T11:54:51+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "1deab85",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/services/snippet.ts"
+    },
+    {
+     "file": "frontend/src/lib/components/SnippetModal.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ischordtone-tests-chord",
+  "statement": "`isChordTone` はピッチクラスが有効な和音構成音かを判定する処理を指す",
+  "timecode": "2026-07-23T01:39:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/chroma.ts"
+    },
+    {
+     "file": "frontend/src/lib/render/draw.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "legend-is-the-chord-legend",
+  "statement": "`Legend` は和音構成音の凡例と切り替えを指す",
+  "timecode": "2026-07-23T01:39:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/components/Legend.svelte"
+    },
+    {
+     "file": "frontend/src/App.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "loadinitialstate-resolves-start",
+  "statement": "`loadInitialState` は共有リンク・保存状態・既定値から起動時の状態を決める処理を指す",
+  "timecode": "2026-07-25T11:54:51+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "1deab85",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/services/preset.ts"
+    },
+    {
+     "file": "frontend/src/lib/state.svelte.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "loadpreset-reads-file",
+  "statement": "`loadPreset` はファイルから Preset を読む処理を指す",
+  "timecode": "2026-07-25T11:54:51+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "1deab85",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/services/preset.ts"
+    },
+    {
+     "file": "frontend/src/App.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "loadsnippets-reads-store",
+  "statement": "`loadSnippets` はユーザースニペットを localStorage から読む処理を指す",
+  "timecode": "2026-07-23T01:39:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/data/snippet-store.ts"
+    },
+    {
+     "file": "frontend/src/lib/services/preset.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "loadworkingstate-reads-store",
+  "statement": "`loadWorkingState` は作業状態を localStorage から読む処理を指す",
+  "timecode": "2026-07-23T01:19:23+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "65999e8",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/data/preset.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/preset.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/services/preset.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "logic-imports-no-framework",
+  "statement": "`logic/` は Svelte も DOM も import しない",
+  "timecode": "2026-07-23T01:32:04+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "385ce3f",
+     "shows": "DSP と parser が純モジュールで入った"
+    },
+    {
+     "commit": "65999e8",
+     "shows": "completion も同じ形"
+    },
+    {
+     "commit": "f79434b",
+     "shows": "serum-export も同じ形"
+    },
+    {
+     "commit": "7ce4c38",
+     "shows": "format も同じ形で入った(反復)"
+    },
+    {
+     "file": "frontend/src/lib/logic"
+    }
+   ]
+  }
+ },
+ {
+  "id": "maker-seeds-random",
+  "statement": "`makeR` はシードから乱数列の状態を作る処理を指す",
+  "timecode": "2026-07-22T15:58:20+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "385ce3f",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/rand.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/generate.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/parser.test.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "n-is-frame-length",
+  "statement": "`N` は1フレームのサンプル数(2048、Serum の clm と一致)を指す",
+  "timecode": "2026-07-23T01:20:52+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "f79434b",
+     "shows": "定義したファイルの外から初めて名指しされた。併存: 同じ `N` が `$lib/logic/dsp/constants` と `$lib/logic/dsp/generate`(再 export)の2経路で名指しされている"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/constants.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/generate.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/playback.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/playback.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/serum-export.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/serum-export.ts"
+    },
+    {
+     "file": "frontend/src/lib/render/draw.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "no-japanese-check-in-ci",
+  "statement": "日本語の混入を CI で検査しない",
+  "timecode": "2026-08-02T22:21:42+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "references": [
+    "src-written-in-english"
+   ],
+   "implementation": [
+    {
+     "commit": "b7ddf71",
+     "shows": "lint.yml に日本語混入の grep を足した"
+    },
+    {
+     "commit": "ce17402",
+     "shows": "その grep を外した(差し戻し)"
+    },
+    {
+     "file": "docs/issues.md"
+    }
+   ]
+  }
+ },
+ {
+  "id": "no-style-blocks-in-components",
+  "statement": "スタイルは `app.css` に置き、コンポーネントに `<style>` を持たない",
+  "timecode": "2026-07-28T22:07:30+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "UI の各コンポーネントが <style> なしで入った"
+    },
+    {
+     "commit": "f683a12",
+     "shows": "追加コンポーネントも同じ"
+    },
+    {
+     "commit": "43b3b01",
+     "shows": "ChainRow も同じ形で入った(反復)"
+    },
+    {
+     "file": "frontend/src/app.css"
+    }
+   ]
+  }
+ },
+ {
+  "id": "node-parity-test-defines-output",
+  "statement": "DSP 出力の正準は Node のパリティテストに置く",
+  "timecode": "2026-07-27T18:43:41+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "references": [
+    "logic-imports-no-framework",
+    "tests-sit-beside-source"
+   ],
+   "implementation": [
+    {
+     "commit": "385ce3f",
+     "shows": "移植と同時にパリティテストが置かれた"
+    },
+    {
+     "commit": "230dc4b",
+     "shows": "generate.ts が変わってもパリティの期待値は変わらなかった"
+    },
+    {
+     "commit": "ad7c5a1",
+     "shows": "変数空間の導入で generate.ts を大きく変えても、変わったのは generate.test.ts だけ(静止)"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/generate.parity.test.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "normalizeimportedsnippet-validates-snippet",
+  "statement": "`normalizeImportedSnippet` は信頼できない値を Snippet に検証する処理を指す",
+  "timecode": "2026-07-23T01:19:23+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "65999e8",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/data/snippet-store.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/snippet-store.test.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "normalizetags-cleans-tags",
+  "statement": "`normalizeTags` はタグを正規化する処理(形式・小文字化・重複・上限)を指す",
+  "timecode": "2026-08-02T22:21:42+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "ce17402",
+     "shows": "定義したファイルの外から初めて名指しされた。併存: 同じ `normalizeTags` が `$lib/data/snippet-store` と `$lib/services/snippet`(再 export)の2経路で名指しされている"
+    },
+    {
+     "file": "frontend/src/lib/data/snippet-store.ts"
+    },
+    {
+     "file": "frontend/src/lib/components/SnippetModal.svelte"
+    },
+    {
+     "file": "frontend/src/lib/data/snippet-store.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/services/snippet.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "note-names-labels-degrees",
+  "statement": "`NOTE_NAMES` は12音の度数表記を指す",
+  "timecode": "2026-07-23T01:39:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/chroma.ts"
+    },
+    {
+     "file": "frontend/src/lib/components/Legend.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "numberscrub-scrubs-numbers",
+  "statement": "`numberScrub` はAlt+ドラッグで数値を増減させる Svelte アクションを指す",
+  "timecode": "2026-07-23T01:47:42+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "cd2a848",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/render/number-scrub.ts"
+    },
+    {
+     "file": "frontend/src/lib/components/Editor.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "parsechain-validates-stages",
+  "statement": "`parseChain` は信頼できない値を Stage 列に検証する処理を指す",
+  "timecode": "2026-07-23T01:19:23+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "65999e8",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/data/preset.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/preset.test.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "parsepreset-validates-json",
+  "statement": "`parsePreset` はJSON テキストを Preset に検証する処理を指す",
+  "timecode": "2026-07-23T01:19:23+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "65999e8",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/data/preset.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/preset.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/share-link.ts"
+    },
+    {
+     "file": "frontend/src/lib/services/preset.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "parsepresetfromhash-reads-link",
+  "statement": "`parsePresetFromHash` はURL ハッシュから Preset を復元する処理を指す",
+  "timecode": "2026-07-23T01:19:23+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "65999e8",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/data/share-link.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/preset.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/services/preset.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "pc-targets-lists-pitch-classes",
+  "statement": "`PC_TARGETS` は色付けの対象になるピッチクラスを指す",
+  "timecode": "2026-07-23T01:39:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/chroma.ts"
+    },
+    {
+     "file": "frontend/src/lib/components/Legend.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "phaseview-draws-phase",
+  "statement": "`PhaseView` は倍音の位相を描くビューを指す",
+  "timecode": "2026-07-23T01:39:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/components/PhaseView.svelte"
+    },
+    {
+     "file": "frontend/src/App.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "playback-has-no-scan-lfo",
+  "statement": "試聴に Scan/LFO を置かない。worklet との通信は main から worklet への一方向に限る",
+  "timecode": "2026-07-25T11:46:39+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "references": [
+    "playback-runs-in-audioworklet"
+   ],
+   "implementation": [
+    {
+     "commit": "f79434b",
+     "shows": "移植時に Scan/LFO と onScanPos の逆方向チャネルが入った"
+    },
+    {
+     "commit": "72a14e7",
+     "shows": "未使用として撤去し、以後戻っていない(差し戻し)"
+    },
+    {
+     "file": "frontend/src/lib/data/player.svelte.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "playback-runs-in-audioworklet",
+  "statement": "試聴は AudioWorklet で鳴らす。ScriptProcessorNode の経路には戻さない",
+  "timecode": "2026-07-25T11:51:11+09:00",
+  "granularity": "convention",
+  "rationale": [
+   "解錠の方法と Scan/LFO の撤去が、どちらも worklet への一方向通信を前提に決まっている"
+  ],
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "3c84e79",
+     "shows": "ScriptProcessor 経路の修正(反応値ではなく素のスナップショットを読む)"
+    },
+    {
+     "commit": "7d9a34f",
+     "shows": "同じ経路の修正(resume() を待ってから繋ぐ)"
+    },
+    {
+     "commit": "378db15",
+     "shows": "同じ経路の修正(グラフをジェスチャ内で組む)"
+    },
+    {
+     "commit": "230dc4b",
+     "shows": "AudioWorklet へ移し、この系統の修正が止まった(収束)"
+    },
+    {
+     "file": "frontend/src/lib/data/player.svelte.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/wavetable-processor.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "pngpixels-is-image-buffer",
+  "statement": "`PngPixels` はSerum 向け PNG の画素と寸法を指す",
+  "timecode": "2026-07-25T11:54:51+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "1deab85",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/serum-export.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/png.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "preset-is-the-saved-shape",
+  "statement": "`Preset` は保存・共有されるプリセットの形を指す",
+  "timecode": "2026-07-23T01:19:23+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "65999e8",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/types/index.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/preset.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/preset.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/share-link.ts"
+    },
+    {
+     "file": "frontend/src/lib/services/preset.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "presettocompactjson-serializes-for-link",
+  "statement": "`presetToCompactJson` はPreset を共有リンク用の詰めた JSON にする処理を指す",
+  "timecode": "2026-07-23T01:19:23+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "65999e8",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/data/preset.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/share-link.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "presettojson-serializes-for-file",
+  "statement": "`presetToJson` はPreset を保存用の整形 JSON にする処理を指す",
+  "timecode": "2026-07-23T01:19:23+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "65999e8",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/data/preset.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/preset.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/services/preset.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "rand-fns-lists-random",
+  "statement": "`RAND_FNS` は乱数を引く関数(rand / rrnd)を指す",
+  "timecode": "2026-07-22T15:58:20+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "385ce3f",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/language.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/completion.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/format.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/parser.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "randstreams-is-random-state",
+  "statement": "`RandStreams` は式に渡す乱数列の形を指す",
+  "timecode": "2026-07-22T15:58:20+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "385ce3f",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/types/index.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/rand.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "readtextfile-reads-file",
+  "statement": "`readTextFile` はユーザーが選んだファイルをテキストで読む処理を指す",
+  "timecode": "2026-07-23T01:39:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/data/file-io.ts"
+    },
+    {
+     "file": "frontend/src/lib/services/preset.ts"
+    },
+    {
+     "file": "frontend/src/lib/services/snippet.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "remapcaret-keeps-caret",
+  "statement": "`remapCaret` は整形の前後でキャレット位置を対応させる処理を指す",
+  "timecode": "2026-07-26T03:10:06+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "ca7fb6f",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/format.ts"
+    },
+    {
+     "file": "frontend/src/lib/components/Editor.svelte"
+    },
+    {
+     "file": "frontend/src/lib/logic/format.test.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "renderblock-renders-audio",
+  "statement": "`renderBlock` は試聴用にサンプルのブロックを補間して埋める純関数を指す",
+  "timecode": "2026-07-25T11:51:11+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "230dc4b",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/playback.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/wavetable-processor.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/playback.test.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "restoredefaultsnippets-restores",
+  "statement": "`restoreDefaultSnippets` は同梱スニペットを既存に戻し入れる処理を指す",
+  "timecode": "2026-08-02T22:21:42+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "ce17402",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/services/snippet.ts"
+    },
+    {
+     "file": "frontend/src/lib/components/SnippetModal.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "retired-terms-kept-in-ledger",
+  "statement": "廃止した用語は台帳から消さず、Retired terms 節へ移す",
+  "timecode": "2026-08-02T21:52:27+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "213f7a9",
+     "shows": "scan を Retired terms に移した"
+    },
+    {
+     "commit": "b19791f",
+     "shows": "Filter / Phaser を移した"
+    },
+    {
+     "commit": "b89eb62",
+     "shows": "スニペット分類を移した(反復)"
+    },
+    {
+     "file": "docs/ubiquitous.md"
+    }
+   ]
+  }
+ },
+ {
+  "id": "retired-values-dropped-on-load",
+  "statement": "廃止した値は読み込み時に捨て、新しい値に読み替えない",
+  "timecode": "2026-08-02T22:21:42+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "references": [
+    "retired-terms-kept-in-ledger"
+   ],
+   "implementation": [
+    {
+     "commit": "ad7c5a1",
+     "shows": "段の type filter / phaser を読み込み時に捨てた"
+    },
+    {
+     "commit": "ce17402",
+     "shows": "スニペットの category を読み込み時に捨てた(反復)"
+    },
+    {
+     "file": "frontend/src/lib/data/preset.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/snippet-store.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "sanitizefilename-cleans-name",
+  "statement": "`sanitizeFilename` はファイル名に使えない文字を除く処理を指す",
+  "timecode": "2026-07-23T01:39:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/data/file-io.ts"
+    },
+    {
+     "file": "frontend/src/lib/services/preset.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "savepreset-saves-file",
+  "statement": "`savePreset` はPreset をファイルとして保存させる処理を指す",
+  "timecode": "2026-07-25T11:54:51+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "1deab85",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/services/preset.ts"
+    },
+    {
+     "file": "frontend/src/App.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "savesnippets-writes-store",
+  "statement": "`saveSnippets` はユーザースニペットを localStorage に書く処理を指す",
+  "timecode": "2026-07-23T01:52:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "ccee787",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/data/snippet-store.ts"
+    },
+    {
+     "file": "frontend/src/lib/state.svelte.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "saveworkingstate-writes-store",
+  "statement": "`saveWorkingState` は作業状態を localStorage に書く処理を指す",
+  "timecode": "2026-07-23T01:19:23+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "65999e8",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/data/preset.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/preset.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/state.svelte.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "services-hold-no-state",
+  "statement": "services 層は状態ストアを import せず、引数と戻り値だけで動く",
+  "timecode": "2026-07-25T11:54:51+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "references": [
+    "ui-reaches-data-through-services"
+   ],
+   "implementation": [
+    {
+     "commit": "1deab85",
+     "shows": "preset / snippet / wavetable-export の3つが同じ形で切り出された(反復)"
+    },
+    {
+     "file": "frontend/src/lib/services"
+    }
+   ]
+  }
+ },
+ {
+  "id": "sharepreset-copies-link",
+  "statement": "`sharePreset` は共有リンクを作ってクリップボードに写す処理を指す",
+  "timecode": "2026-07-25T11:54:51+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "1deab85",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/services/preset.ts"
+    },
+    {
+     "file": "frontend/src/App.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "signalcard-holds-base-and-chain",
+  "statement": "`SignalCard` はBase と Chain を並べるカードを指す",
+  "timecode": "2026-07-23T01:39:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/components/SignalCard.svelte"
+    },
+    {
+     "file": "frontend/src/App.svelte"
+    },
+    {
+     "file": "frontend/src/lib/components/SignalCard.reorder.test.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "snippet-is-the-saved-shape",
+  "statement": "`Snippet` は保存・交換されるスニペットの形を指す",
+  "timecode": "2026-07-23T01:19:23+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "65999e8",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/types/index.ts"
+    },
+    {
+     "file": "frontend/src/lib/components/SnippetModal.svelte"
+    },
+    {
+     "file": "frontend/src/lib/data/snippet-store.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/snippet-store.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/completion.ts"
+    },
+    {
+     "file": "frontend/src/lib/render/autocomplete.svelte.ts"
+    },
+    {
+     "file": "frontend/src/lib/services/preset.ts"
+    },
+    {
+     "file": "frontend/src/lib/services/snippet.ts"
+    },
+    {
+     "file": "frontend/src/lib/state.svelte.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "snippetmodal-is-the-dictionary",
+  "statement": "`SnippetModal` はスニペット辞典のモーダルを指す",
+  "timecode": "2026-07-23T01:52:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "ccee787",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/components/SnippetModal.svelte"
+    },
+    {
+     "file": "frontend/src/App.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "space-label-names-stage-kinds",
+  "statement": "`SPACE_LABEL` は変数空間ごとの段の表示名を指す",
+  "timecode": "2026-07-28T22:07:30+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "43b3b01",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/components/ChainRow.svelte"
+    },
+    {
+     "file": "frontend/src/lib/components/SignalCard.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "space-vars-lists-variables",
+  "statement": "`SPACE_VARS` は変数空間ごとに使える変数を指す",
+  "timecode": "2026-07-27T18:43:41+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "ad7c5a1",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/language.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/format.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/parser.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectrumview-draws-spectrum",
+  "statement": "`SpectrumView` は倍音の振幅を描くビューを指す",
+  "timecode": "2026-07-23T01:39:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/components/SpectrumView.svelte"
+    },
+    {
+     "file": "frontend/src/App.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "splittoplevelterms-splits-terms",
+  "statement": "`splitTopLevelTerms` は式を最上位の項に分ける処理を指す",
+  "timecode": "2026-07-23T01:32:04+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "7ce4c38",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/format.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/format.test.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "src-written-in-english",
+  "statement": "`frontend/src` の UI 文字列とコメントは英語で書く",
+  "timecode": "2026-07-30T13:34:36+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "b7ddf71",
+     "shows": "UI の日本語を英語に置き換えた"
+    },
+    {
+     "commit": "ce17402",
+     "shows": "以後の機能追加も英語のまま入った(収束)"
+    },
+    {
+     "file": "frontend/src"
+    }
+   ]
+  }
+ },
+ {
+  "id": "stage-has-no-id",
+  "statement": "Stage は id を持たない。並べ替えの識別は UI 側で導出する",
+  "timecode": "2026-07-28T22:07:30+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "references": [
+    "chain-reorder-uses-dnd-kit",
+    "contract-types-live-in-types-index"
+   ],
+   "implementation": [
+    {
+     "commit": "0e9e787",
+     "shows": "自前の並べ替えの修正でも Stage の形は変わらなかった"
+    },
+    {
+     "commit": "43b3b01",
+     "shows": "dnd-kit 移行で types/index.ts を変えたが、変わったのは EditTarget だけ(静止)"
+    },
+    {
+     "file": "frontend/src/lib/types/index.ts"
+    },
+    {
+     "file": "frontend/src/lib/components/ChainRow.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "stage-is-a-chain-step",
+  "statement": "`Stage` はChain の1段の形(type / src / isMuted)を指す",
+  "timecode": "2026-07-22T15:58:20+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "385ce3f",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/types/index.ts"
+    },
+    {
+     "file": "frontend/src/lib/components/ChainRow.svelte"
+    },
+    {
+     "file": "frontend/src/lib/data/preset.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/preset.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/generate.parity.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/generate.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/generate.ts"
+    },
+    {
+     "file": "frontend/src/lib/services/preset.ts"
+    },
+    {
+     "file": "frontend/src/lib/state.svelte.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "stageid-identifies-a-stage-row",
+  "statement": "`stageId` は並べ替えのために段から導く識別子を指す",
+  "timecode": "2026-07-28T22:07:30+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "43b3b01",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/components/ChainRow.svelte"
+    },
+    {
+     "file": "frontend/src/lib/components/SignalCard.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "store-keys-carry-version",
+  "statement": "localStorage のキーは末尾に版を持ち、中身の形を変えてもキーは据え置く",
+  "timecode": "2026-08-02T22:21:42+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "references": [
+    "contract-types-live-in-types-index"
+   ],
+   "implementation": [
+    {
+     "commit": "65999e8",
+     "shows": "formulas.v2 / userSnippets.v1 のキーで入った"
+    },
+    {
+     "commit": "ce17402",
+     "shows": "スニペットの形を作り直してもキーは userSnippets.v1 のまま(静止)"
+    },
+    {
+     "file": "frontend/src/lib/data/preset.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/snippet-store.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "tablecamera-is-3d-view",
+  "statement": "`TableCamera` は3D俯瞰の視点を指す",
+  "timecode": "2026-07-23T01:39:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/render/draw.ts"
+    },
+    {
+     "file": "frontend/src/lib/components/TableView.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "tableview-draws-all-frames",
+  "statement": "`TableView` は全フレームの3D俯瞰ビューを指す",
+  "timecode": "2026-07-23T01:39:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/components/TableView.svelte"
+    },
+    {
+     "file": "frontend/src/App.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "tests-sit-beside-source",
+  "statement": "単体テストは対象と同じディレクトリに `*.test.ts` で置く",
+  "timecode": "2026-07-27T20:01:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "385ce3f",
+     "shows": "parser / generate のテストが隣に置かれた"
+    },
+    {
+     "commit": "65999e8",
+     "shows": "data 層も同じ"
+    },
+    {
+     "commit": "f7c2489",
+     "shows": "追加テストも同じ"
+    },
+    {
+     "commit": "0e9e787",
+     "shows": "コンポーネントのテストも隣に置かれた(反復)"
+    },
+    {
+     "file": "frontend/src"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ui-reaches-data-through-services",
+  "statement": "UI は data 層を直接呼ばず、services 層を通す",
+  "timecode": "2026-07-25T11:54:51+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "65999e8",
+     "shows": "data 層が置かれ、UI が直接呼んでいた"
+    },
+    {
+     "commit": "1deab85",
+     "shows": "services 層を新設して入口を一本化した(収束)"
+    },
+    {
+     "file": "frontend/src/lib/services"
+    },
+    {
+     "file": "frontend/src/App.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "unformatformula-joins-lines",
+  "statement": "`unformatFormula` は整形した式を正準の1行に戻す処理を指す",
+  "timecode": "2026-07-23T01:32:04+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "7ce4c38",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/format.ts"
+    },
+    {
+     "file": "frontend/src/lib/components/Editor.svelte"
+    },
+    {
+     "file": "frontend/src/lib/logic/format.test.ts"
+    },
+    {
+     "file": "frontend/src/lib/state.svelte.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "url-safe-limit-caps-share-link",
+  "statement": "`URL_SAFE_LIMIT` は共有リンクの安全な長さの上限(2000)を指す",
+  "timecode": "2026-07-23T01:19:23+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "65999e8",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/data/preset.ts"
+    },
+    {
+     "file": "frontend/src/lib/services/preset.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "varsfor-allows-variables",
+  "statement": "`varsFor` は変数空間と Base かどうかから許可する変数を返す処理を指す",
+  "timecode": "2026-07-27T18:43:41+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "ad7c5a1",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/language.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/parser.ts"
+    },
+    {
+     "file": "frontend/src/lib/state.svelte.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "vf-is-vector-helpers",
+  "statement": "`VF` は生成時に渡すベクトル関数の実装を指す",
+  "timecode": "2026-07-22T15:58:20+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "385ce3f",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/language.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/generate.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/parser.test.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "vfhelpers-is-vector-helpers-shape",
+  "statement": "`VfHelpers` はベクトル関数の実装の形を指す",
+  "timecode": "2026-07-22T15:58:20+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "385ce3f",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/types/index.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/language.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "vfuncs-maps-vector-functions",
+  "statement": "`VFUNCS` はベクトル関数名から実装への対応を指す",
+  "timecode": "2026-07-22T15:58:20+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "385ce3f",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/language.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/parser.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "views-draw-through-draw-ts",
+  "statement": "canvas の描画は `render/draw.ts` の関数に置き、View は呼ぶだけにする",
+  "timecode": "2026-07-23T01:39:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "4つの View が同じ形で draw.ts を呼んだ(反復)"
+    },
+    {
+     "file": "frontend/src/lib/render/draw.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "wavetable-is-derived-table",
+  "statement": "`Wavetable` は生成結果(フレーム列と付随データ)。永続化しないを指す",
+  "timecode": "2026-07-22T15:58:20+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "385ce3f",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/types/index.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/generate.ts"
+    },
+    {
+     "file": "frontend/src/lib/state.svelte.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "wavetableplayer-is-the-audio-engine",
+  "statement": "`WavetablePlayer` は試聴の音エンジン(AudioWorklet を駆動する)を指す",
+  "timecode": "2026-07-23T01:39:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/data/player.svelte.ts"
+    },
+    {
+     "file": "frontend/src/App.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "waveview-draws-current-frame",
+  "statement": "`WaveView` は現フレームの波形ビューを指す",
+  "timecode": "2026-07-23T01:39:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/lib/components/WaveView.svelte"
+    },
+    {
+     "file": "frontend/src/App.svelte"
+    }
+   ]
+  }
+ }
+]
+</script>
+
+<script>
+"use strict";
+const ARTICLES = JSON.parse(document.getElementById("articles").textContent);
+const BY = Object.fromEntries(ARTICLES.map(a => [a.id, a]));
+const refsOf = a => (a.grounds && a.grounds.references) || [];
+const implOf = a => (a.grounds && a.grounds.implementation) || [];
+const overturnedOf = (a, field) => (a.overturned || []).filter(o => o.field === field);
+const dependentsOf = id => ARTICLES.filter(a => refsOf(a).includes(id)).map(a => a.id);
+const COLOR = { principle: "#7c3aed", convention: "#2f6fd6", choice: "#8a8c92" };
+// Selecting a card lights outgoing 3 hops, incoming 1 hop, at every granularity.
+// In-degree is granularity: following incoming edges deep would make a principle
+// light the whole graph. Outgoing edges do not grow with granularity.
+const HOPS_OUT = 3, HOPS_IN = 1;
+const CARD_W = 210, GAP_X = 50, GAP_Y = 80, GAP_COMPONENT = 140;
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const canvas = document.querySelector(".canvas");
+const world = document.querySelector(".world");
+const aside = document.querySelector("aside");
+const svgNS = "http://www.w3.org/2000/svg";
+const view = { x: 0, y: 0, s: 1 };
+const cards = {}, pos = {};
+let selected = null;
+
+// ---- edges layer ----
+const svg = document.createElementNS(svgNS, "svg");
+svg.innerHTML = ["", "out", "in"].map(k =>
+  `<marker id="ah${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">` +
+  `<path d="M0,0 L10,5 L0,10 z" fill="${k === "out" ? "#2f6fd6" : k === "in" ? "#c2410c" : "#9da0a8"}"/></marker>`
+).join("") + `<g class="edges"></g>`;
+world.appendChild(svg);
+const gEdges = svg.querySelector(".edges");
+
+// ---- cards ----
+for (const a of ARTICLES) {
+  const el = document.createElement("div");
+  el.className = "card";
+  el.style.setProperty("--g", COLOR[a.granularity] || COLOR.choice);
+  el.innerHTML = `<div class="st">${esc(a.statement)}</div>` +
+    overturnedOf(a, "statement").map(o => `<div class="ov">${esc(o.text)}</div>`).join("") +
+    `<div class="ft"><span>${esc(a.id)}</span><span class="gr">${esc(a.granularity)}</span></div>`;
+  el.addEventListener("click", e => { e.stopPropagation(); select(a.id, false); });
+  world.appendChild(el);
+  cards[a.id] = el;
+}
+
+// ---- layout ----
+// Articles with no reference in or out are kept off the graph: laid in a grid
+// below it, so they never widen a level. The rest is split into connected
+// components, each laid out in levels and set side by side.
+// Vertical position is dependency depth: resting on nothing puts an article at the
+// top; each other sits one level below the deepest article it rests on. The graph
+// is acyclic, so this terminates.
+const refsIn = id => refsOf(BY[id]).filter(r => BY[r]);
+const depth = {};
+const depthOf = id => depth[id] ?? (depth[id] = refsIn(id).length ? 1 + Math.max(...refsIn(id).map(depthOf)) : 0);
+ARTICLES.forEach(a => depthOf(a.id));
+const byId = (p, q) => p < q ? -1 : p > q ? 1 : 0;
+const linked = ARTICLES.map(a => a.id).filter(id => refsIn(id).length || dependentsOf(id).length).sort(byId);
+const loose = ARTICLES.map(a => a.id).filter(id => !linked.includes(id)).sort(byId);
+
+// Each level starts below the tallest card of the level above, across all
+// components, so a long statement never runs into the next level.
+const levelTop = [0];
+{
+  const tallest = [];
+  for (const id of linked) tallest[depth[id]] = Math.max(tallest[depth[id]] || 0, size(id).h);
+  for (let d = 1; d < tallest.length; d++) levelTop[d] = levelTop[d - 1] + (tallest[d - 1] || 0) + GAP_Y;
+}
+
+function components(ids) {
+  const seen = new Set(), out = [];
+  for (const id of ids) {
+    if (seen.has(id)) continue;
+    const comp = [], stack = [id];
+    seen.add(id);
+    while (stack.length) {
+      const n = stack.pop(); comp.push(n);
+      for (const m of [...refsIn(n), ...dependentsOf(n)]) if (!seen.has(m)) { seen.add(m); stack.push(m); }
+    }
+    out.push(comp.sort(byId));
+  }
+  return out.sort((p, q) => q.length - p.length || byId(p[0], q[0]));
+}
+
+// Lay one component out from x = 0; returns its width.
+function layoutComponent(comp) {
+  const levels = [];
+  comp.forEach(id => (levels[depth[id]] ||= []).push(id));
+  for (let d = 0; d < levels.length; d++) levels[d] ||= [];
+  const X = {};
+  const mean = xs => xs.reduce((s, x) => s + x, 0) / xs.length;
+  // place a level in its current order, each card as near its wish as spacing allows
+  const settle = (level, wish) => {
+    let prev = -Infinity;
+    for (const id of level) { X[id] = Math.max(wish(id), prev + CARD_W + GAP_X); prev = X[id]; }
+    const drift = mean(level.map(id => wish(id) - X[id]));
+    level.forEach(id => X[id] += drift);
+  };
+  levels[0].forEach((id, i) => X[id] = i * (CARD_W + GAP_X));
+  // alternate sweeps: order and place each level by the mean x of its neighbours
+  // in the level above (downward) or of its dependents (upward)
+  for (let pass = 0; pass < 6; pass++) {
+    const down = pass % 2 === 0;
+    const range = down ? [...levels.keys()].slice(1) : [...levels.keys()].reverse().slice(1);
+    for (const d of range) {
+      const level = levels[d];
+      const near = id => (down ? refsIn(id) : dependentsOf(id)).filter(n => n in X);
+      const wish = id => near(id).length ? mean(near(id).map(n => X[n])) : X[id] ?? 0;
+      level.sort((p, q) => wish(p) - wish(q) || byId(p, q));
+      settle(level, wish);
+    }
+  }
+  const xs = comp.map(id => X[id]), x0 = Math.min(...xs);
+  comp.forEach(id => place(id, X[id] - x0, levelTop[depth[id]]));
+  return Math.max(...xs) - x0 + CARD_W;
+}
+
+let cursor = 0, graphBottom = 0;
+for (const comp of components(linked)) {
+  const w = layoutComponent(comp);
+  comp.forEach(id => { place(id, pos[id].x + cursor, pos[id].y); graphBottom = Math.max(graphBottom, pos[id].y + size(id).h); });
+  cursor += w + GAP_COMPONENT;
+}
+// the loose grid: as wide as the graph, at least four columns
+const cols = Math.max(4, Math.floor((cursor - GAP_COMPONENT + GAP_X) / (CARD_W + GAP_X)) || 4);
+let rowTop = linked.length ? graphBottom + GAP_Y : 0;
+for (let i = 0; i < loose.length; i += cols) {
+  const row = loose.slice(i, i + cols);
+  row.forEach((id, j) => place(id, j * (CARD_W + GAP_X), rowTop));
+  rowTop += Math.max(...row.map(id => size(id).h)) + GAP_X;
+}
+
+function place(id, x, y) { pos[id] = { x, y }; cards[id].style.left = x + "px"; cards[id].style.top = y + "px"; }
+function size(id) { return { w: cards[id].offsetWidth, h: cards[id].offsetHeight }; }
+
+// ---- edges: citing (below) -> cited (above) ----
+// Each edge leaves the top of the citing card and enters the bottom of the cited
+// one. Ends sharing a card are spread along its edge in the order of their other
+// ends, so parallel references never share a point or a path.
+function drawEdges() {
+  gEdges.innerHTML = "";
+  const edges = [];
+  for (const a of ARTICLES) for (const r of refsIn(a.id)) edges.push({ from: a.id, to: r });
+  const centre = id => pos[id].x + size(id).w / 2;
+  const ports = (key, other) => {
+    const m = {};
+    for (const e of edges) (m[e[key]] ||= []).push(e);
+    for (const [id, list] of Object.entries(m)) {
+      list.sort((p, q) => centre(p[other]) - centre(q[other]));
+      const w = size(id).w;
+      list.forEach((e, i) => e[key + "X"] = pos[id].x + w * (i + 1) / (list.length + 1));
+    }
+  };
+  ports("from", "to");
+  ports("to", "from");
+  for (const e of edges) {
+    const sy = pos[e.from].y - 2, ey = pos[e.to].y + size(e.to).h + 8;
+    const bend = Math.max(40, (sy - ey) / 2);
+    const p = document.createElementNS(svgNS, "path");
+    p.setAttribute("d", `M${e.fromX},${sy} C${e.fromX},${sy - bend} ${e.toX},${ey + bend} ${e.toX},${ey}`);
+    p.setAttribute("class", "edge");
+    p.dataset.from = e.from; p.dataset.to = e.to;
+    gEdges.appendChild(p);
+  }
+  paint();
+}
+
+// ---- neighbourhood: outgoing HOPS_OUT, incoming HOPS_IN, same at every granularity ----
+function neighbourhood(id) {
+  const out = new Map([[id, 0]]);
+  let frontier = [id];
+  for (let h = 1; h <= HOPS_OUT; h++) {
+    const next = [];
+    for (const n of frontier) for (const r of refsOf(BY[n])) if (BY[r] && !out.has(r)) { out.set(r, h); next.push(r); }
+    frontier = next;
+  }
+  const inc = new Map();
+  frontier = [id];
+  for (let h = 1; h <= HOPS_IN; h++) {
+    const next = [];
+    for (const n of frontier) for (const d of dependentsOf(n)) if (!inc.has(d)) { inc.set(d, h); next.push(d); }
+    frontier = next;
+  }
+  return { out, inc };
+}
+
+function paint() {
+  const edges = gEdges.querySelectorAll(".edge");
+  const nb = selected && neighbourhood(selected);
+  for (const [id, c] of Object.entries(cards)) {
+    c.classList.toggle("sel", id === selected);
+    c.classList.toggle("dim", !!nb && !nb.out.has(id) && !nb.inc.has(id));
+  }
+  edges.forEach(e => {
+    const f = e.dataset.from, t = e.dataset.to;
+    const isOut = !!nb && nb.out.has(f) && nb.out.get(t) === nb.out.get(f) + 1;
+    const isIn = !!nb && nb.inc.has(f) && (t === selected || nb.inc.get(t) === nb.inc.get(f) - 1);
+    e.setAttribute("class", "edge" + (isOut ? " out" : isIn ? " in" : nb ? " dim" : ""));
+    e.setAttribute("marker-end", `url(#ah${isOut ? "out" : isIn ? "in" : ""})`);
+  });
+  if (filterInput.value) filter();
+}
+
+// ---- sidebar ----
+function link(id) { return `<li><a href="#${esc(id)}">${esc(BY[id] ? BY[id].statement : id)}</a></li>`; }
+function list(title, items) { return items.length ? `<h3>${title}</h3><ul>${items.join("")}</ul>` : ""; }
+function implItem(i) {
+  return i.commit ? `<li><code>${esc(i.commit)}</code> ${esc(i.shows || "")}</li>` : `<li><code>${esc(i.file)}</code></li>`;
+}
+function showDetail(id) {
+  if (!id) { aside.innerHTML = ""; return; }
+  const a = BY[id];
+  const del = o => `<li><del>${esc(o.text)}</del></li>`;
+  aside.innerHTML =
+    `<h2>${esc(a.statement)}</h2>` +
+    overturnedOf(a, "statement").map(o => `<div><del>${esc(o.text)}</del></div>`).join("") +
+    `<div class="mono">#${esc(a.id)} · <b style="color:${COLOR[a.granularity] || COLOR.choice}">${esc(a.granularity)}</b> · ${esc(a.timecode)}</div>` +
+    list("Rationale", [...(a.rationale || []).map(r => `<li>${esc(r)}</li>`), ...overturnedOf(a, "rationale").map(del)]) +
+    list("References", refsOf(a).map(link)) +
+    list("Dependents", dependentsOf(id).map(link)) +
+    list("Implementation", [...implOf(a).map(implItem), ...overturnedOf(a, "implementation").map(del)]);
+}
+
+// ---- selection follows #id ----
+function select(id, center) {
+  selected = id && BY[id] ? id : null;
+  paint(); showDetail(selected);
+  const url = location.pathname + location.search + (selected ? "#" + selected : "");
+  if (location.hash.slice(1) !== (selected || "")) history.replaceState(null, "", url);
+  if (center && selected) {
+    const r = canvas.getBoundingClientRect(), S = size(selected);
+    view.s = Math.max(view.s, 1);
+    view.x = r.width / 2 - (pos[selected].x + S.w / 2) * view.s;
+    view.y = r.height / 2 - (pos[selected].y + S.h / 2) * view.s;
+    apply();
+  }
+}
+aside.addEventListener("click", e => {
+  const a = e.target.closest("a[href^='#']");
+  if (a) { e.preventDefault(); select(decodeURIComponent(a.getAttribute("href").slice(1)), true); }
+});
+window.addEventListener("hashchange", () => select(decodeURIComponent(location.hash.slice(1)), true));
+
+// ---- pan, zoom, fit ----
+function apply() { world.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.s})`; }
+function fit() {
+  const ids = Object.keys(pos);
+  if (!ids.length) return;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const id of ids) { const S = size(id); x0 = Math.min(x0, pos[id].x); y0 = Math.min(y0, pos[id].y); x1 = Math.max(x1, pos[id].x + S.w); y1 = Math.max(y1, pos[id].y + S.h); }
+  const r = canvas.getBoundingClientRect(), pad = 50, top = 40;
+  view.s = Math.min(1.2, (r.width - pad * 2) / (x1 - x0), (r.height - pad * 2 - top) / (y1 - y0));
+  view.x = (r.width - (x1 - x0) * view.s) / 2 - x0 * view.s;
+  view.y = top + (r.height - top - (y1 - y0) * view.s) / 2 - y0 * view.s;
+  apply();
+}
+let pan = null;
+canvas.addEventListener("pointerdown", e => {
+  if (e.target.closest(".card, .tools")) return;
+  pan = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false };
+  canvas.classList.add("panning"); canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener("pointermove", e => {
+  if (!pan) return;
+  const dx = e.clientX - pan.x, dy = e.clientY - pan.y;
+  if (Math.abs(dx) + Math.abs(dy) > 3) pan.moved = true;
+  view.x = pan.vx + dx; view.y = pan.vy + dy; apply();
+});
+canvas.addEventListener("pointerup", () => {
+  if (pan && !pan.moved) select(null);
+  pan = null; canvas.classList.remove("panning");
+});
+canvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  const r = canvas.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  const s = Math.min(2.5, Math.max(0.2, view.s * Math.exp(-e.deltaY * 0.0015)));
+  view.x = mx - (mx - view.x) * (s / view.s); view.y = my - (my - view.y) * (s / view.s); view.s = s; apply();
+}, { passive: false });
+
+// ---- filter ----
+const filterInput = document.querySelector('[data-act="filter"]');
+function filter() {
+  const q = filterInput.value.trim().toLowerCase();
+  if (!q) { paint(); return; }
+  for (const a of ARTICLES) cards[a.id].classList.toggle("dim", !(a.id.includes(q) || a.statement.toLowerCase().includes(q)));
+}
+filterInput.addEventListener("input", filter);
+document.querySelector('[data-act="fit"]').addEventListener("click", fit);
+
+requestAnimationFrame(() => {
+  drawEdges(); fit();
+  if (location.hash) select(decodeURIComponent(location.hash.slice(1)), true);
+});
+</script>
+</body>
+</html>
