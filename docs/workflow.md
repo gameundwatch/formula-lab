@@ -17,8 +17,9 @@ Solo, long-term growth. Sustainable but not heavy discipline. 日本語版:
 - **Who**: solo. **What**: unit of change = one component / one logic module (small).
 - **When**: implement → verify (types + Biome + Vitest; UI = behavior) → commit →
   push (CI) → main.
-- **Where**: `main` is always releasable. Short-lived topic branches for anything
-  non-trivial. No mandatory PR (self-review).
+- **Where**: `main` is always releasable and never committed to directly. Every
+  change goes on a typed branch (`feature/` `docs/` `hotfix/` `chore/`); the rules
+  are in `RULES.md` "Git". No mandatory PR (self-review).
 - **Why**: solo + long-term → lightweight branching + automated verification (CI)
   stands in for a second reviewer.
 
@@ -71,9 +72,12 @@ flowchart LR
 
 - **Standard**: Semantic Versioning 2.0.0. See [`semver.md`](./semver.md)
   (source: https://semver.org/).
-- **Notation**: tags and version branches are `v` + semver (`v0.7.0`).
-  `frontend/package.json` `version` holds the same value without the `v`; bump
-  it on the version branch before merging.
+- **Notation**: tags are `v` + semver (`v0.7.0`). Branches never carry a version
+  name.
+- **Source of the version**: only `frontend/package.json` `version` (the same
+  value without the `v`). When a commit that bumps it reaches `main`,
+  `release.yml` verifies it and creates the tag and the Release. Neither is made
+  by hand.
 - **Public API** (the declaration spec item 1 requires): what users keep and
   exchange.
   1. Saved data — preset JSON / share link / localStorage / snippet export.
@@ -100,3 +104,8 @@ flowchart LR
 ## CI
 On push: `pnpm install → typecheck → biome ci → test`, plus a separate e2e job
 (`playwright install --with-deps chromium`, cached, then `pnpm test:e2e`).
+
+A push to `main` that includes `frontend/package.json` runs `release.yml`. For an
+unreleased version it verifies with `check → lint → test → build`, then creates
+the `vX.Y.Z` tag and the Release (nothing happens if it already exists). On
+success `pages.yml` deploys the latest Release to GitHub Pages.

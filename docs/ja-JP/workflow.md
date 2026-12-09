@@ -13,7 +13,8 @@
 ## フロー(5W1H)
 - **Who**: ソロ。**What**: 変更単位=1コンポーネント/1ロジックモジュール(小さく)。
 - **When**: 実装 → 検証(型 + Biome + Vitest、UI は振る舞い) → コミット → push(CI) → main。
-- **Where**: `main` は常時リリース可能。非自明な変更は短命トピックブランチ。
+- **Where**: `main` は常時リリース可能で、直接コミットしない。変更はすべて種別付きの
+  ブランチ(`feature/` `docs/` `hotfix/` `chore/`)で行う。規則は `RULES.md`「Git」。
   PR 必須にはしない(セルフレビュー)。
 - **Why**: ソロ + 長期 → 軽量ブランチ + 自動検証(CI)が第二のレビュアー代わり。
 
@@ -60,8 +61,10 @@ flowchart LR
 
 - **準拠**: Semantic Versioning 2.0.0。参照: [`semver.md`](./semver.md)
   (原文 [`../semver.md`](../semver.md)、出典 https://semver.org/)
-- **表記**: タグと版ブランチは `v` + semver(`v0.7.0`)。`frontend/package.json` の
-  `version` は `v` を除いた同じ値。版ブランチの上で上げてからマージする。
+- **表記**: タグは `v` + semver(`v0.7.0`)。ブランチに版の名前は付けない。
+- **版の出どころ**: `frontend/package.json` の `version`(`v` を除いた同じ値)だけ。
+  これを上げたコミットが `main` に入ると、`release.yml` が検証してタグと Release を作る。
+  タグも Release も手では作らない。
 - **公開 API**(仕様 1 の宣言): 利用者が保持・交換するもの。
   1. 保存データ — プリセット JSON / 共有リンク / localStorage / スニペットの export。
      形の正準は `frontend/src/lib/types/`。
@@ -85,3 +88,7 @@ flowchart LR
 ## CI
 push で `pnpm install → typecheck → biome ci → test`。加えて e2e ジョブ
 (`playwright install --with-deps chromium` をキャッシュして `pnpm test:e2e`)。
+
+`frontend/package.json` を含む `main` への push で `release.yml` が動く。未リリースの版なら
+`check → lint → test → build` で検証し、`vX.Y.Z` のタグと Release を作る(既にあれば何もしない)。
+成功すると `pages.yml` が最新の Release を GitHub Pages に出す。
