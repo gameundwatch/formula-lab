@@ -99,7 +99,6 @@
         />
         <span class="header-sep"></span>
         <button class="btn icon-btn" title="Reseed" onclick={() => app.reseed()}><i class="fa-solid fa-dice"></i></button>
-        <button class="btn primary" data-testid="refresh" onclick={() => app.persist()}>Refresh ↵</button>
       </div>
     </div>
   </header>
@@ -119,44 +118,53 @@
   </div>
 
   <div class="controls">
-    <div class="controls-section">
-      <span class="section-title">Preview</span>
-      <div class="controls-row playback-row">
-        <div class="ctl posrow">
-          <label for="pos">WT Position <span id="posval">frame {app.pos}</span></label>
-          <input type="range" id="pos" min="0" max={app.frameCount - 1} step="1" bind:value={app.pos} />
-        </div>
-        <div class="ctl">
-          <label for="frames">Frames <span id="framecountlbl">× 2048</span></label>
-          <select id="frames" bind:value={app.frameCount}>
-            <option value={1}>1</option>
-            <option value={16}>16</option>
-            <option value={64}>64</option>
-            <option value={128}>128</option>
-            <option value={256}>256</option>
-          </select>
-        </div>
-        <div class="ctl">
-          <label for="note">Note</label>
-          <select id="note" bind:value={app.noteHz}>
-            <option value={32.7}>C1</option>
-            <option value={65.41}>C2</option>
-            <option value={98.0}>G2</option>
-            <option value={130.81}>C3</option>
-            <option value={261.63}>C4</option>
-          </select>
-        </div>
-        <button class="btn primary" id="play" data-testid="play" onclick={() => player.toggle()}
-          >{player.isPlaying ? '■ Stop' : '▶ Play'}</button
-        >
-        {#if player.status}<span class="audio-status">{player.status}</span>{/if}
+    <button
+      class="btn primary play-btn"
+      id="play"
+      data-testid="play"
+      aria-label={player.isPlaying ? 'Stop' : 'Play'}
+      title={player.isPlaying ? 'Stop' : 'Play'}
+      onclick={() => player.toggle()}
+      ><i class="fa-solid {player.isPlaying ? 'fa-stop' : 'fa-play'}"></i></button
+    >
+    <div class="ctl">
+      <label for="note">Note</label>
+      <select id="note" bind:value={app.noteHz}>
+        <option value={32.7}>C1</option>
+        <option value={65.41}>C2</option>
+        <option value={98.0}>G2</option>
+        <option value={130.81}>C3</option>
+        <option value={261.63}>C4</option>
+      </select>
+    </div>
+    <div class="ctl posrow">
+      <label for="pos">Position</label>
+      <div class="pos-field">
+        <input type="range" id="pos" min="0" max={app.frameCount - 1} step="1" bind:value={app.pos} />
+        <output id="posval" for="pos">{app.pos}</output>
       </div>
     </div>
-    <div class="controls-section export-section">
-      <span class="section-title">Export to Serum</span>
-      <div class="controls-row">
-        <button class="btn" data-testid="export-wav" onclick={onExportWav}>⬇ .wav (Serum)</button>
-        <button class="btn" data-testid="export-png" onclick={onExportPng}>⬇ .png (Serum Image)</button>
+    {#if player.status}<span class="audio-status">{player.status}</span>{/if}
+    <span class="controls-sep"></span>
+    <div class="ctl">
+      <label for="frames">Frames <span id="framecountlbl">× 2048</span></label>
+      <select id="frames" bind:value={app.frameCount}>
+        <option value={1}>1</option>
+        <option value={16}>16</option>
+        <option value={64}>64</option>
+        <option value={128}>128</option>
+        <option value={256}>256</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <span class="ctl-label">Export</span>
+      <div class="export-btns">
+        <button class="btn" data-testid="export-wav" aria-label="Export .wav" title="Export" onclick={onExportWav}
+          ><i class="fa-solid fa-wave-square"></i><span class="ext">.wav</span></button
+        >
+        <button class="btn" data-testid="export-png" aria-label="Export .png" title="Export" onclick={onExportPng}
+          ><i class="fa-solid fa-image"></i><span class="ext">.png</span></button
+        >
       </div>
     </div>
   </div>

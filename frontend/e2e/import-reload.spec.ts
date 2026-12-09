@@ -51,11 +51,14 @@ test('malformed preset files leave the working state untouched', async ({ page }
   page.on('pageerror', (e) => errors.push(e.message))
 
   await page.goto('./')
-  const base = await page.locator('textarea').first().inputValue()
   // Persist something first: asserting "still null" would also pass with a file
-  // input that no longer does anything.
-  await page.getByTestId('refresh').click()
+  // input that no longer does anything. Editing the base is what saves.
+  const editor = page.locator('textarea').first()
+  await editor.focus()
+  await editor.press('End')
+  await editor.pressSequentially(' ')
   await expect.poll(() => stored(page)).not.toBeNull()
+  const base = await editor.inputValue()
   const persisted = await stored(page)
 
   for (const text of MALFORMED) {
