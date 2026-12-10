@@ -1,4 +1,4 @@
-# Formula Lab
+# [Formula Lab](https://gameundwatch.github.io/formula-lab/)
 
 **Serum 2 のための数式ウェーブテーブル・エディタ。** Serum 内蔵の Formula 入力を拡張し、
 上限のない編集面・シンタックスハイライト/整形/補完/数値スクラブ・波形/スペクトル/位相/
