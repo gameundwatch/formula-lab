@@ -1,0 +1,10 @@
+# Labels a pull request from its head branch type (RULES.md "Git" / branch).
+# The labels group the auto-generated release notes (.github/release.yml).
+enhancement:
+  - head-branch: ['^feature/']
+bug:
+  - head-branch: ['^hotfix/']
+documentation:
+  - head-branch: ['^docs/']
+chore:
+  - head-branch: ['^chore/']
