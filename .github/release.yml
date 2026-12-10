@@ -1,0 +1,14 @@
+# Groups the notes that `gh release create --generate-notes` writes
+# (.github/workflows/release.yml). Labels come from .github/labeler.yml.
+changelog:
+  categories:
+    - title: Features
+      labels: [enhancement]
+    - title: Fixes
+      labels: [bug]
+    - title: Docs
+      labels: [documentation]
+    - title: Chore
+      labels: [chore]
+    - title: Other
+      labels: ['*']
