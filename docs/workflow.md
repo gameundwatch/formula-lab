@@ -66,7 +66,7 @@ flowchart LR
   exception / no NaN / not all zero). **A browser-side mismatch is never a reason
   to touch `generate.ts`.** ADR-0006.
 - Locators go through `data-testid` (play / export-wav / export-png /
-  import-preset / refresh) so wording and UI redesign do not invalidate them.
+  import-preset) so wording and UI redesign do not invalidate them.
 
 ## Versioning
 

@@ -34,25 +34,25 @@
     読み上げは `Picked up Spectrum stage, position 2 of 4.`(英語、ADR-0005)。
 
 ## プレビュー / 試聴
-19. WT Position → 現フレーム波形更新。
+19. Position → 現フレーム波形更新、スライダー右の数字が変わる。
 20. Frames 変更 → フレーム数・table3d 再生成。
 21. Note 変更 → 試聴ピッチ変化。
 22. **Safari** で ▶ Play → 音が出る(ISSUE-002)。CI では検証不能 —
     `pnpm build && pnpm preview --host` で実機から確認する。
-23. ▶ Play → Web Audio で試聴、ボタンが ■ Stop に。
-24. ■ Stop → 停止、▶ Play に戻る。
+23. Play(丸いアイコン)→ Web Audio で試聴、アイコンが Stop に。
+24. Stop → 停止、Play に戻る。
 25. Spectrum の zoom 変更 → 表示範囲が変わる。
 26. table3d をドラッグ → 3D ビュー回転。
 
 ## エクスポート / プリセット
-27. ⬇ .wav → clm チャンク付き wav ダウンロード。
-28. ⬇ .png → 2048×256 の png ダウンロード。
+27. Export .wav → clm チャンク付き wav ダウンロード。
+28. Export .png → 2048×256 の png ダウンロード。
 29. 保存 → Base/Chain の JSON ダウンロード。
 30. 読込 → JSON で Base/Chain 復元(名前はプリセット名→ファイル名でフォールバック)。
 31. 共有 → URL クリップボードコピー + ハッシュ更新。
 32. preset name → 保存/共有に反映。
 33. reseed → 乱数波形変化。
-34. Refresh ↵ → 再評価。
+34. ~~Refresh ↵ → 再評価。~~ v0.7.0 で撤去(保存は編集ごとに自動で走る)。番号は詰めない。
 
 ## スニペット辞典(モーダル)
 35. Snippets → モーダルで辞典一覧表示。

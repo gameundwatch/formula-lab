@@ -41,25 +41,25 @@ changes (single-page app). 日本語版: `ja-JP/behavior-checklist.md`.
     Announced as `Picked up Spectrum stage, position 2 of 4.` (ADR-0005).
 
 ## Preview / playback
-19. WT Position → the current-frame waveform updates.
+19. Position → the current-frame waveform updates; the number right of the slider changes.
 20. Frames change → frame count changes, table3d regenerates.
 21. Note change → the preview pitch changes.
 22. ▶ Play in **Safari** → sound is produced (ISSUE-002). Not verifiable in CI —
     check on a real device via `pnpm build && pnpm preview --host`.
-23. ▶ Play → Web Audio preview, the button becomes ■ Stop.
-24. ■ Stop → stops, returns to ▶ Play.
+23. Play (round icon) → Web Audio preview, the icon becomes Stop.
+24. Stop → stops, returns to Play.
 25. Spectrum zoom change → the displayed range changes.
 26. Drag table3d → the 3D view rotates.
 
 ## Export / preset
-27. ⬇ .wav → downloads a wav with the clm chunk.
-28. ⬇ .png → downloads a 2048×256 png.
+27. Export .wav → downloads a wav with the clm chunk.
+28. Export .png → downloads a 2048×256 png.
 29. Save → downloads the Base/Chain JSON.
 30. Load → restores Base/Chain from JSON (name falls back preset-name → filename).
 31. Share → copies the URL to the clipboard and updates the hash.
 32. preset name → reflected in save/share.
 33. reseed → the RNG waveform changes.
-34. Refresh ↵ → re-evaluates.
+34. ~~Refresh ↵ → re-evaluates.~~ Removed in v0.7.0 (saving already runs on every edit). Numbering is kept.
 
 ## Snippet dictionary (modal)
 35. Snippets → the modal shows the dictionary list.

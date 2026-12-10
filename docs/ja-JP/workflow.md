@@ -54,7 +54,7 @@ flowchart LR
   (`pnpm exec playwright test --project=webkit`)。CI は Chromium のみ。
 - ブラウザ側に Node とのバイト一致は要求しない。健全性(例外なし / NaN なし / 全ゼロで
   ない)だけを見る。**ブラウザ側の不一致で `generate.ts` を触ってはいけない**。ADR-0006。
-- ロケータは `data-testid`(play / export-wav / export-png / import-preset / refresh)。
+- ロケータは `data-testid`(play / export-wav / export-png / import-preset)。
   文言変更や UI 再設計で無効化されないため。
 
 ## バージョニング
