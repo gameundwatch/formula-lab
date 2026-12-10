@@ -1007,22 +1007,6 @@ canvas {
     outline: 2px solid var(--pink);
     outline-offset: 2px;
 }
-/* controls */
-.controls {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    margin-top: 14px;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 14px;
-}
-.controls-section {
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-}
 .section-title {
     font-family: var(--body);
     font-size: 11px;
@@ -1031,22 +1015,26 @@ canvas {
     letter-spacing: 0.04em;
     text-transform: uppercase;
 }
-.controls-row {
+/* controls: one row — play / note / position | frames / export */
+.controls {
+    --ctl-h: 36px;
     display: flex;
-    gap: 18px;
     flex-wrap: wrap;
     align-items: flex-end;
-}
-.export-section {
-    border-top: 1px solid var(--line);
-    padding-top: 14px;
+    gap: 18px;
+    margin-top: 14px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
 }
 .ctl {
     display: flex;
     flex-direction: column;
     gap: 5px;
 }
-.ctl label {
+.ctl label,
+.ctl .ctl-label {
     font-size: 10.5px;
     letter-spacing: 0.1em;
     color: var(--faint);
@@ -1055,6 +1043,12 @@ canvas {
 .ctl select,
 .ctl input[type="range"] {
     accent-color: var(--vio);
+}
+/* every labelled control shares one height so the labels line up */
+.ctl > select,
+.ctl > .pos-field,
+.ctl > .export-btns {
+    height: var(--ctl-h);
 }
 select {
     background: var(--inset);
@@ -1065,6 +1059,18 @@ select {
     font-family: var(--body);
     font-size: 13px;
 }
+.controls select {
+    appearance: none;
+    padding: 0 30px 0 12px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%238b86a3' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 12px 12px;
+    cursor: pointer;
+}
+.controls select:hover {
+    border-color: var(--vio);
+}
 input[type="range"] {
     width: 170px;
     margin: 0;
@@ -1073,17 +1079,65 @@ input[type="range"] {
 .posrow {
     flex: 1 1 260px;
 }
-.posrow input {
-    width: 100%;
-    display: block;
+.pos-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
-#posval,
+.pos-field input {
+    flex: 1;
+    width: auto;
+}
+#posval {
+    font-family: var(--mono);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    min-width: 3ch;
+    text-align: right;
+}
 #framecountlbl {
     font-family: var(--mono);
     font-size: 11.5px;
+    line-height: 1;
     color: #4cc9f0;
-    display: inline-block;
-    min-width: 64px;
+    text-transform: none;
+    letter-spacing: 0;
+}
+.play-btn {
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+.controls-sep {
+    width: 1px;
+    height: var(--ctl-h);
+    background: var(--line);
+}
+.export-btns {
+    display: flex;
+    gap: 6px;
+}
+.export-btns .btn {
+    height: var(--ctl-h);
+    padding: 0 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.export-btns .ext {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--dim);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 2px 6px;
 }
 @media (prefers-reduced-motion: reduce) {
     * {

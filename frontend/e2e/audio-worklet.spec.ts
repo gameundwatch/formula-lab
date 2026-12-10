@@ -48,7 +48,7 @@ test('Play loads the worklet and the AudioContext reaches running', async ({ pag
   // inside the gesture is the very thing ISSUE-002 fails at.
   await play.click()
 
-  await expect(play).toHaveText(/Stop/)
+  await expect(play).toHaveAttribute('aria-label', 'Stop')
   // The load-failure net. `vite preview` answers an unknown path with index.html
   // and a 200 (SPA fallback), so a wrong worklet URL never shows up as a failed
   // response — but `addModule` still rejects, `attach()` never runs, and the
