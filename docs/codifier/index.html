@@ -148,6 +148,31 @@
   }
  },
  {
+  "id": "agent-dirs-stay-untracked",
+  "statement": "`.agents/` と `.claude/` はリポジトリで追跡せず、`.gitignore` で弾く",
+  "timecode": "2026-12-11T18:11:33+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "c0dc77b",
+     "shows": "スキル群を追跡下に置いて入れた"
+    },
+    {
+     "commit": "b87a1da",
+     "shows": "追跡から外し、取得元と版は skills-lock.json で追う形にした"
+    },
+    {
+     "commit": "bc3c4cb",
+     "shows": ".gitignore に .agents / .claude を足して止まった(収束)"
+    },
+    {
+     "file": ".gitignore"
+    }
+   ]
+  }
+ },
+ {
   "id": "allcompletions-lists-candidates",
   "statement": "`allCompletions` は関数・変数・定数・スニペットを合わせた補完候補の一覧を指す",
   "timecode": "2026-07-23T01:50:07+09:00",
@@ -519,6 +544,27 @@
   }
  },
  {
+  "id": "commit-message-is-verb-target",
+  "statement": "コミットメッセージは `<Verb>: <Target>` で始め、続く行に理由を書く",
+  "timecode": "2026-12-09T17:28:09+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": 6982108,
+     "shows": "h2p: / feat: / docs: / chore: などの種別の接頭辞から、add: / update: / change: / fix: の動詞へ移り、RULES.md に形式を置いた(収束)"
+    },
+    {
+     "commit": "203cf43",
+     "shows": "範囲内のコミットが動詞の接頭辞と理由の行で揃っている"
+    },
+    {
+     "file": "RULES.md"
+    }
+   ]
+  }
+ },
+ {
   "id": "compile-builds-function",
   "statement": "`compile` は式を検証して実行可能な関数にする処理を指す",
   "timecode": "2026-07-22T15:58:20+09:00",
@@ -646,6 +692,26 @@
   }
  },
  {
+  "id": "controls-sep-is-controls-divider-class",
+  "statement": "`.controls-sep` は試聴と書き出しを分ける縦線を指す",
+  "timecode": "2026-12-09T18:50:05+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "89dcba9",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/app.css"
+    },
+    {
+     "file": "frontend/src/App.svelte"
+    }
+   ]
+  }
+ },
+ {
   "id": "copytext-writes-clipboard",
   "statement": "`copyText` はテキストをクリップボードに書く処理を指す",
   "timecode": "2026-07-25T11:54:51+09:00",
@@ -682,6 +748,26 @@
     },
     {
      "file": "frontend/src"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ctl-label-is-control-label-class",
+  "statement": "`.ctl-label` は入力部品を持たない操作群のラベルを指す",
+  "timecode": "2026-12-09T18:50:05+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "89dcba9",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/app.css"
+    },
+    {
+     "file": "frontend/src/App.svelte"
     }
    ]
   }
@@ -1015,6 +1101,96 @@
   }
  },
  {
+  "id": "export-btns-is-export-group-class",
+  "statement": "`.export-btns` は Export のボタン2つを並べる枠を指す",
+  "timecode": "2026-12-09T18:50:05+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "89dcba9",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/app.css"
+    },
+    {
+     "file": "frontend/src/App.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "export-extension-has-no-border",
+  "statement": "Export ボタンの拡張子の札は枠を持たず、等幅の文字だけで示す",
+  "timecode": "2026-12-10T14:10:32+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "references": [
+    "ext-is-extension-tag-class"
+   ],
+   "implementation": [
+    {
+     "commit": "89dcba9",
+     "shows": "拡張子の札を枠付きで入れた"
+    },
+    {
+     "commit": "fab4e7f",
+     "shows": "ボタンの中にボタンがあるように見えるため枠を外した(差し戻し)"
+    },
+    {
+     "file": "frontend/src/app.css"
+    }
+   ]
+  }
+ },
+ {
+  "id": "export-png-name-is-png-button",
+  "statement": "アクセシブルネーム `Export .png` は PNG を書き出すボタンを指す",
+  "timecode": "2026-12-09T18:50:05+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "references": [
+    "exportwavetablepng-saves-png"
+   ],
+   "implementation": [
+    {
+     "commit": "ac32b52",
+     "shows": "定義したファイルの外(e2e/export.spec.ts)から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/App.svelte"
+    },
+    {
+     "file": "frontend/e2e/export.spec.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "export-wav-name-is-wav-button",
+  "statement": "アクセシブルネーム `Export .wav` は WAV を書き出すボタンを指す",
+  "timecode": "2026-12-09T18:50:05+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "references": [
+    "exportwavetablewav-saves-wav"
+   ],
+   "implementation": [
+    {
+     "commit": "ac32b52",
+     "shows": "定義したファイルの外(e2e/export.spec.ts)から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/App.svelte"
+    },
+    {
+     "file": "frontend/e2e/export.spec.ts"
+    }
+   ]
+  }
+ },
+ {
   "id": "exportsnippets-saves-file",
   "statement": "`exportSnippets` はスニペットをファイルとして保存させる処理を指す",
   "timecode": "2026-07-25T11:54:51+09:00",
@@ -1090,6 +1266,26 @@
     },
     {
      "file": "frontend/src/lib/services/wavetable-export.ts"
+    },
+    {
+     "file": "frontend/src/App.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ext-is-extension-tag-class",
+  "statement": "`.ext` は Export ボタンの拡張子の札を指す",
+  "timecode": "2026-12-09T18:50:05+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "89dcba9",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/app.css"
     },
     {
      "file": "frontend/src/App.svelte"
@@ -1426,6 +1622,23 @@
     },
     {
      "file": "frontend/src/lib/render/draw.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "icon-buttons-carry-one-word-title",
+  "statement": "アイコンだけのボタンは、1語の `title` で名前を持たせる",
+  "timecode": "2026-12-09T18:50:05+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "89dcba9",
+     "shows": "Play / Stop と Export をアイコン化し、Save / Load / Share / Reseed と同じく1語の title を付けた(反復)"
+    },
+    {
+     "file": "frontend/src/App.svelte"
     }
    ]
   }
@@ -1980,6 +2193,26 @@
   }
  },
  {
+  "id": "play-btn-is-play-button-class",
+  "statement": "`.play-btn` は丸い Play / Stop ボタンを指す",
+  "timecode": "2026-12-09T18:50:05+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "89dcba9",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/app.css"
+    },
+    {
+     "file": "frontend/src/App.svelte"
+    }
+   ]
+  }
+ },
+ {
   "id": "playback-has-no-scan-lfo",
   "statement": "試聴に Scan/LFO を置かない。worklet との通信は main から worklet への一方向に限る",
   "timecode": "2026-07-25T11:46:39+09:00",
@@ -2054,6 +2287,26 @@
     },
     {
      "file": "frontend/src/lib/data/png.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "pos-field-is-position-field-class",
+  "statement": "`.pos-field` は Position のスライダーとフレーム番号を並べる枠を指す",
+  "timecode": "2026-12-09T18:50:05+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "89dcba9",
+     "shows": "定義したファイルの外から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/app.css"
+    },
+    {
+     "file": "frontend/src/App.svelte"
     }
    ]
   }
@@ -2195,6 +2448,34 @@
     },
     {
      "file": "frontend/src/lib/services/snippet.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "release-follows-package-version",
+  "statement": "版の出どころは `frontend/package.json` の version だけにし、タグと Release は release.yml が作る。版ブランチは作らない",
+  "timecode": "2026-12-09T18:20:13+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "b7214a8",
+     "shows": "release.yml を入れた"
+    },
+    {
+     "commit": "c321dda",
+     "shows": "検証を PR 側へ分け、v* ブランチのマージでタグを打つ形に絞った"
+    },
+    {
+     "commit": "d3ea8ee",
+     "shows": "起動条件を package.json の版の変化に替え、版ブランチ名から版を読むのをやめた(収束)"
+    },
+    {
+     "file": ".github/workflows/release.yml"
+    },
+    {
+     "file": "frontend/package.json"
     }
    ]
   }
@@ -2718,6 +2999,29 @@
   }
  },
  {
+  "id": "stop-name-is-playing-state",
+  "statement": "Play ボタンのアクセシブルネーム `Stop` は試聴中の状態を指す",
+  "timecode": "2026-12-09T18:50:05+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "references": [
+    "wavetableplayer-is-the-audio-engine"
+   ],
+   "implementation": [
+    {
+     "commit": "89dcba9",
+     "shows": "定義したファイルの外(e2e/audio-worklet.spec.ts)から初めて名指しされた"
+    },
+    {
+     "file": "frontend/src/App.svelte"
+    },
+    {
+     "file": "frontend/e2e/audio-worklet.spec.ts"
+    }
+   ]
+  }
+ },
+ {
   "id": "store-keys-carry-version",
   "statement": "localStorage のキーは末尾に版を持ち、中身の形を変えてもキーは据え置く",
   "timecode": "2026-08-02T22:21:42+09:00",
@@ -3045,6 +3349,30 @@
     },
     {
      "file": "frontend/src/App.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "working-state-saves-on-every-edit",
+  "statement": "作業状態は編集のたびに保存し、手で保存させるボタンを置かない",
+  "timecode": "2026-12-09T18:50:05+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "references": [
+    "saveworkingstate-writes-store"
+   ],
+   "implementation": [
+    {
+     "commit": "89dcba9",
+     "shows": "app.persist() を呼ぶだけの Refresh を撤去し、E2E を実際の編集に置き換えた"
+    },
+    {
+     "commit": "ce17402",
+     "shows": "state.svelte.ts の編集ごとの persist() は、周りの UI が何度も変わる間も動いていない(静止)"
+    },
+    {
+     "file": "frontend/src/lib/state.svelte.ts"
     }
    ]
   }
