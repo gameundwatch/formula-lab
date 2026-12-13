@@ -1,72 +1,64 @@
-# Behavior checklist
+# 振る舞いチェックリスト
 
-"Action → expected result" list. The reference for regression-checking UI
-changes (single-page app). 日本語版: `ja-JP/behavior-checklist.md`.
+「操作 → 期待結果」の一覧。UI 変更の回帰確認の基準(単一ページアプリ)。
 
-## Init / load
-1. Open the page → the default Base loads and the 4 canvases render waveform/
-   spectrum/phase.
-2. URL with `#p=` → restore the Base/Chain/preset-name from the hash (takes
-   precedence over localStorage).
-3. Reopen without a hash → restore the last Base/Chain from localStorage.
-4. On boot the Base row is open (exactly one row is always open).
+## 初期化 / ロード
+1. ページを開く → Base 初期値が読み込まれ、4 canvas に波形/スペクトル/位相が描画。
+2. `#p=` 付き URL → ハッシュ内の Base/Chain/preset名を復元(localStorage より優先)。
+3. ハッシュ無しで開き直す → 前回 localStorage の Base/Chain を復元。
+4. 起動時 Base 行が開いている(常にどれか1行が開いている)。
 
-## Base formula editing
-5. Click a character in the Base row → the row expands in place into the editor
-   and the caret lands on the character clicked. Any other row collapses.
-6. Edit the formula → highlight updates, waveform re-evaluates. A collapsed row
-   is still directly editable as a single line.
-7. Invalid formula → Japanese error in `#err`.
-8. Formula with `q` → FFT/additive (spectral) mode; without `q` → time domain
-   (shown in the modebadge).
-9. Shift+Alt+F → the formula is pretty-printed.
-10. Tab → indent / Shift+Tab → outdent (line-wise over the selection, selection
-    preserved).
-10b. Esc → closes the completion popup if open, otherwise leaves the field (the
-    row stays open).
-11. Alt+drag (over a number) → number-scrub updates the waveform.
-12. While typing → completion candidates appear and can be inserted (filtered by
-    the target's allowed variables).
+## Base 数式編集
+5. Base 行の文字をクリック → その行がその場で伸びてエディタになり、キャレットは
+   クリックした文字の位置に立つ。他の行は畳まれる。
+6. 数式編集 → ハイライト更新・波形再評価。畳まれた行も1行のまま直接編集できる。
+7. 不正な式 → `#err` に日本語エラー。
+8. `q` を含む式 → FFT/加算(スペクトル)モード / 含まねば時間領域(modebadge に表示)。
+9. Shift+Alt+F → 数式が整形される。
+10. Tab → インデント挿入 / Shift+Tab → アウトデント(選択範囲があれば選択行すべて、
+    選択は保持)。
+10b. Esc → 補完が開いていれば閉じ、なければ入力欄から抜ける(行は開いたまま)。
+11. Alt+ドラッグ(数値上) → 数値スクラブで波形更新。
+12. 入力中 → 補完候補が出て挿入できる(対象の許可変数で絞られる)。
 
-## Chain (Filter / Phaser stages)
-13. + Filter → adds a filter stage and opens that row.
-14. + Phase → adds a phaser stage.
-15. Click a character in a stage row → that row opens and the Base row collapses.
-    Mute / ✕ / the char count do not move when a row expands.
-16. Mute → the stage is excluded, the waveform changes.
-17. Delete → removes it (falls back to Base if it was open).
-18. Drag the grip → the dragged row's Editor closes and the rows around it make
-    way live; releasing commits the order and re-evaluates.
-18b. Tab to the grip → Space picks it up, ↑↓ move it, Space commits / Esc cancels.
-    Announced as `Picked up Spectrum stage, position 2 of 4.` (ADR-0005).
+## Chain(Filter / Phaser ステージ)
+13. + Filter → filter ステージ追加、その行が開く。
+14. + Phase → phaser ステージ追加。
+15. ステージ行の文字をクリック → その行が開き、Base 行は畳まれる。展開しても
+    Mute / ✕ / 文字数の位置は動かない。
+16. mute → 処理除外で波形変化。
+17. delete → 削除(開いていた場合は Base に戻る)。
+18. グリップをドラッグ → 掴んだ行の Editor が閉じ、周りの行がリアルタイムに退く。
+    離すと順序確定・再評価。
+18b. グリップに Tab で到達 → Space で掴み、↑↓ で移動、Space で確定 / Esc で取り消し。
+    読み上げは `Picked up Spectrum stage, position 2 of 4.`(英語、[`reorder-announcement-names-stage`](codifier/index.html#reorder-announcement-names-stage))。
 
-## Preview / playback
-19. Position → the current-frame waveform updates; the number right of the slider changes.
-20. Frames change → frame count changes, table3d regenerates.
-21. Note change → the preview pitch changes.
-22. ▶ Play in **Safari** → sound is produced (ISSUE-002). Not verifiable in CI —
-    check on a real device via `pnpm build && pnpm preview --host`.
-23. Play (round icon) → Web Audio preview, the icon becomes Stop.
-24. Stop → stops, returns to Play.
-25. Spectrum zoom change → the displayed range changes.
-26. Drag table3d → the 3D view rotates.
+## プレビュー / 試聴
+19. Position → 現フレーム波形更新、スライダー右の数字が変わる。
+20. Frames 変更 → フレーム数・table3d 再生成。
+21. Note 変更 → 試聴ピッチ変化。
+22. **Safari** で ▶ Play → 音が出る(ISSUE-002)。CI では検証不能 —
+    `pnpm build && pnpm preview --host` で実機から確認する。
+23. Play(丸いアイコン)→ Web Audio で試聴、アイコンが Stop に。
+24. Stop → 停止、Play に戻る。
+25. Spectrum の zoom 変更 → 表示範囲が変わる。
+26. table3d をドラッグ → 3D ビュー回転。
 
-## Export / preset
-27. Export .wav → downloads a wav with the clm chunk.
-28. Export .png → downloads a 2048×256 png.
-29. Save → downloads the Base/Chain JSON.
-30. Load → restores Base/Chain from JSON (name falls back preset-name → filename).
-31. Share → copies the URL to the clipboard and updates the hash.
-32. preset name → reflected in save/share.
-33. reseed → the RNG waveform changes.
-34. ~~Refresh ↵ → re-evaluates.~~ Removed in v0.7.0 (saving already runs on every edit). Numbering is kept.
+## エクスポート / プリセット
+27. Export .wav → clm チャンク付き wav ダウンロード。
+28. Export .png → 2048×256 の png ダウンロード。
+29. 保存 → Base/Chain の JSON ダウンロード。
+30. 読込 → JSON で Base/Chain 復元(名前はプリセット名→ファイル名でフォールバック)。
+31. 共有 → URL クリップボードコピー + ハッシュ更新。
+32. preset name → 保存/共有に反映。
+33. reseed → 乱数波形変化。
+34. ~~Refresh ↵ → 再評価。~~ v0.7.0 で撤去(保存は編集ごとに自動で走る)。番号は詰めない。
 
-## Snippet dictionary (modal)
-35. Snippets → the modal shows the dictionary list.
-36. Add → saves a new snippet, reflected in completion.
-37. Edit/delete → saved to localStorage, reflected in completion.
-38. Export → downloads the snippet JSON.
-39. Import → merges JSON (shows added/updated/skipped counts).
-40. Close / Esc / overlay click → the modal closes.
-41. Alt+drag a number continuously **while playing** → the sound does not drop
-    out (ISSUE-001).
+## スニペット辞典(モーダル)
+35. Snippets → モーダルで辞典一覧表示。
+36. 追加 → 新規スニペット保存・補完反映。
+37. 編集/削除 → localStorage 保存・補完反映。
+38. Export → スニペット JSON ダウンロード。
+39. Import → JSON マージ(追加/更新/スキップ件数表示)。
+40. Close / Esc / オーバーレイクリック → モーダルが閉じる。
+41. **再生中に**数値を Alt+ドラッグで連続変更 → 音が途切れない(ISSUE-001)。
