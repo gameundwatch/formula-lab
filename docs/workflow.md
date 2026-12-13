@@ -1,111 +1,94 @@
-# Development workflow
+# 開発ワークフロー
 
-Solo, long-term growth. Sustainable but not heavy discipline. 日本語版:
-`ja-JP/workflow.md`.
+ソロ・長期成長前提。持続可能だが過重でない規律。
 
-## Philosophy
-- **DSP fidelity first.** The generated waveform/spectrum/phase/export bytes must
-  be correct and Serum-compatible. Any change to output must pass the parity tests.
-- **Layer separation**: state → services → data, with `logic/` as a
-  dependency-free pure core; services are the only importer of `data/`, and
-  data-access owns serialization (ADR-0002).
-- **Appearance & behavior fidelity**, tokens over hardcode, one contract canon,
-  no dual maintenance.
-- Sacrifice: premature features, speculative abstractions, heavy deps (YAGNI).
+## 開発哲学
+- **DSP 忠実性が最優先**。生成波形/スペクトル/位相/エクスポートが Serum 互換で正しい
+  こと。出力を変える変更はパリティテストを通す。
+- **レイヤ分離**: logic = framework 非依存 TS + テスト、UI = Svelte シェル、
+  data-access = シリアライズ独占。state → services → data + 純粋コア([`ui-reaches-data-through-services`](codifier/index.html#ui-reaches-data-through-services))。
+- **見た目・挙動の忠実性**、トークン優先、契約は一点、二重管理なし。
+- 犠牲にするもの: 早すぎる機能・投機的抽象・重い依存(YAGNI)。
 
-## Flow (5W1H)
-- **Who**: solo. **What**: unit of change = one component / one logic module (small).
-- **When**: implement → verify (types + Biome + Vitest; UI = behavior) → commit →
-  push (CI) → main.
-- **Where**: `main` is always releasable and never committed to directly. Every
-  change goes on a typed branch (`feature/` `docs/` `hotfix/` `chore/`); the rules
-  are in `RULES.md` "Git". No mandatory PR (self-review).
-- **Why**: solo + long-term → lightweight branching + automated verification (CI)
-  stands in for a second reviewer.
+## フロー(5W1H)
+- **Who**: ソロ。**What**: 変更単位=1コンポーネント/1ロジックモジュール(小さく)。
+- **When**: 実装 → 検証(型 + Biome + Vitest、UI は振る舞い) → コミット → push(CI) → main。
+- **Where**: `main` は常時リリース可能で、直接コミットしない。変更はすべて種別付きの
+  ブランチ(`feature/` `docs/` `hotfix/` `chore/`)で行う。規則は `RULES.md`「Git」。
+  PR 必須にはしない(セルフレビュー)。
+- **Why**: ソロ + 長期 → 軽量ブランチ + 自動検証(CI)が第二のレビュアー代わり。
 
 ```mermaid
 flowchart LR
-  Design["Design: check vs arch diagrams + Preset contract + term ledger"]
-  Impl["Implement: keep 3 layers (logic=pure TS / UI=Svelte)"]
-  Test["Verify: pnpm check + biome + vitest / UI=behavior"]
-  Commit["Commit (small)"]
-  Push["push → CI (typecheck/lint/test)"]
-  Merge["merge to main (always releasable)"]
+  Design["設計: Phase3図 + Preset契約 + 用語台帳と照合"]
+  Impl["実装: 層を維持(services=data への唯一の入口 / logic=純TS / UI=Svelte)"]
+  Test["検証: pnpm check + biome + vitest / UI=振る舞い"]
+  Commit["コミット(小さく)"]
+  Push["push → CI(typecheck/lint/test)"]
+  Merge["main へマージ(常時リリース可能)"]
   Design --> Impl --> Test --> Commit --> Push --> Merge --> Design
   Test -- fail --> Impl
 ```
 
-## PDCA cycle
-- **Design**: check against the architecture diagrams (layers + dependency
-  direction), the canonical `Preset`/`Stage`/`Snippet` shapes, and the term
-  ledger. Register a new concept before using it.
-- **Implement**: preserve the 3 layers and dependency direction. No Svelte
-  imports in logic. Follow the naming grammar.
-- **Test**: Vitest for the logic layer; where feasible, lock DSP fidelity by
-  parity against origin output. UI: the behavior checklist
-  (`behavior-checklist.md`). Every change: `pnpm check` + `biome` + `test` green.
-  See "Two runners" below for what goes to Playwright instead.
-- **Release**: up to "dev server runs + static build succeeds". Deploy is
-  post-handoff.
+## PDCA サイクル
+- **Design**: Phase3 図(層+依存方向)、`Preset`/`Stage`/`Snippet` の正準形、用語台帳と
+  照合。新概念は使う前に台帳へ登録。
+- **Implement**: 層と依存方向を保持。上層から `data/` を直接 import しない(例外2つ)。
+  logic に Svelte を import しない。命名文法に従う。
+- **Test**: logic 層は Vitest。可能なら origin 出力とのパリティで DSP 忠実性を担保。
+  UI は振る舞いチェックリスト(`behavior-checklist.md`)。毎変更で
+  `pnpm check`+`biome`+`test` を green に。Playwright に回すものは後述「ランナー2つ」。
+- **Release**: 「dev サーバが動く + 静的ビルド成功」まで。デプロイは引き渡し後。
 
-## Two runners: Vitest and Playwright (v0.5.1)
+## ランナー2つの線引き(v0.5.1)
 
-- **Pure functions of the logic layer, and state units → Vitest** (`src/**/*.test.ts`,
-  jsdom). This is where DSP fidelity is locked; `generate.parity.test.ts` is the
-  canonical output.
-- **Paths that only break in a browser → Playwright** (`e2e/*.spec.ts`):
-  AudioWorklet, blob downloads, file input, a second page load, real pointer
-  layout. A test that could run in Vitest belongs in Vitest.
-- `pnpm test:e2e` runs Chromium against the **built** app (`pnpm build && pnpm
-  preview`, base `/formula-lab/`) — the dev server's base `/` would hide
-  worklet-URL bugs that only appear on Pages.
-- WebKit/Firefox are defined as projects but run locally on demand
-  (`pnpm exec playwright test --project=webkit`), before a release. CI runs
-  Chromium only.
-- The browser is never asked to match Node's bytes — only for sanity (no
-  exception / no NaN / not all zero). **A browser-side mismatch is never a reason
-  to touch `generate.ts`.** ADR-0006.
-- Locators go through `data-testid` (play / export-wav / export-png /
-  import-preset) so wording and UI redesign do not invalidate them.
+- **logic 層の純関数と state の単体 = Vitest**(`src/**/*.test.ts`、jsdom)。DSP 忠実性は
+  ここで固定する。出力の正準は `generate.parity.test.ts`。
+- **ブラウザでしか壊れない経路 = Playwright**(`e2e/*.spec.ts`): AudioWorklet、blob
+  ダウンロード、file input、リロード、実レイアウト上のポインタ操作。Vitest で書けるものは
+  Vitest に置く。
+- `pnpm test:e2e` は **ビルド版**(`pnpm build && pnpm preview`、base `/formula-lab/`)に
+  対して Chromium で回す。dev サーバ(base `/`)だと Pages でしか出ない worklet URL の
+  不具合を見逃す。
+- WebKit / Firefox は project 定義だけ置き、リリース前にローカルで任意実行
+  (`pnpm exec playwright test --project=webkit`)。CI は Chromium のみ。
+- ブラウザ側に Node とのバイト一致は要求しない。健全性(例外なし / NaN なし / 全ゼロで
+  ない)だけを見る。**ブラウザ側の不一致で `generate.ts` を触ってはいけない**。[`browser-dsp-checked-for-sanity`](codifier/index.html#browser-dsp-checked-for-sanity)。
+- ロケータは `data-testid`(play / export-wav / export-png / import-preset)。
+  文言変更や UI 再設計で無効化されないため。
 
-## Versioning
+## バージョニング
 
-- **Standard**: Semantic Versioning 2.0.0. See [`semver.md`](./semver.md)
-  (source: https://semver.org/).
-- **Notation**: tags are `v` + semver (`v0.7.0`). Branches never carry a version
-  name.
-- **Source of the version**: only `frontend/package.json` `version` (the same
-  value without the `v`). When a commit that bumps it reaches `main`,
-  `release.yml` verifies it and creates the tag and the Release. Neither is made
-  by hand.
-- **Public API** (the declaration spec item 1 requires): what users keep and
-  exchange.
-  1. Saved data — preset JSON / share link / localStorage / snippet export.
-     The canonical shapes live in `frontend/src/lib/types/`.
-  2. The formula language — accepted syntax, variables and functions.
-  3. Exports — the Serum `.wav` (clm chunk) / `.png` formats.
+- **準拠**: Semantic Versioning 2.0.0。参照: [`semver.md`](./semver.md)
+  (原文 https://semver.org/spec/v2.0.0.html、出典 https://semver.org/)
+- **表記**: タグは `v` + semver(`v0.7.0`)。ブランチに版の名前は付けない。
+- **版の出どころ**: `frontend/package.json` の `version`(`v` を除いた同じ値)だけ。
+  これを上げたコミットが `main` に入ると、`release.yml` が検証してタグと Release を作る。
+  タグも Release も手では作らない。
+- **公開 API**(仕様 1 の宣言): 利用者が保持・交換するもの。
+  1. 保存データ — プリセット JSON / 共有リンク / localStorage / スニペットの export。
+     形の正準は `frontend/src/lib/types/`。
+  2. 式の言語 — 受け付ける構文・変数・関数。
+  3. 書き出し — Serum 向け `.wav`(clm チャンク)/ `.png` の形式。
 
-| Change | From 1.0.0 | While 0.y.z |
+| 変更 | 1.0.0 以降 | 0.y.z の間 |
 | --- | --- | --- |
-| Breaks backward compatibility of the public API | MAJOR | MINOR |
-| Backward-compatible feature / deprecation | MINOR | MINOR |
-| Backward-compatible bug fix | PATCH | PATCH |
-| Touches no public API (tests, CI, docs) | no release | no release |
+| 公開 API の後方互換を壊す | MAJOR | MINOR |
+| 後方互換の機能追加 / 廃止予定化 | MINOR | MINOR |
+| 後方互換のバグ修正 | PATCH | PATCH |
+| 公開 API に触れない変更(テスト・CI・ドキュメント) | 版を切らない | 版を切らない |
 
-- **While 0.y.z**, spec item 4 applies. A breaking change bumps MINOR and is
-  marked "breaking" in the milestone (`docs/milestones/`) and the release notes. The condition for
-  1.0.0 is decided separately.
-- **Scope**: from the version after v0.6.0. Tags and Releases v0.1.0–v0.6.0 are
-  not rewritten (spec item 3); their numbers stay as they were assigned.
-- **Format numbers are separate**: `Preset.formatVersion`, the snippet export
-  `version`, and the `.v1` / `.v2` localStorage keys move independently of the
-  app version.
+- **0.y.z の間**は仕様 4 に従う。後方互換を壊す変更は MINOR で上げ、milestone(`docs/milestones/`)とリリース
+  ノートに「破壊的」と明記する。1.0.0 へ上げる条件は別途決める。
+- **適用範囲**: v0.6.0 の次の版から。v0.1.0〜v0.6.0 のタグと Release は書き換えない
+  (仕様 3)。過去の番号は当時の付け方のまま残す。
+- **形式番号は別物**: `Preset.formatVersion`、スニペット export の `version`、
+  localStorage キーの `.v1` / `.v2` はアプリの版と独立して動く。
 
 ## CI
-On push: `pnpm install → typecheck → biome ci → test`, plus a separate e2e job
-(`playwright install --with-deps chromium`, cached, then `pnpm test:e2e`).
+push で `pnpm install → typecheck → biome ci → test`。加えて e2e ジョブ
+(`playwright install --with-deps chromium` をキャッシュして `pnpm test:e2e`)。
 
-A push to `main` that includes `frontend/package.json` runs `release.yml`. For an
-unreleased version it verifies with `check → lint → test → build`, then creates
-the `vX.Y.Z` tag and the Release (nothing happens if it already exists). On
-success `pages.yml` deploys the latest Release to GitHub Pages.
+`frontend/package.json` を含む `main` への push で `release.yml` が動く。未リリースの版なら
+`check → lint → test → build` で検証し、`vX.Y.Z` のタグと Release を作る(既にあれば何もしない)。
+成功すると `pages.yml` が最新の Release を GitHub Pages に出す。

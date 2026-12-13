@@ -23,21 +23,19 @@
       - file: "frontend/src/lib/logic/format.ts"
       - file: "frontend/src/lib/components/Editor.svelte"
 
-- id: adr-written-in-english-only
-  statement: "ADR は英語だけで書き、`ja-JP/` に訳を置かない"
-  timecode: "2026-08-02T21:52:27+09:00"
+- id: agent-dirs-stay-untracked
+  statement: "`.agents/` と `.claude/` はリポジトリで追跡せず、`.gitignore` で弾く"
+  timecode: "2026-12-11T18:11:33+09:00"
   granularity: choice
   grounds:
-    references:
-      - docs-en-root-ja-subdir
     implementation:
-      - commit: 213f7a9
-        shows: "最初の ADR が英語だけで入った"
-      - commit: c1a0dbe
-        shows: "追加の ADR も英語だけ"
-      - commit: b89eb62
-        shows: "7本目も英語だけで入った(反復)"
-      - file: "docs/adr"
+      - commit: c0dc77b
+        shows: "スキル群を追跡下に置いて入れた"
+      - commit: b87a1da
+        shows: "追跡から外し、取得元と版は skills-lock.json で追う形にした"
+      - commit: bc3c4cb
+        shows: ".gitignore に .agents / .claude を足して止まった(収束)"
+      - file: ".gitignore"
 
 - id: allcompletions-lists-candidates
   statement: "`allCompletions` は関数・変数・定数・スニペットを合わせた補完候補の一覧を指す"
@@ -98,6 +96,18 @@
         shows: "AudioWorklet 側でもジェスチャ内の解錠に揃え、以後変わっていない(収束)"
       - file: "frontend/src/lib/data/player.svelte.ts"
 
+- id: audiocontext-promise-is-cached
+  statement: "キャッシュするのは AudioContext ではなくその Promise にし、1ページで AudioContext を2つ作らない"
+  timecode: "2026-07-25T11:44:48+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - audio-unlocks-inside-gesture
+    implementation:
+      - commit: 213f7a9
+        shows: "ADR-0001 に記録した(ADR は削除済み。全文は履歴に残る)"
+      - file: "frontend/src/lib/data/player.svelte.ts"
+
 - id: autocomplete-drives-popup
   statement: "`Autocomplete` はエディタの補完状態と操作を指す"
   timecode: "2026-07-23T15:25:22+09:00"
@@ -120,6 +130,46 @@
         shows: "定義したファイルの外から初めて名指しされた"
       - file: "frontend/src/lib/logic/dsp/constants.ts"
       - file: "frontend/src/lib/logic/dsp/generate.ts"
+
+- id: branch-name-is-type-slash-target
+  statement: "ブランチは最新の `main` から切り、`<種別>/<verb-object>` と名付ける。種別は feature / docs / hotfix / chore"
+  timecode: "2026-12-09T18:16:09+09:00"
+  granularity: convention
+  rationale:
+    - "PR のラベルとブランチの上流の扱いが、どちらもこの種別付きの名前を前提に組まれている"
+  grounds:
+    implementation:
+      - commit: ed6c3ff
+        shows: "RULES.md「Git」に命名の規則を置いた"
+      - commit: 5b0a8ce
+        shows: "以後の PR #13〜#16・#18・#19 が docs/ feature/ hotfix/ chore/ の名前で入った"
+      - commit: 6daa836
+        shows: "例外: 規則の後に v0.7.0 という名前のブランチ(PR #17)がマージされた"
+      - file: "RULES.md"
+
+- id: branch-upstream-is-not-main
+  statement: "ブランチの上流を `origin/main` にしない。`--no-track` で作り、上流は push するときに同名のリモートブランチへ張る"
+  timecode: "2026-12-09T18:31:11+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - branch-name-is-type-slash-target
+    implementation:
+      - commit: 5b0a8ce
+        shows: "origin/main を上流にしたブランチを Zed で push すると main が fast-forward されたため、RULES.md に規則を足した"
+      - file: "RULES.md"
+
+- id: browser-dsp-checked-for-sanity
+  statement: "ブラウザ側の DSP は一致ではなく健全性(例外・NaN・振幅・全ゼロ)だけを見る。その不一致を理由に `generate.ts` を触らない"
+  timecode: "2026-07-30T21:55:03+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - node-parity-test-defines-output
+    implementation:
+      - commit: b16c7fb
+        shows: "ADR-0006 に記録した(ADR は削除済み。全文は履歴に残る)"
+      - file: "frontend/e2e"
 
 - id: buildpngpixels-lays-out-image
   statement: "`buildPngPixels` はWavetable を Serum の Image Import 用の画素に並べる処理を指す"
@@ -171,7 +221,9 @@
 - id: chain-reorder-uses-dnd-kit
   statement: "Chain の並べ替えは dnd-kit で行う。自前のドラッグ処理は持たない"
   timecode: "2026-07-28T22:07:30+09:00"
-  granularity: choice
+  granularity: convention
+  rationale:
+    - "段の id を契約に出さないこと、つかむと閉じること、読み上げ、transition の禁止が、どれも dnd-kit を使う前提で決まっている"
   grounds:
     implementation:
       - commit: cd2a848
@@ -218,6 +270,18 @@
       - file: "frontend/src/lib/logic/dsp/chroma.ts"
       - file: "frontend/src/lib/render/draw.ts"
 
+- id: collapsed-row-shows-canonical-line
+  statement: "閉じた行は正準の1行の式を見せ、整形した式の1行目は見せない"
+  timecode: "2026-07-26T02:58:12+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - unformatformula-joins-lines
+    implementation:
+      - commit: c1a0dbe
+        shows: "ADR-0003 に記録した(ADR は削除済み。全文は履歴に残る)"
+      - file: "frontend/src/lib/components/Editor.svelte"
+
 - id: comments-state-reasons-only
   statement: "コメントには理由だけを書く。コードの言い換えと ADR への参照は書かない"
   timecode: "2026-07-28T23:04:31+09:00"
@@ -233,6 +297,18 @@
       - commit: 890d510
         shows: "同じ削除を全体に広げ、以後止まった(反復)"
       - file: "frontend/src"
+
+- id: commit-message-is-verb-target
+  statement: "コミットメッセージは `<Verb>: <Target>` で始め、続く行に理由を書く"
+  timecode: "2026-12-09T17:28:09+09:00"
+  granularity: choice
+  grounds:
+    implementation:
+      - commit: 6982108
+        shows: "h2p: / feat: / docs: / chore: などの種別の接頭辞から、add: / update: / change: / fix: の動詞へ移り、RULES.md に形式を置いた(収束)"
+      - commit: 203cf43
+        shows: "範囲内のコミットが動詞の接頭辞と理由の行で揃っている"
+      - file: "RULES.md"
 
 - id: compile-builds-function
   statement: "`compile` は式を検証して実行可能な関数にする処理を指す"
@@ -301,6 +377,17 @@
         shows: "Snippet の作り直しも同じファイルで済んだ(静止)"
       - file: "frontend/src/lib/types/index.ts"
 
+- id: controls-sep-is-controls-divider-class
+  statement: "`.controls-sep` は試聴と書き出しを分ける縦線を指す"
+  timecode: "2026-12-09T18:50:05+09:00"
+  granularity: choice
+  grounds:
+    implementation:
+      - commit: 89dcba9
+        shows: "定義したファイルの外から初めて名指しされた"
+      - file: "frontend/src/app.css"
+      - file: "frontend/src/App.svelte"
+
 - id: copytext-writes-clipboard
   statement: "`copyText` はテキストをクリップボードに書く処理を指す"
   timecode: "2026-07-25T11:54:51+09:00"
@@ -323,6 +410,30 @@
       - commit: 1deab85
         shows: "services 層の新設でファイルが動いても $lib のまま(静止)"
       - file: "frontend/src"
+
+- id: ctl-label-is-control-label-class
+  statement: "`.ctl-label` は入力部品を持たない操作群のラベルを指す"
+  timecode: "2026-12-09T18:50:05+09:00"
+  granularity: choice
+  grounds:
+    implementation:
+      - commit: 89dcba9
+        shows: "定義したファイルの外から初めて名指しされた"
+      - file: "frontend/src/app.css"
+      - file: "frontend/src/App.svelte"
+
+- id: data-import-exceptions-are-two
+  statement: "上層が `data/` を直接 import してよいのは、`WavetablePlayer` のインスタンスと、ストアの永続化メソッド(`persist()` / `persistSnippets()`)の2つだけ"
+  timecode: "2026-07-25T11:44:48+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - ui-reaches-data-through-services
+    implementation:
+      - commit: 213f7a9
+        shows: "ADR-0002 に記録した(ADR は削除済み。全文は履歴に残る)"
+      - file: "frontend/src/App.svelte"
+      - file: "frontend/src/lib/state.svelte.ts"
 
 - id: default-snippets-is-the-builtin-set
   statement: "`DEFAULT_SNIPPETS` は同梱スニペットの一覧を指す"
@@ -351,8 +462,8 @@
       - file: "docs/milestones/unassigned.md"
 
 - id: docs-en-root-ja-subdir
-  statement: "ドキュメントは英語版を直下、日本語版を `ja-JP/` に置く"
-  timecode: "2026-07-23T17:42:19+09:00"
+  statement: "ドキュメントは日本語だけで `docs/` 直下に置き、英語版との二重管理は一時的にやめる。用語台帳 `ubiquitous.md` だけは英語正準のまま"
+  timecode: "2026-12-13T12:34:57+09:00"
   granularity: choice
   grounds:
     implementation:
@@ -362,7 +473,16 @@
         shows: "英語を直下、日本語を ja-JP/ に分けた"
       - commit: cd43ca3
         shows: "issues.md も同じ形にし、以後変わっていない(収束)"
-      - file: "docs/ja-JP"
+      - commit: 51ecbd2
+        shows: "codifier を日本語で書くため、ja-JP/ の内容を docs/ 直下へ移し、英語版を削除した"
+      - file: "docs"
+  overturned:
+    - field: statement
+      text: "ドキュメントは英語版を直下、日本語版を `ja-JP/` に置く"
+      timecode: "2026-12-13T12:34:57+09:00"
+    - field: implementation
+      text: "file: docs/ja-JP"
+      timecode: "2026-12-13T12:34:57+09:00"
 
 - id: downloadblob-saves-bytes
   statement: "`downloadBlob` はバイト列をファイルとして保存させる処理を指す"
@@ -386,6 +506,18 @@
       - file: "frontend/src/lib/data/file-io.ts"
       - file: "frontend/src/lib/services/preset.ts"
       - file: "frontend/src/lib/services/snippet.ts"
+
+- id: draggable-has-no-transition-all
+  statement: "dnd-kit がつかむ要素に `transition: all`(`transition: <時間>` の省略形を含む)を使わない"
+  timecode: "2026-07-28T21:43:27+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - chain-reorder-uses-dnd-kit
+    implementation:
+      - commit: f5338d6
+        shows: "ADR-0005 に記録した(ADR は削除済み。全文は履歴に残る)"
+      - file: "frontend/src/app.css"
 
 - id: drawphase-draws-phase
   statement: "`drawPhase` は位相を canvas に描く純関数を指す"
@@ -443,6 +575,18 @@
         shows: "欠けていた要素に同じ属性を足した(反復)"
       - file: "frontend/src/App.svelte"
 
+- id: e2e-runs-against-preview
+  statement: "E2E は dev ではなく build + preview に対して回す"
+  timecode: "2026-07-30T21:55:03+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - test-runner-split
+    implementation:
+      - commit: b16c7fb
+        shows: "ADR-0006 に記録した(ADR は削除済み。全文は履歴に残る)"
+      - file: "frontend/playwright.config.ts"
+
 - id: editor-is-the-formula-editor
   statement: "`Editor` は式を整形表示で編集するエディタを指す"
   timecode: "2026-07-23T01:39:38+09:00"
@@ -458,7 +602,9 @@
 - id: editor-opens-in-selected-row
   statement: "式の編集は選んだ行で開く Editor 1つが受け持ち、別の行内入力部品を置かない"
   timecode: "2026-07-26T03:10:06+09:00"
-  granularity: choice
+  granularity: convention
+  rationale:
+    - "行の開閉の規則(別の行を開くまで閉じない・クリックで開く)が、行そのものを編集面にするこの決定の上に立っている"
   grounds:
     implementation:
       - commit: 2e8a1d4
@@ -469,10 +615,24 @@
         shows: "SummaryInput を消し、Editor を選んだ行で開く形に統合した(収束)"
       - file: "frontend/src/lib/components/Editor.svelte"
 
+- id: editor-text-reseeded-from-outside
+  statement: "整形した表示テキストはコンポーネントが持ち、行の外で式が変わったときと開閉時だけ作り直す"
+  timecode: "2026-07-26T02:58:12+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - editor-is-the-formula-editor
+    implementation:
+      - commit: c1a0dbe
+        shows: "ADR-0003 に記録した(ADR は削除済み。全文は履歴に残る)"
+      - file: "frontend/src/lib/components/Editor.svelte"
+
 - id: edittarget-is-open-row
   statement: "`EditTarget` はエディタで開いている対象(Base / 段 / なし)を指す"
   timecode: "2026-07-23T01:39:38+09:00"
-  granularity: choice
+  granularity: convention
+  rationale:
+    - "常に1行が開く規則と、つかんだ行を閉じる none の状態が、どちらもこの型で表されている"
   grounds:
     implementation:
       - commit: 2e8a1d4
@@ -502,6 +662,57 @@
       - file: "frontend/src/lib/data/share-link.ts"
       - file: "frontend/src/lib/data/preset.test.ts"
       - file: "frontend/src/lib/services/preset.ts"
+
+- id: export-btns-is-export-group-class
+  statement: "`.export-btns` は Export のボタン2つを並べる枠を指す"
+  timecode: "2026-12-09T18:50:05+09:00"
+  granularity: choice
+  grounds:
+    implementation:
+      - commit: 89dcba9
+        shows: "定義したファイルの外から初めて名指しされた"
+      - file: "frontend/src/app.css"
+      - file: "frontend/src/App.svelte"
+
+- id: export-extension-has-no-border
+  statement: "Export ボタンの拡張子の札は枠を持たず、等幅の文字だけで示す"
+  timecode: "2026-12-10T14:10:32+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - ext-is-extension-tag-class
+    implementation:
+      - commit: 89dcba9
+        shows: "拡張子の札を枠付きで入れた"
+      - commit: fab4e7f
+        shows: "ボタンの中にボタンがあるように見えるため枠を外した(差し戻し)"
+      - file: "frontend/src/app.css"
+
+- id: export-png-name-is-png-button
+  statement: "アクセシブルネーム `Export .png` は PNG を書き出すボタンを指す"
+  timecode: "2026-12-09T18:50:05+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - exportwavetablepng-saves-png
+    implementation:
+      - commit: ac32b52
+        shows: "定義したファイルの外(e2e/export.spec.ts)から初めて名指しされた"
+      - file: "frontend/src/App.svelte"
+      - file: "frontend/e2e/export.spec.ts"
+
+- id: export-wav-name-is-wav-button
+  statement: "アクセシブルネーム `Export .wav` は WAV を書き出すボタンを指す"
+  timecode: "2026-12-09T18:50:05+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - exportwavetablewav-saves-wav
+    implementation:
+      - commit: ac32b52
+        shows: "定義したファイルの外(e2e/export.spec.ts)から初めて名指しされた"
+      - file: "frontend/src/App.svelte"
+      - file: "frontend/e2e/export.spec.ts"
 
 - id: exportsnippets-saves-file
   statement: "`exportSnippets` はスニペットをファイルとして保存させる処理を指す"
@@ -546,6 +757,17 @@
       - commit: 1deab85
         shows: "定義したファイルの外から初めて名指しされた"
       - file: "frontend/src/lib/services/wavetable-export.ts"
+      - file: "frontend/src/App.svelte"
+
+- id: ext-is-extension-tag-class
+  statement: "`.ext` は Export ボタンの拡張子の札を指す"
+  timecode: "2026-12-09T18:50:05+09:00"
+  granularity: choice
+  grounds:
+    implementation:
+      - commit: 89dcba9
+        shows: "定義したファイルの外から初めて名指しされた"
+      - file: "frontend/src/app.css"
       - file: "frontend/src/App.svelte"
 
 - id: fft-transforms-in-place
@@ -618,6 +840,20 @@
         shows: "許可する変数の集合が空間ごとに変わっても経路は同じ(静止)"
       - file: "frontend/src/lib/logic/formula/parser.ts"
 
+- id: formula-space-derived-not-declared
+  statement: "変数空間は式のテキストから導出し、ユーザーに段の種類を宣言させない"
+  timecode: "2026-07-27T18:32:44+09:00"
+  granularity: convention
+  rationale:
+    - "段の型の保存とスニペットの分類が、空間を式から読むというこの前提を受けて決まっている"
+  grounds:
+    references:
+      - getformulaspace-derives-space
+    implementation:
+      - commit: b19791f
+        shows: "ADR-0004 に記録した(ADR は削除済み。全文は履歴に残る)"
+      - file: "frontend/src/lib/logic/formula"
+
 - id: formulaspace-is-variable-space
   statement: "`FormulaSpace` は式の変数空間(wave / spectrum / phase)を指す"
   timecode: "2026-07-27T18:43:41+09:00"
@@ -678,6 +914,18 @@
       - file: "frontend/src/lib/logic/dsp/generate.test.ts"
       - file: "frontend/src/lib/state.svelte.ts"
 
+- id: generate-stays-synchronous
+  statement: "`generate()` は Web Worker に移さず、メインスレッドで同期に呼ぶ"
+  timecode: "2026-07-25T11:44:48+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - generate-builds-wavetable
+    implementation:
+      - commit: 213f7a9
+        shows: "ADR-0001 に記録した(ADR は削除済み。全文は履歴に残る)"
+      - file: "frontend/src/lib/state.svelte.ts"
+
 - id: getformulaspace-derives-space
   statement: "`getFormulaSpace` は式のテキストから変数空間を導出する処理を指す"
   timecode: "2026-07-27T18:34:21+09:00"
@@ -716,6 +964,16 @@
       - file: "frontend/src/lib/components/Legend.svelte"
       - file: "frontend/src/lib/render/draw.ts"
 
+- id: icon-buttons-carry-one-word-title
+  statement: "アイコンだけのボタンは、1語の `title` で名前を持たせる"
+  timecode: "2026-12-09T18:50:05+09:00"
+  granularity: choice
+  grounds:
+    implementation:
+      - commit: 89dcba9
+        shows: "Play / Stop と Export をアイコン化し、Save / Load / Share / Reseed と同じく1語の title を付けた(反復)"
+      - file: "frontend/src/App.svelte"
+
 - id: importresult-reports-import
   statement: "`ImportResult` はスニペット取り込みの結果(件数と中身)を指す"
   timecode: "2026-07-25T11:54:51+09:00"
@@ -750,6 +1008,18 @@
         shows: "定義したファイルの外から初めて名指しされた"
       - file: "frontend/src/lib/services/snippet.ts"
       - file: "frontend/src/lib/components/SnippetModal.svelte"
+
+- id: in-shares-neutral-colour
+  statement: "`in` は段の空間で色を変えず、`y` `z` と同じ中立の色で示す"
+  timecode: "2026-07-27T18:32:44+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - highlightcode-highlights-formula
+    implementation:
+      - commit: b19791f
+        shows: "ADR-0004 に記録した(ADR は削除済み。全文は履歴に残る)"
+      - file: "frontend/src/lib/logic/formula"
 
 - id: ischordtone-tests-chord
   statement: "`isChordTone` はピッチクラスが有効な和音構成音かを判定する処理を指す"
@@ -821,7 +1091,9 @@
 - id: logic-imports-no-framework
   statement: "`logic/` は Svelte も DOM も import しない"
   timecode: "2026-07-23T01:32:04+09:00"
-  granularity: choice
+  granularity: convention
+  rationale:
+    - "logic の範囲・描画ループの置き場所・Node でのパリティテストが、logic を framework から切り離すことを前提にしている"
   grounds:
     implementation:
       - commit: 385ce3f
@@ -832,6 +1104,18 @@
         shows: "serum-export も同じ形"
       - commit: 7ce4c38
         shows: "format も同じ形で入った(反復)"
+      - file: "frontend/src/lib/logic"
+
+- id: logic-is-domain-core
+  statement: "`logic/` はドメイン計算の純粋コアに限り、純粋な関数をすべて入れる場所にしない。`helper/` のような境界のない置き場も作らない"
+  timecode: "2026-07-25T11:44:48+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - logic-imports-no-framework
+    implementation:
+      - commit: 213f7a9
+        shows: "ADR-0002 に記録した(ADR は削除済み。全文は履歴に残る)"
       - file: "frontend/src/lib/logic"
 
 - id: maker-seeds-random
@@ -893,7 +1177,9 @@
 - id: node-parity-test-defines-output
   statement: "DSP 出力の正準は Node のパリティテストに置く"
   timecode: "2026-07-27T18:43:41+09:00"
-  granularity: choice
+  granularity: convention
+  rationale:
+    - "テストランナーの線引きとブラウザ側の健全性チェックが、出力の正準を Node に一本化したことから決まっている"
   grounds:
     references:
       - logic-imports-no-framework
@@ -953,6 +1239,18 @@
       - file: "frontend/src/lib/render/number-scrub.ts"
       - file: "frontend/src/lib/components/Editor.svelte"
 
+- id: old-snippet-category-dropped
+  statement: "旧カテゴリはタグに移さず、読み込み時に未知のキーとして捨てる"
+  timecode: "2026-08-02T21:52:27+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - retired-values-dropped-on-load
+    implementation:
+      - commit: b89eb62
+        shows: "ADR-0007 に記録した(ADR は削除済み。全文は履歴に残る)"
+      - file: "frontend/src/lib/data/snippet-store.ts"
+
 - id: parsechain-validates-stages
   statement: "`parseChain` は信頼できない値を Stage 列に検証する処理を指す"
   timecode: "2026-07-23T01:19:23+09:00"
@@ -1011,6 +1309,31 @@
       - file: "frontend/src/lib/components/PhaseView.svelte"
       - file: "frontend/src/App.svelte"
 
+- id: pickup-closes-editor
+  statement: "段をつかむとその行のエディタを閉じ、`EditTarget` を none にする"
+  timecode: "2026-07-28T21:43:27+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - chain-reorder-uses-dnd-kit
+      - edittarget-is-open-row
+    implementation:
+      - commit: f5338d6
+        shows: "ADR-0005 に記録した(ADR は削除済み。全文は履歴に残る)"
+      - file: "frontend/src/lib/components/SignalCard.svelte"
+      - file: "frontend/src/lib/types/index.ts"
+
+- id: play-btn-is-play-button-class
+  statement: "`.play-btn` は丸い Play / Stop ボタンを指す"
+  timecode: "2026-12-09T18:50:05+09:00"
+  granularity: choice
+  grounds:
+    implementation:
+      - commit: 89dcba9
+        shows: "定義したファイルの外から初めて名指しされた"
+      - file: "frontend/src/app.css"
+      - file: "frontend/src/App.svelte"
+
 - id: playback-has-no-scan-lfo
   statement: "試聴に Scan/LFO を置かない。worklet との通信は main から worklet への一方向に限る"
   timecode: "2026-07-25T11:46:39+09:00"
@@ -1044,6 +1367,19 @@
       - file: "frontend/src/lib/data/player.svelte.ts"
       - file: "frontend/src/lib/data/wavetable-processor.ts"
 
+- id: player-params-pushed-by-sync
+  statement: "試聴のパラメータは `App.svelte` の `$effect` 1つが `player.sync()` で送る。pos / noteHz は AudioParam、Wavetable は postMessage で送る"
+  timecode: "2026-07-25T11:44:48+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - playback-has-no-scan-lfo
+    implementation:
+      - commit: 213f7a9
+        shows: "ADR-0001 に記録した(ADR は削除済み。全文は履歴に残る)"
+      - file: "frontend/src/App.svelte"
+      - file: "frontend/src/lib/data/player.svelte.ts"
+
 - id: pngpixels-is-image-buffer
   statement: "`PngPixels` はSerum 向け PNG の画素と寸法を指す"
   timecode: "2026-07-25T11:54:51+09:00"
@@ -1054,6 +1390,31 @@
         shows: "定義したファイルの外から初めて名指しされた"
       - file: "frontend/src/lib/logic/serum-export.ts"
       - file: "frontend/src/lib/data/png.ts"
+
+- id: pos-field-is-position-field-class
+  statement: "`.pos-field` は Position のスライダーとフレーム番号を並べる枠を指す"
+  timecode: "2026-12-09T18:50:05+09:00"
+  granularity: choice
+  grounds:
+    implementation:
+      - commit: 89dcba9
+        shows: "定義したファイルの外から初めて名指しされた"
+      - file: "frontend/src/app.css"
+      - file: "frontend/src/App.svelte"
+
+- id: pr-label-follows-branch-type
+  statement: "PR にはブランチの種別からラベルを自動で付け、Release のノートはそのラベルで見出しを分ける"
+  timecode: "2026-12-10T15:16:38+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - branch-name-is-type-slash-target
+    implementation:
+      - commit: 203cf43
+        shows: "labeler.yml で種別→ラベル、release.yml で Features / Fixes / Docs / Chore / Other の見出しにした"
+      - file: ".github/labeler.yml"
+      - file: ".github/release.yml"
+      - file: ".github/workflows/labeler.yml"
 
 - id: preset-is-the-saved-shape
   statement: "`Preset` は保存・共有されるプリセットの形を指す"
@@ -1128,6 +1489,21 @@
       - file: "frontend/src/lib/services/preset.ts"
       - file: "frontend/src/lib/services/snippet.ts"
 
+- id: release-follows-package-version
+  statement: "版の出どころは `frontend/package.json` の version だけにし、タグと Release は release.yml が作る。版ブランチは作らない"
+  timecode: "2026-12-09T18:20:13+09:00"
+  granularity: choice
+  grounds:
+    implementation:
+      - commit: b7214a8
+        shows: "release.yml を入れた"
+      - commit: c321dda
+        shows: "検証を PR 側へ分け、v* ブランチのマージでタグを打つ形に絞った"
+      - commit: d3ea8ee
+        shows: "起動条件を package.json の版の変化に替え、版ブランチ名から版を読むのをやめた(収束)"
+      - file: ".github/workflows/release.yml"
+      - file: "frontend/package.json"
+
 - id: remapcaret-keeps-caret
   statement: "`remapCaret` は整形の前後でキャレット位置を対応させる処理を指す"
   timecode: "2026-07-26T03:10:06+09:00"
@@ -1140,6 +1516,19 @@
       - file: "frontend/src/lib/components/Editor.svelte"
       - file: "frontend/src/lib/logic/format.test.ts"
 
+- id: render-loop-lives-in-logic
+  statement: "試聴の描画ループは `logic/dsp/playback.ts` に置き、プロセッサのファイルには置かない"
+  timecode: "2026-07-25T11:44:48+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - renderblock-renders-audio
+      - logic-imports-no-framework
+    implementation:
+      - commit: 213f7a9
+        shows: "ADR-0001 に記録した(ADR は削除済み。全文は履歴に残る)"
+      - file: "frontend/src/lib/logic/dsp/playback.ts"
+
 - id: renderblock-renders-audio
   statement: "`renderBlock` は試聴用にサンプルのブロックを補間して埋める純関数を指す"
   timecode: "2026-07-25T11:51:11+09:00"
@@ -1151,6 +1540,18 @@
       - file: "frontend/src/lib/logic/dsp/playback.ts"
       - file: "frontend/src/lib/data/wavetable-processor.ts"
       - file: "frontend/src/lib/logic/dsp/playback.test.ts"
+
+- id: reorder-announcement-names-stage
+  statement: "並べ替えの読み上げは内部の id を読まず、段の種類と位置を英語で読む"
+  timecode: "2026-07-28T21:43:27+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - chain-reorder-uses-dnd-kit
+    implementation:
+      - commit: f5338d6
+        shows: "ADR-0005 に記録した(ADR は削除済み。全文は履歴に残る)"
+      - file: "frontend/src/lib/components/SignalCard.svelte"
 
 - id: restoredefaultsnippets-restores
   statement: "`restoreDefaultSnippets` は同梱スニペットを既存に戻し入れる処理を指す"
@@ -1191,6 +1592,32 @@
         shows: "スニペットの category を読み込み時に捨てた(反復)"
       - file: "frontend/src/lib/data/preset.ts"
       - file: "frontend/src/lib/data/snippet-store.ts"
+
+- id: row-closes-only-when-another-opens
+  statement: "行はフォーカスが外れても閉じず、別の行を開いたときだけ閉じる。常に1行が開き、起動時は Base が開く"
+  timecode: "2026-07-26T02:58:12+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - editor-opens-in-selected-row
+      - edittarget-is-open-row
+    implementation:
+      - commit: c1a0dbe
+        shows: "ADR-0003 に記録した(ADR は削除済み。全文は履歴に残る)"
+      - file: "frontend/src/lib/components/SignalCard.svelte"
+      - file: "frontend/src/lib/state.svelte.ts"
+
+- id: row-opens-on-click
+  statement: "行はポインタのクリックで開き、フォーカスでは開かない。キーボードなど他の経路のフォーカスはすぐ開く"
+  timecode: "2026-07-26T02:58:12+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - editor-opens-in-selected-row
+    implementation:
+      - commit: c1a0dbe
+        shows: "ADR-0003 に記録した(ADR は削除済み。全文は履歴に残る)"
+      - file: "frontend/src/lib/components/Editor.svelte"
 
 - id: sanitizefilename-cleans-name
   statement: "`sanitizeFilename` はファイル名に使えない文字を除く処理を指す"
@@ -1236,6 +1663,19 @@
       - file: "frontend/src/lib/data/preset.ts"
       - file: "frontend/src/lib/data/preset.test.ts"
       - file: "frontend/src/lib/state.svelte.ts"
+
+- id: serializers-live-in-data
+  statement: "純粋なシリアライザも `logic/` ではなく `data/` に置き、形式と I/O を一緒に差し替えられるようにする"
+  timecode: "2026-07-25T11:44:48+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - ui-reaches-data-through-services
+    implementation:
+      - commit: 213f7a9
+        shows: "ADR-0002 に記録した(ADR は削除済み。全文は履歴に残る)"
+      - file: "frontend/src/lib/data/preset.ts"
+      - file: "frontend/src/lib/data/snippet-store.ts"
 
 - id: services-hold-no-state
   statement: "services 層は状態ストアを import せず、引数と戻り値だけで動く"
@@ -1301,6 +1741,19 @@
       - file: "frontend/src/lib/components/SnippetModal.svelte"
       - file: "frontend/src/App.svelte"
 
+- id: snippets-classified-by-tags
+  statement: "スニペットは自由タグで分類し、変数空間を分類・グループ化・バッジに使わない"
+  timecode: "2026-08-02T21:52:27+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - snippet-is-the-saved-shape
+      - formula-space-derived-not-declared
+    implementation:
+      - commit: b89eb62
+        shows: "ADR-0007 に記録した(ADR は削除済み。全文は履歴に残る)"
+      - file: "frontend/src/lib/components/SnippetModal.svelte"
+
 - id: space-label-names-stage-kinds
   statement: "`SPACE_LABEL` は変数空間ごとの段の表示名を指す"
   timecode: "2026-07-28T22:07:30+09:00"
@@ -1323,6 +1776,18 @@
       - file: "frontend/src/lib/logic/formula/language.ts"
       - file: "frontend/src/lib/logic/format.ts"
       - file: "frontend/src/lib/logic/formula/parser.ts"
+
+- id: spaces-are-exclusive
+  statement: "変数空間は排他にし、別の空間の変数はコンパイル時に未知の識別子として扱う"
+  timecode: "2026-07-27T18:32:44+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - space-vars-lists-variables
+    implementation:
+      - commit: b19791f
+        shows: "ADR-0004 に記録した(ADR は削除済み。全文は履歴に残る)"
+      - file: "frontend/src/lib/logic/formula"
 
 - id: spectrumview-draws-spectrum
   statement: "`SpectrumView` は倍音の振幅を描くビューを指す"
@@ -1392,6 +1857,20 @@
       - file: "frontend/src/lib/services/preset.ts"
       - file: "frontend/src/lib/state.svelte.ts"
 
+- id: stage-type-is-persisted
+  statement: "`Stage.type` は最後に決まった空間として保存し、`generate()` はそれで分岐する。式の編集とバッジのクリックは、最後の操作が勝つ"
+  timecode: "2026-07-27T18:32:44+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - formula-space-derived-not-declared
+      - stage-is-a-chain-step
+    implementation:
+      - commit: b19791f
+        shows: "ADR-0004 に記録した(ADR は削除済み。全文は履歴に残る)"
+      - file: "frontend/src/lib/types/index.ts"
+      - file: "frontend/src/lib/logic/dsp/generate.ts"
+
 - id: stageid-identifies-a-stage-row
   statement: "`stageId` は並べ替えのために段から導く識別子を指す"
   timecode: "2026-07-28T22:07:30+09:00"
@@ -1402,6 +1881,19 @@
         shows: "定義したファイルの外から初めて名指しされた"
       - file: "frontend/src/lib/components/ChainRow.svelte"
       - file: "frontend/src/lib/components/SignalCard.svelte"
+
+- id: stop-name-is-playing-state
+  statement: "Play ボタンのアクセシブルネーム `Stop` は試聴中の状態を指す"
+  timecode: "2026-12-09T18:50:05+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - wavetableplayer-is-the-audio-engine
+    implementation:
+      - commit: 89dcba9
+        shows: "定義したファイルの外(e2e/audio-worklet.spec.ts)から初めて名指しされた"
+      - file: "frontend/src/App.svelte"
+      - file: "frontend/e2e/audio-worklet.spec.ts"
 
 - id: store-keys-carry-version
   statement: "localStorage のキーは末尾に版を持ち、中身の形を変えてもキーは据え置く"
@@ -1440,6 +1932,21 @@
       - file: "frontend/src/lib/components/TableView.svelte"
       - file: "frontend/src/App.svelte"
 
+- id: test-runner-split
+  statement: "純関数と state の単体は Vitest、ブラウザでしか壊れない経路は Playwright で試す"
+  timecode: "2026-07-30T21:55:03+09:00"
+  granularity: convention
+  rationale:
+    - "E2E を preview に対して回すことと WebKit をローカルで回すことが、ブラウザ経路を Playwright に任せるこの線引きの上にある"
+  grounds:
+    references:
+      - node-parity-test-defines-output
+    implementation:
+      - commit: b16c7fb
+        shows: "ADR-0006 に記録した(ADR は削除済み。全文は履歴に残る)"
+      - file: "frontend/vite.config.ts"
+      - file: "frontend/playwright.config.ts"
+
 - id: tests-sit-beside-source
   statement: "単体テストは対象と同じディレクトリに `*.test.ts` で置く"
   timecode: "2026-07-27T20:01:38+09:00"
@@ -1456,10 +1963,25 @@
         shows: "コンポーネントのテストも隣に置かれた(反復)"
       - file: "frontend/src"
 
+- id: textarea-overlays-highlight
+  statement: "透明な textarea をハイライト済みの `<pre>` に重ね、Alt を押す間は textarea のポインタイベントを切る"
+  timecode: "2026-07-26T02:58:12+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - numberscrub-scrubs-numbers
+    implementation:
+      - commit: c1a0dbe
+        shows: "ADR-0003 に記録した(ADR は削除済み。全文は履歴に残る)"
+      - file: "frontend/src/lib/components/Editor.svelte"
+      - file: "frontend/src/lib/render/number-scrub.ts"
+
 - id: ui-reaches-data-through-services
   statement: "UI は data 層を直接呼ばず、services 層を通す"
   timecode: "2026-07-25T11:54:51+09:00"
-  granularity: choice
+  granularity: convention
+  rationale:
+    - "services の無状態・data を直接読める例外・シリアライザの置き場所が、どれも data への入口を services に絞ることから導かれている"
   grounds:
     implementation:
       - commit: 65999e8
@@ -1582,3 +2104,41 @@
         shows: "定義したファイルの外から初めて名指しされた"
       - file: "frontend/src/lib/components/WaveView.svelte"
       - file: "frontend/src/App.svelte"
+
+- id: webkit-runs-locally
+  statement: "CI の E2E は Chromium だけにし、WebKit はリリース前にローカルで回す"
+  timecode: "2026-07-30T21:55:03+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - test-runner-split
+    implementation:
+      - commit: b16c7fb
+        shows: "ADR-0006 に記録した(ADR は削除済み。全文は履歴に残る)"
+      - file: "frontend/playwright.config.ts"
+
+- id: working-state-saves-on-every-edit
+  statement: "作業状態は編集のたびに保存し、手で保存させるボタンを置かない"
+  timecode: "2026-12-09T18:50:05+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - saveworkingstate-writes-store
+    implementation:
+      - commit: 89dcba9
+        shows: "app.persist() を呼ぶだけの Refresh を撤去し、E2E を実際の編集に置き換えた"
+      - commit: ce17402
+        shows: "state.svelte.ts の編集ごとの persist() は、周りの UI が何度も変わる間も動いていない(静止)"
+      - file: "frontend/src/lib/state.svelte.ts"
+
+- id: worklet-prebuilt-into-public
+  statement: "AudioWorklet のプロセッサは別の Vite lib ビルド(IIFE)で `public/` に事前ビルドし、`?worker&url` や `new URL()` では読み込まない"
+  timecode: "2026-07-25T11:44:48+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - playback-runs-in-audioworklet
+    implementation:
+      - commit: 213f7a9
+        shows: "ADR-0001 に記録した(ADR は削除済み。全文は履歴に残る)"
+      - file: "frontend/vite.worklet.config.ts"
