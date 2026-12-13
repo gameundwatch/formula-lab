@@ -135,6 +135,34 @@
       - file: "frontend/src/lib/logic/dsp/constants.ts"
       - file: "frontend/src/lib/logic/dsp/generate.ts"
 
+- id: branch-name-is-type-slash-target
+  statement: "ブランチは最新の `main` から切り、`<種別>/<verb-object>` と名付ける。種別は feature / docs / hotfix / chore"
+  timecode: "2026-12-09T18:16:09+09:00"
+  granularity: convention
+  rationale:
+    - "PR のラベルとブランチの上流の扱いが、どちらもこの種別付きの名前を前提に組まれている"
+  grounds:
+    implementation:
+      - commit: ed6c3ff
+        shows: "RULES.md「Git」に命名の規則を置いた"
+      - commit: 5b0a8ce
+        shows: "以後の PR #13〜#16・#18・#19 が docs/ feature/ hotfix/ chore/ の名前で入った"
+      - commit: 6daa836
+        shows: "例外: 規則の後に v0.7.0 という名前のブランチ(PR #17)がマージされた"
+      - file: "RULES.md"
+
+- id: branch-upstream-is-not-main
+  statement: "ブランチの上流を `origin/main` にしない。`--no-track` で作り、上流は push するときに同名のリモートブランチへ張る"
+  timecode: "2026-12-09T18:31:11+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - branch-name-is-type-slash-target
+    implementation:
+      - commit: 5b0a8ce
+        shows: "origin/main を上流にしたブランチを Zed で push すると main が fast-forward されたため、RULES.md に規則を足した"
+      - file: "RULES.md"
+
 - id: buildpngpixels-lays-out-image
   statement: "`buildPngPixels` はWavetable を Serum の Image Import 用の画素に並べる処理を指す"
   timecode: "2026-07-23T01:20:52+09:00"
@@ -1196,6 +1224,20 @@
         shows: "定義したファイルの外から初めて名指しされた"
       - file: "frontend/src/app.css"
       - file: "frontend/src/App.svelte"
+
+- id: pr-label-follows-branch-type
+  statement: "PR にはブランチの種別からラベルを自動で付け、Release のノートはそのラベルで見出しを分ける"
+  timecode: "2026-12-10T15:16:38+09:00"
+  granularity: choice
+  grounds:
+    references:
+      - branch-name-is-type-slash-target
+    implementation:
+      - commit: 203cf43
+        shows: "labeler.yml で種別→ラベル、release.yml で Features / Fixes / Docs / Chore / Other の見出しにした"
+      - file: ".github/labeler.yml"
+      - file: ".github/release.yml"
+      - file: ".github/workflows/labeler.yml"
 
 - id: preset-is-the-saved-shape
   statement: "`Preset` は保存・共有されるプリセットの形を指す"
