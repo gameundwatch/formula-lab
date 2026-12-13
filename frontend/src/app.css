@@ -30,6 +30,7 @@
     --body: "Space Grotesk", sans-serif;
     --disp: "Unbounded", sans-serif;
     /* Default theme (dark): shadcn-svelte tokens pointing at the palette above */
+    color-scheme: dark;
     --background: var(--bg);
     --foreground: var(--text);
     --card: var(--panel);
