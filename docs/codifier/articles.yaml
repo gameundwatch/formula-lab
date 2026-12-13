@@ -462,8 +462,8 @@
       - file: "docs/milestones/unassigned.md"
 
 - id: docs-en-root-ja-subdir
-  statement: "ドキュメントは英語版を直下、日本語版を `ja-JP/` に置く"
-  timecode: "2026-07-23T17:42:19+09:00"
+  statement: "ドキュメントは日本語だけで `docs/` 直下に置き、英語版との二重管理は一時的にやめる。用語台帳 `ubiquitous.md` だけは英語正準のまま"
+  timecode: "2026-12-13T12:34:57+09:00"
   granularity: choice
   grounds:
     implementation:
@@ -473,7 +473,16 @@
         shows: "英語を直下、日本語を ja-JP/ に分けた"
       - commit: cd43ca3
         shows: "issues.md も同じ形にし、以後変わっていない(収束)"
-      - file: "docs/ja-JP"
+      - commit: 51ecbd2
+        shows: "codifier を日本語で書くため、ja-JP/ の内容を docs/ 直下へ移し、英語版を削除した"
+      - file: "docs"
+  overturned:
+    - field: statement
+      text: "ドキュメントは英語版を直下、日本語版を `ja-JP/` に置く"
+      timecode: "2026-12-13T12:34:57+09:00"
+    - field: implementation
+      text: "file: docs/ja-JP"
+      timecode: "2026-12-13T12:34:57+09:00"
 
 - id: downloadblob-saves-bytes
   statement: "`downloadBlob` はバイト列をファイルとして保存させる処理を指す"
