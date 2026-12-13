@@ -2,2143 +2,2565 @@
 # Entries are ordered by id; order means nothing.
 
 - id: acpopup-is-the-completion-popup
-  statement: "`AcPopup` は補完候補を出すポップアップを指す"
-  timecode: "2026-07-23T15:25:22+09:00"
+  statement: '`AcPopup` は、コードで名指すとき、補完候補を出すポップアップを指す'
+  checks:
+  - リポジトリのルートで `git ls-files frontend/src/lib/components/AcPopup.svelte` を実行すると、出力が 1 行になる
+  timecode: '2026-07-23T15:25:22+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: f683a12
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/components/AcPopup.svelte"
-      - file: "frontend/src/lib/components/Editor.svelte"
+    - commit: f683a12
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/components/AcPopup.svelte
+    - file: frontend/src/lib/components/Editor.svelte
 
 - id: addindentguides-marks-indent
-  statement: "`addIndentGuides` はハイライト済み HTML にインデントガイドを足す処理を指す"
-  timecode: "2026-07-23T11:07:17+09:00"
+  statement: '`addIndentGuides` は、コードで名指すとき、ハイライト済み HTML にインデントガイドを足す処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function addIndentGuides(html: string): string {'' frontend/src/lib/logic/format.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T11:07:17+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 062a0e1
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/format.ts"
-      - file: "frontend/src/lib/components/Editor.svelte"
+    - commit: 062a0e1
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/format.ts
+    - file: frontend/src/lib/components/Editor.svelte
 
 - id: agent-dirs-stay-untracked
-  statement: "`.agents/` と `.claude/` はリポジトリで追跡せず、`.gitignore` で弾く"
-  timecode: "2026-12-11T18:11:33+09:00"
+  statement: リポジトリは、エージェントのスキルや設定を置くとき、`.agents/` と `.claude/` を追跡せず `.gitignore` で弾く
+  checks:
+  - リポジトリのルートで `grep -nxE '\.agents|\.claude' .gitignore` を実行すると、出力が 2 行になる
+  - リポジトリのルートで `git ls-files .agents .claude` を実行すると、出力が空になる
+  timecode: '2026-12-11T18:11:33+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: c0dc77b
-        shows: "スキル群を追跡下に置いて入れた"
-      - commit: b87a1da
-        shows: "追跡から外し、取得元と版は skills-lock.json で追う形にした"
-      - commit: bc3c4cb
-        shows: ".gitignore に .agents / .claude を足して止まった(収束)"
-      - file: ".gitignore"
+    - commit: c0dc77b
+      shows: スキル群を追跡下に置いて入れた
+    - commit: b87a1da
+      shows: 追跡から外し、取得元と版は skills-lock.json で追う形にした
+    - commit: bc3c4cb
+      shows: .gitignore に .agents / .claude を足して止まった(収束)
+    - file: .gitignore
 
 - id: allcompletions-lists-candidates
-  statement: "`allCompletions` は関数・変数・定数・スニペットを合わせた補完候補の一覧を指す"
-  timecode: "2026-07-23T01:50:07+09:00"
+  statement: '`allCompletions` は、コードで名指すとき、関数・変数・定数・スニペットを合わせた補完候補の一覧を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function allCompletions(snippets: Snippet[]): Completion[] {'' frontend/src/lib/logic/completion.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:50:07+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 567efce
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/completion.ts"
-      - file: "frontend/src/lib/render/autocomplete.svelte.ts"
+    - commit: 567efce
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/completion.ts
+    - file: frontend/src/lib/render/autocomplete.svelte.ts
 
 - id: app-component-is-the-root
-  statement: "`App` はアプリ全体を組むルートコンポーネントを指す"
-  timecode: "2026-07-22T15:48:21+09:00"
+  statement: '`App` は、コードで名指すとき、アプリ全体を組むルートコンポーネントを指す'
+  checks:
+  - リポジトリのルートで `git ls-files frontend/src/App.svelte` を実行すると、出力が 1 行になる
+  timecode: '2026-07-22T15:48:21+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: d8db64c
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/App.svelte"
-      - file: "frontend/src/main.ts"
+    - commit: d8db64c
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/App.svelte
+    - file: frontend/src/main.ts
 
 - id: app-is-the-store
-  statement: "`app` はアプリ全体の状態を持つ単一ストアを指す"
-  timecode: "2026-07-23T01:39:38+09:00"
+  statement: '`app` は、コードで名指すとき、アプリ全体の状態を持つ単一ストアを指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export const app = new AppState()' frontend/src/lib/state.svelte.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-23T01:39:38+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 2e8a1d4
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/state.svelte.ts"
-      - file: "frontend/src/App.svelte"
-      - file: "frontend/src/lib/components/ChainRow.svelte"
-      - file: "frontend/src/lib/components/Editor.svelte"
-      - file: "frontend/src/lib/components/Legend.svelte"
-      - file: "frontend/src/lib/components/PhaseView.svelte"
-      - file: "frontend/src/lib/components/SignalCard.reorder.test.ts"
-      - file: "frontend/src/lib/components/SignalCard.svelte"
-      - file: "frontend/src/lib/components/SnippetModal.svelte"
-      - file: "frontend/src/lib/components/SpectrumView.svelte"
-      - file: "frontend/src/lib/components/TableView.svelte"
-      - file: "frontend/src/lib/components/WaveView.svelte"
+    - commit: 2e8a1d4
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/state.svelte.ts
+    - file: frontend/src/App.svelte
+    - file: frontend/src/lib/components/ChainRow.svelte
+    - file: frontend/src/lib/components/Editor.svelte
+    - file: frontend/src/lib/components/Legend.svelte
+    - file: frontend/src/lib/components/PhaseView.svelte
+    - file: frontend/src/lib/components/SignalCard.reorder.test.ts
+    - file: frontend/src/lib/components/SignalCard.svelte
+    - file: frontend/src/lib/components/SnippetModal.svelte
+    - file: frontend/src/lib/components/SpectrumView.svelte
+    - file: frontend/src/lib/components/TableView.svelte
+    - file: frontend/src/lib/components/WaveView.svelte
 
 - id: audio-unlocks-inside-gesture
-  statement: "AudioContext の解錠はユーザー操作のハンドラの中で行う"
-  timecode: "2026-07-25T14:29:54+09:00"
+  statement: '`WavetablePlayer` は、Play が押されたとき、AudioContext の解錠をハンドラの同期部分で行う'
+  checks:
+  - 'リポジトリのルートで `awk ''/^  start\(\): void \{/,/^  \}/'' frontend/src/lib/data/player.svelte.ts | grep -n ''resumeInGesture(ac)''` を実行すると、出力が 1 行になる'
+  - 'リポジトリのルートで `awk ''/^  start\(\): void \{/,/^  \}/'' frontend/src/lib/data/player.svelte.ts | grep -n ''await''` を実行すると、出力が空になる'
+  timecode: '2026-07-25T14:29:54+09:00'
   granularity: choice
   grounds:
     references:
-      - playback-runs-in-audioworklet
+    - playback-runs-in-audioworklet
     implementation:
-      - commit: 7d9a34f
-        shows: "resume() を待つ形に変えた"
-      - commit: 378db15
-        shows: "ジェスチャ内で無音バッファを鳴らす形に変えた"
-      - commit: 963e2cc
-        shows: "AudioWorklet 側でもジェスチャ内の解錠に揃え、以後変わっていない(収束)"
-      - file: "frontend/src/lib/data/player.svelte.ts"
+    - commit: 7d9a34f
+      shows: resume() を待つ形に変えた
+    - commit: 378db15
+      shows: ジェスチャ内で無音バッファを鳴らす形に変えた
+    - commit: 963e2cc
+      shows: AudioWorklet 側でもジェスチャ内の解錠に揃え、以後変わっていない(収束)
+    - file: frontend/src/lib/data/player.svelte.ts
 
 - id: audiocontext-promise-is-cached
-  statement: "キャッシュするのは AudioContext ではなくその Promise にし、1ページで AudioContext を2つ作らない"
-  timecode: "2026-07-25T11:44:48+09:00"
+  statement: '`WavetablePlayer` は、試聴の準備を何度呼ばれた場合も、AudioContext の生成を Promise ごとキャッシュして1つに保つ'
+  checks:
+  - リポジトリのルートで `grep -n 'this.loading ??=' frontend/src/lib/data/player.svelte.ts` を実行すると、出力が 1 行になる
+  - リポジトリのルートで `git grep -n -E 'new Ctor\(\)|new (window\.)?(webkit)?AudioContext' -- frontend/src ':!*.test.ts'` を実行すると、出力が 1 行になる
+  timecode: '2026-07-25T11:44:48+09:00'
   granularity: choice
   grounds:
     references:
-      - audio-unlocks-inside-gesture
+    - audio-unlocks-inside-gesture
     implementation:
-      - commit: 213f7a9
-        shows: "ADR-0001 に記録した(ADR は削除済み。全文は履歴に残る)"
-      - file: "frontend/src/lib/data/player.svelte.ts"
+    - commit: 213f7a9
+      shows: ADR-0001 に記録した(ADR は削除済み。全文は履歴に残る)
+    - file: frontend/src/lib/data/player.svelte.ts
 
 - id: autocomplete-drives-popup
-  statement: "`Autocomplete` はエディタの補完状態と操作を指す"
-  timecode: "2026-07-23T15:25:22+09:00"
+  statement: '`Autocomplete` は、コードで名指すとき、エディタの補完状態と操作を指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export class Autocomplete {' frontend/src/lib/render/autocomplete.svelte.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-23T15:25:22+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: f683a12
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/render/autocomplete.svelte.ts"
-      - file: "frontend/src/lib/components/AcPopup.svelte"
-      - file: "frontend/src/lib/components/Editor.svelte"
+    - commit: f683a12
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/render/autocomplete.svelte.ts
+    - file: frontend/src/lib/components/AcPopup.svelte
+    - file: frontend/src/lib/components/Editor.svelte
 
 - id: bins-is-spectrum-size
-  statement: "`BINS` はスペクトルのビン数(512)を指す"
-  timecode: "2026-07-25T11:51:11+09:00"
+  statement: '`BINS` は、コードで名指すとき、スペクトルのビン数(512)を指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export const BINS = 512 // spectrum bins' frontend/src/lib/logic/dsp/constants.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-25T11:51:11+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 230dc4b
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/dsp/constants.ts"
-      - file: "frontend/src/lib/logic/dsp/generate.ts"
+    - commit: 230dc4b
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/dsp/constants.ts
+    - file: frontend/src/lib/logic/dsp/generate.ts
 
 - id: branch-name-is-type-slash-target
-  statement: "ブランチは最新の `main` から切り、`<種別>/<verb-object>` と名付ける。種別は feature / docs / hotfix / chore"
-  timecode: "2026-12-09T18:16:09+09:00"
+  statement: 開発者は、変更を始めるとき、ブランチを最新の `main` から切って `feature/` `docs/` `hotfix/` `chore/` のどれかで始まる名前を付ける
+  checks:
+  - リポジトリのルートで `git log --merges --format=%s ed6c3ff..origin/main | grep -o -E 'from [^/ ]+/[^ ]+' | grep -v -E 'from [^/ ]+/(feature|docs|hotfix|chore)/'` を実行すると、出力が空になる
+  timecode: '2026-12-09T18:16:09+09:00'
   granularity: convention
   rationale:
-    - "PR のラベルとブランチの上流の扱いが、どちらもこの種別付きの名前を前提に組まれている"
+  - PR のラベルとブランチの上流の扱いが、どちらもこの種別付きの名前を前提に組まれている
   grounds:
     implementation:
-      - commit: ed6c3ff
-        shows: "RULES.md「Git」に命名の規則を置いた"
-      - commit: 5b0a8ce
-        shows: "以後の PR #13〜#16・#18・#19 が docs/ feature/ hotfix/ chore/ の名前で入った"
-      - commit: 6daa836
-        shows: "例外: 規則の後に v0.7.0 という名前のブランチ(PR #17)がマージされた"
-      - file: "RULES.md"
+    - commit: ed6c3ff
+      shows: RULES.md「Git」に命名の規則を置いた
+    - commit: 5b0a8ce
+      shows: '以後の PR #13〜#16・#18・#19 が docs/ feature/ hotfix/ chore/ の名前で入った'
+    - commit: 6daa836
+      shows: '例外: 規則の後に v0.7.0 という名前のブランチ(PR #17)がマージされた'
+    - file: RULES.md
 
 - id: branch-upstream-is-not-main
-  statement: "ブランチの上流を `origin/main` にしない。`--no-track` で作り、上流は push するときに同名のリモートブランチへ張る"
-  timecode: "2026-12-09T18:31:11+09:00"
+  statement: 開発者は、ブランチを作るとき、上流を `origin/main` にせず `--no-track` で作る
+  checks:
+  - リポジトリのルートで `git for-each-ref --format='%(refname:short) %(upstream:short)' refs/heads | grep -v '^main ' | grep ' origin/main$'` を実行すると、出力が空になる
+  timecode: '2026-12-09T18:31:11+09:00'
   granularity: choice
   grounds:
     references:
-      - branch-name-is-type-slash-target
+    - branch-name-is-type-slash-target
     implementation:
-      - commit: 5b0a8ce
-        shows: "origin/main を上流にしたブランチを Zed で push すると main が fast-forward されたため、RULES.md に規則を足した"
-      - file: "RULES.md"
+    - commit: 5b0a8ce
+      shows: origin/main を上流にしたブランチを Zed で push すると main が fast-forward されたため、RULES.md に規則を足した
+    - file: RULES.md
 
 - id: browser-dsp-checked-for-sanity
-  statement: "ブラウザ側の DSP は一致ではなく健全性(例外・NaN・振幅・全ゼロ)だけを見る。その不一致を理由に `generate.ts` を触らない"
-  timecode: "2026-07-30T21:55:03+09:00"
+  statement: E2E テストは、ブラウザで書き出した波形を確かめるとき、期待値との一致ではなく 0 でないサンプルの数だけを見る
+  checks:
+  - リポジトリのルートで `git grep -n -E "^import .*parity" -- frontend/e2e` を実行すると、出力が空になる
+  - リポジトリのルートで `grep -n 'expect(nonZero).toBeGreaterThan(pcm.length / 4)' frontend/e2e/export.spec.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-30T21:55:03+09:00'
   granularity: choice
   grounds:
     references:
-      - node-parity-test-defines-output
+    - node-parity-test-defines-output
     implementation:
-      - commit: b16c7fb
-        shows: "ADR-0006 に記録した(ADR は削除済み。全文は履歴に残る)"
-      - file: "frontend/e2e"
+    - commit: b16c7fb
+      shows: ADR-0006 に記録した(ADR は削除済み。全文は履歴に残る)
+    - file: frontend/e2e
 
 - id: buildpngpixels-lays-out-image
-  statement: "`buildPngPixels` はWavetable を Serum の Image Import 用の画素に並べる処理を指す"
-  timecode: "2026-07-23T01:20:52+09:00"
+  statement: '`buildPngPixels` は、コードで名指すとき、Wavetable を Serum の Image Import 用の画素に並べる処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function buildPngPixels(table: Frame[]): PngPixels {'' frontend/src/lib/logic/serum-export.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:20:52+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: f79434b
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/serum-export.ts"
-      - file: "frontend/src/lib/logic/serum-export.test.ts"
-      - file: "frontend/src/lib/services/wavetable-export.ts"
+    - commit: f79434b
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/serum-export.ts
+    - file: frontend/src/lib/logic/serum-export.test.ts
+    - file: frontend/src/lib/services/wavetable-export.ts
 
 - id: buildpreset-makes-preset
-  statement: "`buildPreset` は名前・Base・Chain から Preset を組む処理を指す"
-  timecode: "2026-07-23T01:19:23+09:00"
+  statement: '`buildPreset` は、コードで名指すとき、名前・Base・Chain から Preset を組む処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function buildPreset(name: string, base: string, chain: Stage[]): Preset {'' frontend/src/lib/data/preset.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:19:23+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 65999e8
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/data/preset.ts"
-      - file: "frontend/src/lib/data/preset.test.ts"
-      - file: "frontend/src/lib/services/preset.ts"
+    - commit: 65999e8
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/data/preset.ts
+    - file: frontend/src/lib/data/preset.test.ts
+    - file: frontend/src/lib/services/preset.ts
 
 - id: buildwavbytes-writes-wav
-  statement: "`buildWavBytes` はWavetable を clm チャンク付き WAV のバイトにする処理を指す"
-  timecode: "2026-07-23T01:20:52+09:00"
+  statement: '`buildWavBytes` は、コードで名指すとき、Wavetable を clm チャンク付き WAV のバイトにする処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function buildWavBytes(table: Frame[]): ArrayBuffer {'' frontend/src/lib/logic/serum-export.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:20:52+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: f79434b
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/serum-export.ts"
-      - file: "frontend/src/lib/logic/serum-export.test.ts"
-      - file: "frontend/src/lib/services/wavetable-export.ts"
+    - commit: f79434b
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/serum-export.ts
+    - file: frontend/src/lib/logic/serum-export.test.ts
+    - file: frontend/src/lib/services/wavetable-export.ts
 
 - id: caretcoords-locates-caret
-  statement: "`caretCoords` はtextarea 内のキャレットの画面座標を求める処理を指す"
-  timecode: "2026-07-23T01:50:07+09:00"
+  statement: '`caretCoords` は、コードで名指すとき、textarea 内のキャレットの画面座標を求める処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function caretCoords(ta: HTMLTextAreaElement): CaretCoords {'' frontend/src/lib/render/caret.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:50:07+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 567efce
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/render/caret.ts"
-      - file: "frontend/src/lib/render/autocomplete.svelte.ts"
+    - commit: 567efce
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/render/caret.ts
+    - file: frontend/src/lib/render/autocomplete.svelte.ts
 
 - id: chain-reorder-uses-dnd-kit
-  statement: "Chain の並べ替えは dnd-kit で行う。自前のドラッグ処理は持たない"
-  timecode: "2026-07-28T22:07:30+09:00"
+  statement: Chain は、段を並べ替えるとき、dnd-kit の `DragDropProvider` と `createSortable` を使い、HTML5 のドラッグ処理を持たない
+  checks:
+  - リポジトリのルートで `grep -n "import { createSortable } from '@dnd-kit/svelte/sortable'" frontend/src/lib/components/ChainRow.svelte; grep -n "import { DragDropProvider } from '@dnd-kit/svelte'" frontend/src/lib/components/SignalCard.svelte` を実行すると、出力が 2 行になる
+  - リポジトリのルートで `git grep -n -E 'draggable=|ondragstart|ondragover|ondrop' -- frontend/src` を実行すると、出力が空になる
+  timecode: '2026-07-28T22:07:30+09:00'
   granularity: convention
   rationale:
-    - "段の id を契約に出さないこと、つかむと閉じること、読み上げ、transition の禁止が、どれも dnd-kit を使う前提で決まっている"
+  - 段の id を契約に出さないこと、つかむと閉じること、読み上げ、transition の禁止が、どれも dnd-kit を使う前提で決まっている
   grounds:
     implementation:
-      - commit: cd2a848
-        shows: "自前のドラッグで並べ替えが入った"
-      - commit: 0e9e787
-        shows: "自前経路で式だけ反映されないバグを修正"
-      - commit: 0be7c86
-        shows: "自前経路で動かないバグと視認性を修正"
-      - commit: 43b3b01
-        shows: "dnd-kit に置き換え、この系統の修正が止まった(収束)"
-      - file: "frontend/src/lib/components/ChainRow.svelte"
-      - file: "frontend/src/lib/components/SignalCard.svelte"
+    - commit: cd2a848
+      shows: 自前のドラッグで並べ替えが入った
+    - commit: 0e9e787
+      shows: 自前経路で式だけ反映されないバグを修正
+    - commit: 0be7c86
+      shows: 自前経路で動かないバグと視認性を修正
+    - commit: 43b3b01
+      shows: dnd-kit に置き換え、この系統の修正が止まった(収束)
+    - file: frontend/src/lib/components/ChainRow.svelte
+    - file: frontend/src/lib/components/SignalCard.svelte
 
 - id: chainrow-is-one-stage-row
-  statement: "`ChainRow` はChain の1段を表す行を指す"
-  timecode: "2026-07-28T22:07:30+09:00"
+  statement: '`ChainRow` は、コードで名指すとき、Chain の1段を表す行を指す'
+  checks:
+  - リポジトリのルートで `git ls-files frontend/src/lib/components/ChainRow.svelte` を実行すると、出力が 1 行になる
+  timecode: '2026-07-28T22:07:30+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 43b3b01
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/components/ChainRow.svelte"
-      - file: "frontend/src/lib/components/SignalCard.svelte"
+    - commit: 43b3b01
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/components/ChainRow.svelte
+    - file: frontend/src/lib/components/SignalCard.svelte
 
 - id: chord-enabled-is-default-chord
-  statement: "`CHORD_ENABLED` は既定で有効な和音構成音(R/3/5)を指す"
-  timecode: "2026-07-23T01:39:38+09:00"
+  statement: '`CHORD_ENABLED` は、コードで名指すとき、既定で有効な和音構成音(R/3/5)を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export const CHORD_ENABLED = new Set([0, 4, 7]) // default: R / M3 / P5'' frontend/src/lib/logic/dsp/chroma.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:39:38+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 2e8a1d4
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/dsp/chroma.ts"
-      - file: "frontend/src/lib/components/Legend.svelte"
+    - commit: 2e8a1d4
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/dsp/chroma.ts
+    - file: frontend/src/lib/components/Legend.svelte
 
 - id: chromaof-maps-harmonic
-  statement: "`chromaOf` は倍音番号をピッチクラスに写す処理を指す"
-  timecode: "2026-07-23T01:39:38+09:00"
+  statement: '`chromaOf` は、コードで名指すとき、倍音番号をピッチクラスに写す処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function chromaOf(q: number): number {'' frontend/src/lib/logic/dsp/chroma.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:39:38+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 2e8a1d4
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/dsp/chroma.ts"
-      - file: "frontend/src/lib/render/draw.ts"
+    - commit: 2e8a1d4
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/dsp/chroma.ts
+    - file: frontend/src/lib/render/draw.ts
 
 - id: collapsed-row-shows-canonical-line
-  statement: "閉じた行は正準の1行の式を見せ、整形した式の1行目は見せない"
-  timecode: "2026-07-26T02:58:12+09:00"
+  statement: '`Editor` は、行が閉じているとき、整形していない正準の1行の式を表示する'
+  checks:
+  - 'リポジトリのルートで `grep -n ''isOpen ? formatFormula(value) : value'' frontend/src/lib/components/Editor.svelte` を実行すると、出力が 1 行以上になる'
+  timecode: '2026-07-26T02:58:12+09:00'
   granularity: choice
   grounds:
     references:
-      - unformatformula-joins-lines
+    - unformatformula-joins-lines
     implementation:
-      - commit: c1a0dbe
-        shows: "ADR-0003 に記録した(ADR は削除済み。全文は履歴に残る)"
-      - file: "frontend/src/lib/components/Editor.svelte"
+    - commit: c1a0dbe
+      shows: ADR-0003 に記録した(ADR は削除済み。全文は履歴に残る)
+    - file: frontend/src/lib/components/Editor.svelte
 
 - id: comments-state-reasons-only
-  statement: "コメントには理由だけを書く。コードの言い換えと ADR への参照は書かない"
-  timecode: "2026-07-28T23:04:31+09:00"
+  statement: コードのコメントは、判断の根拠を示すとき、ADR への参照を書かない
+  checks:
+  - リポジトリのルートで `git grep -n 'ADR' -- frontend/src` を実行すると、出力が空になる
+  timecode: '2026-07-28T23:04:31+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 16642af
-        shows: "自己言及的なコメントを削除"
-      - commit: 60e4c68
-        shows: "冗長なコメントを削除"
-      - commit: 541c6aa
-        shows: "ADR への参照コメントを削除"
-      - commit: 890d510
-        shows: "同じ削除を全体に広げ、以後止まった(反復)"
-      - file: "frontend/src"
+    - commit: 16642af
+      shows: 自己言及的なコメントを削除
+    - commit: 60e4c68
+      shows: 冗長なコメントを削除
+    - commit: 541c6aa
+      shows: ADR への参照コメントを削除
+    - commit: 890d510
+      shows: 同じ削除を全体に広げ、以後止まった(反復)
+    - file: frontend/src
 
 - id: commit-message-is-verb-target
-  statement: "コミットメッセージは `<Verb>: <Target>` で始め、続く行に理由を書く"
-  timecode: "2026-12-09T17:28:09+09:00"
+  statement: '開発者は、コミットするとき、件名を `<Verb>: <Target>` の形で始める'
+  checks:
+  - 'リポジトリのルートで `git log --no-merges --format=%s -20 origin/main | grep -v -E ''^[A-Za-z]+: ''` を実行すると、出力が空になる'
+  timecode: '2026-12-09T17:28:09+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 6982108
-        shows: "h2p: / feat: / docs: / chore: などの種別の接頭辞から、add: / update: / change: / fix: の動詞へ移り、RULES.md に形式を置いた(収束)"
-      - commit: 203cf43
-        shows: "範囲内のコミットが動詞の接頭辞と理由の行で揃っている"
-      - file: "RULES.md"
+    - commit: 6982108
+      shows: 'h2p: / feat: / docs: / chore: などの種別の接頭辞から、add: / update: / change: / fix: の動詞へ移り、RULES.md に形式を置いた(収束)'
+    - commit: 203cf43
+      shows: 範囲内のコミットが動詞の接頭辞と理由の行で揃っている
+    - file: RULES.md
 
 - id: compile-builds-function
-  statement: "`compile` は式を検証して実行可能な関数にする処理を指す"
-  timecode: "2026-07-22T15:58:20+09:00"
+  statement: '`compile` は、コードで名指すとき、式を検証して実行可能な関数にする処理を指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export function compile(' frontend/src/lib/logic/formula/parser.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-22T15:58:20+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 385ce3f
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/formula/parser.ts"
-      - file: "frontend/src/lib/data/snippet-store.test.ts"
-      - file: "frontend/src/lib/logic/dsp/generate.ts"
-      - file: "frontend/src/lib/logic/formula/parser.test.ts"
+    - commit: 385ce3f
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/formula/parser.ts
+    - file: frontend/src/lib/data/snippet-store.test.ts
+    - file: frontend/src/lib/logic/dsp/generate.ts
+    - file: frontend/src/lib/logic/formula/parser.test.ts
 
 - id: compiledfn-is-compiled-formula
-  statement: "`CompiledFn` はコンパイル済みの式の呼び出し形を指す"
-  timecode: "2026-07-22T15:58:20+09:00"
+  statement: '`CompiledFn` は、コードで名指すとき、コンパイル済みの式の呼び出し形を指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export type CompiledFn = (' frontend/src/lib/types/index.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-22T15:58:20+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 385ce3f
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/types/index.ts"
-      - file: "frontend/src/lib/logic/dsp/generate.ts"
-      - file: "frontend/src/lib/logic/formula/parser.ts"
+    - commit: 385ce3f
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/types/index.ts
+    - file: frontend/src/lib/logic/dsp/generate.ts
+    - file: frontend/src/lib/logic/formula/parser.ts
 
 - id: completion-is-a-candidate
-  statement: "`Completion` は補完候補1件の形を指す"
-  timecode: "2026-07-23T01:50:07+09:00"
+  statement: '`Completion` は、コードで名指すとき、補完候補1件の形を指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export interface Completion {' frontend/src/lib/logic/completion.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-23T01:50:07+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 567efce
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/completion.ts"
-      - file: "frontend/src/lib/render/autocomplete.svelte.ts"
+    - commit: 567efce
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/completion.ts
+    - file: frontend/src/lib/render/autocomplete.svelte.ts
 
 - id: consts-lists-constants
-  statement: "`CONSTS` は式で使える定数(pi / e)を指す"
-  timecode: "2026-07-22T15:58:20+09:00"
+  statement: '`CONSTS` は、コードで名指すとき、式で使える定数(pi / e)を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export const CONSTS: Record<string, string> = { pi: ''\''''Math.PI''\'''', e: ''\''''Math.E''\'''' }'' frontend/src/lib/logic/formula/language.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-22T15:58:20+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 385ce3f
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/formula/language.ts"
-      - file: "frontend/src/lib/logic/completion.ts"
-      - file: "frontend/src/lib/logic/format.ts"
-      - file: "frontend/src/lib/logic/formula/parser.ts"
+    - commit: 385ce3f
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/formula/language.ts
+    - file: frontend/src/lib/logic/completion.ts
+    - file: frontend/src/lib/logic/format.ts
+    - file: frontend/src/lib/logic/formula/parser.ts
 
 - id: contract-types-live-in-types-index
-  statement: "保存・交換される型は `types/index.ts` の1ファイルに置く"
-  timecode: "2026-08-02T22:21:42+09:00"
+  statement: 保存・交換される型(`Preset` / `Stage` / `Snippet`)は、定義するとき、`frontend/src/lib/types/index.ts` の1ファイルに置く
+  checks:
+  - リポジトリのルートで `git grep -n -P '^export (interface|type) (Preset|Stage|Snippet)\b' -- frontend/src` を実行すると、出力が 3 行になる
+  - リポジトリのルートで `git grep -n -P '^export (interface|type) (Preset|Stage|Snippet)\b' -- frontend/src | grep -v '^frontend/src/lib/types/index.ts:'` を実行すると、出力が空になる
+  timecode: '2026-08-02T22:21:42+09:00'
   granularity: convention
   rationale:
-    - "Stage の形と保存キーの扱いが、どちらも型の置き場が一つであることを前提にしている"
+  - Stage の形と保存キーの扱いが、どちらも型の置き場が一つであることを前提にしている
   grounds:
     implementation:
-      - commit: d8db64c
-        shows: "types/index.ts が置かれた"
-      - commit: 1deab85
-        shows: "層が増えても型の置き場は分かれなかった"
-      - commit: ad7c5a1
-        shows: "FormulaSpace の追加も同じファイル"
-      - commit: ce17402
-        shows: "Snippet の作り直しも同じファイルで済んだ(静止)"
-      - file: "frontend/src/lib/types/index.ts"
+    - commit: d8db64c
+      shows: types/index.ts が置かれた
+    - commit: 1deab85
+      shows: 層が増えても型の置き場は分かれなかった
+    - commit: ad7c5a1
+      shows: FormulaSpace の追加も同じファイル
+    - commit: ce17402
+      shows: Snippet の作り直しも同じファイルで済んだ(静止)
+    - file: frontend/src/lib/types/index.ts
 
 - id: controls-sep-is-controls-divider-class
-  statement: "`.controls-sep` は試聴と書き出しを分ける縦線を指す"
-  timecode: "2026-12-09T18:50:05+09:00"
+  statement: '`.controls-sep` は、コードで名指すとき、試聴と書き出しを分ける縦線を指す'
+  checks:
+  - リポジトリのルートで `git grep -n -P '\.controls-sep(?![\w-])[^;]*\{\s*$' -- frontend/src/app.css` を実行すると、出力が 1 行以上になる
+  timecode: '2026-12-09T18:50:05+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 89dcba9
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/app.css"
-      - file: "frontend/src/App.svelte"
+    - commit: 89dcba9
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/app.css
+    - file: frontend/src/App.svelte
 
 - id: copytext-writes-clipboard
-  statement: "`copyText` はテキストをクリップボードに書く処理を指す"
-  timecode: "2026-07-25T11:54:51+09:00"
+  statement: '`copyText` は、コードで名指すとき、テキストをクリップボードに書く処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export async function copyText(text: string): Promise<boolean> {'' frontend/src/lib/data/clipboard.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-25T11:54:51+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 1deab85
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/data/clipboard.ts"
-      - file: "frontend/src/lib/services/preset.ts"
+    - commit: 1deab85
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/data/clipboard.ts
+    - file: frontend/src/lib/services/preset.ts
 
 - id: cross-dir-imports-use-lib
-  statement: "ディレクトリをまたぐ import は `$lib/` で書き、`../` を使わない"
-  timecode: "2026-07-25T11:54:51+09:00"
+  statement: '`frontend/src` のモジュールは、別のディレクトリから import するとき、`../` を使わず `$lib/` で書く'
+  checks:
+  - リポジトリのルートで `git grep -n -E "from '\.\./" -- frontend/src` を実行すると、出力が空になる
+  timecode: '2026-07-25T11:54:51+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 385ce3f
-        shows: "移植時から $lib で書かれた"
-      - commit: 1deab85
-        shows: "services 層の新設でファイルが動いても $lib のまま(静止)"
-      - file: "frontend/src"
+    - commit: 385ce3f
+      shows: 移植時から $lib で書かれた
+    - commit: 1deab85
+      shows: services 層の新設でファイルが動いても $lib のまま(静止)
+    - file: frontend/src
 
 - id: ctl-label-is-control-label-class
-  statement: "`.ctl-label` は入力部品を持たない操作群のラベルを指す"
-  timecode: "2026-12-09T18:50:05+09:00"
+  statement: '`.ctl-label` は、コードで名指すとき、入力部品を持たない操作群のラベルを指す'
+  checks:
+  - リポジトリのルートで `git grep -n -P '\.ctl-label(?![\w-])[^;]*\{\s*$' -- frontend/src/app.css` を実行すると、出力が 1 行以上になる
+  timecode: '2026-12-09T18:50:05+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 89dcba9
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/app.css"
-      - file: "frontend/src/App.svelte"
+    - commit: 89dcba9
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/app.css
+    - file: frontend/src/App.svelte
 
 - id: data-import-exceptions-are-two
-  statement: "上層が `data/` を直接 import してよいのは、`WavetablePlayer` のインスタンスと、ストアの永続化メソッド(`persist()` / `persistSnippets()`)の2つだけ"
-  timecode: "2026-07-25T11:44:48+09:00"
+  statement: 上層(`App.svelte`・`components/`・`render/`・`state.svelte.ts`)は、`data/` を直接 import する場合、`WavetablePlayer` とストアの永続化メソッドの2つに限る
+  checks:
+  - リポジトリのルートで `git grep -n "from '\$lib/data/" -- frontend/src/App.svelte frontend/src/lib/components frontend/src/lib/render frontend/src/lib/state.svelte.ts ':!*.test.ts' | grep -v -E 'App.svelte:.*WavetablePlayer|state.svelte.ts:.*(saveWorkingState|saveSnippets)'` を実行すると、出力が空になる
+  - 'リポジトリのルートで `grep -n -B1 -E ''saveWorkingState\(|saveSnippets\('' frontend/src/lib/state.svelte.ts | grep -v -E ''import|^--$'' | paste - - | grep -v -E ''persist(Snippets)?\(\): void''` を実行すると、出力が空になる'
+  timecode: '2026-07-25T11:44:48+09:00'
   granularity: choice
   grounds:
     references:
-      - ui-reaches-data-through-services
+    - ui-reaches-data-through-services
     implementation:
-      - commit: 213f7a9
-        shows: "ADR-0002 に記録した(ADR は削除済み。全文は履歴に残る)"
-      - file: "frontend/src/App.svelte"
-      - file: "frontend/src/lib/state.svelte.ts"
+    - commit: 213f7a9
+      shows: ADR-0002 に記録した(ADR は削除済み。全文は履歴に残る)
+    - file: frontend/src/App.svelte
+    - file: frontend/src/lib/state.svelte.ts
 
 - id: default-snippets-is-the-builtin-set
-  statement: "`DEFAULT_SNIPPETS` は同梱スニペットの一覧を指す"
-  timecode: "2026-08-02T22:21:42+09:00"
+  statement: '`DEFAULT_SNIPPETS` は、コードで名指すとき、同梱スニペットの一覧を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export const DEFAULT_SNIPPETS: Snippet[] = ['' frontend/src/lib/data/snippet-store.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-08-02T22:21:42+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: ce17402
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/data/snippet-store.ts"
-      - file: "frontend/src/lib/data/snippet-store.test.ts"
-      - file: "frontend/src/lib/services/snippet.ts"
+    - commit: ce17402
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/data/snippet-store.ts
+    - file: frontend/src/lib/data/snippet-store.test.ts
+    - file: frontend/src/lib/services/snippet.ts
 
 - id: deferred-features-go-to-unassigned
-  statement: "見送った機能は消さず、milestones の unassigned.md へ移す"
-  timecode: "2026-08-02T18:48:31+09:00"
+  statement: 開発者は、機能を見送るとき、その記述を消さず `docs/milestones/unassigned.md` に移す
+  checks:
+  - リポジトリのルートで `grep -n '^## ' docs/milestones/unassigned.md` を実行すると、出力が 1 行以上になる
+  timecode: '2026-08-02T18:48:31+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 05acf0e
-        shows: "unassigned.md が置かれた"
-      - commit: b7ddf71
-        shows: "見送った項目を unassigned.md に移した"
-      - commit: f121c02
-        shows: "更新通知の見送りも同じ形で移した(反復)"
-      - file: "docs/milestones/unassigned.md"
+    - commit: 05acf0e
+      shows: unassigned.md が置かれた
+    - commit: b7ddf71
+      shows: 見送った項目を unassigned.md に移した
+    - commit: f121c02
+      shows: 更新通知の見送りも同じ形で移した(反復)
+    - file: docs/milestones/unassigned.md
 
 - id: docs-en-root-ja-subdir
-  statement: "ドキュメントは日本語だけで `docs/` 直下に置き、英語版との二重管理は一時的にやめる。用語台帳 `ubiquitous.md` だけは英語正準のまま"
-  timecode: "2026-12-13T12:34:57+09:00"
+  statement: 開発ドキュメントは、`docs/` に置くとき、用語台帳 `ubiquitous.md` を除いて日本語だけで書く
+  checks:
+  - リポジトリのルートで `git ls-files docs/ja-JP` を実行すると、出力が空になる
+  - リポジトリのルートで `for f in $(git ls-files 'docs/*.md' | grep -v -E '^docs/(ubiquitous\.md|.*/)'); do perl -CSD -ne '$h=1 if /\p{Hiragana}/; END{exit !$h}' "$f" || echo "$f"; done` を実行すると、出力が空になる
+  - リポジトリのルートで `grep -n 'canonical language of the project' docs/ubiquitous.md` を実行すると、出力が 1 行になる
+  timecode: '2026-12-13T12:34:57+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 5bef7a5
-        shows: "日英が混ざったドキュメントが置かれた"
-      - commit: ad8bb40
-        shows: "英語を直下、日本語を ja-JP/ に分けた"
-      - commit: cd43ca3
-        shows: "issues.md も同じ形にし、以後変わっていない(収束)"
-      - commit: 51ecbd2
-        shows: "codifier を日本語で書くため、ja-JP/ の内容を docs/ 直下へ移し、英語版を削除した"
-      - file: "docs"
-  overturned:
-    - field: statement
-      text: "ドキュメントは英語版を直下、日本語版を `ja-JP/` に置く"
-      timecode: "2026-12-13T12:34:57+09:00"
-    - field: implementation
-      text: "file: docs/ja-JP"
-      timecode: "2026-12-13T12:34:57+09:00"
+    - commit: 5bef7a5
+      shows: 日英が混ざったドキュメントが置かれた
+    - commit: ad8bb40
+      shows: 英語を直下、日本語を ja-JP/ に分けた
+    - commit: cd43ca3
+      shows: issues.md も同じ形にし、以後変わっていない(収束)
+    - commit: 51ecbd2
+      shows: codifier を日本語で書くため、ja-JP/ の内容を docs/ 直下へ移し、英語版を削除した
+    - file: docs
 
 - id: downloadblob-saves-bytes
-  statement: "`downloadBlob` はバイト列をファイルとして保存させる処理を指す"
-  timecode: "2026-07-23T01:39:38+09:00"
+  statement: '`downloadBlob` は、コードで名指すとき、バイト列をファイルとして保存させる処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function downloadBlob(data: BlobPart, filename: string, mime: string): void {'' frontend/src/lib/data/file-io.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:39:38+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 2e8a1d4
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/data/file-io.ts"
-      - file: "frontend/src/lib/services/wavetable-export.ts"
+    - commit: 2e8a1d4
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/data/file-io.ts
+    - file: frontend/src/lib/services/wavetable-export.ts
 
 - id: downloadtext-saves-text
-  statement: "`downloadText` はテキストをファイルとして保存させる処理を指す"
-  timecode: "2026-07-23T01:39:38+09:00"
+  statement: '`downloadText` は、コードで名指すとき、テキストをファイルとして保存させる処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function downloadText(text: string, filename: string, mime = ''\''''application/json''\''''): void {'' frontend/src/lib/data/file-io.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:39:38+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 2e8a1d4
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/data/file-io.ts"
-      - file: "frontend/src/lib/services/preset.ts"
-      - file: "frontend/src/lib/services/snippet.ts"
+    - commit: 2e8a1d4
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/data/file-io.ts
+    - file: frontend/src/lib/services/preset.ts
+    - file: frontend/src/lib/services/snippet.ts
 
 - id: draggable-has-no-transition-all
-  statement: "dnd-kit がつかむ要素に `transition: all`(`transition: <時間>` の省略形を含む)を使わない"
-  timecode: "2026-07-28T21:43:27+09:00"
+  statement: dnd-kit がつかむ行 `.summary-row` は、transition を書くとき、`all` や時間だけの省略形を使わずプロパティを名指す
+  checks:
+  - リポジトリのルートで `awk '/^\.summary-row \{/,/^\}/' frontend/src/app.css | grep -n -E 'transition:\s*(all|[0-9.]+m?s)'` を実行すると、出力が空になる
+  timecode: '2026-07-28T21:43:27+09:00'
   granularity: choice
   grounds:
     references:
-      - chain-reorder-uses-dnd-kit
+    - chain-reorder-uses-dnd-kit
     implementation:
-      - commit: f5338d6
-        shows: "ADR-0005 に記録した(ADR は削除済み。全文は履歴に残る)"
-      - file: "frontend/src/app.css"
+    - commit: f5338d6
+      shows: ADR-0005 に記録した(ADR は削除済み。全文は履歴に残る)
+    - file: frontend/src/app.css
 
 - id: drawphase-draws-phase
-  statement: "`drawPhase` は位相を canvas に描く純関数を指す"
-  timecode: "2026-07-23T01:39:38+09:00"
+  statement: '`drawPhase` は、コードで名指すとき、位相を canvas に描く純関数を指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export function drawPhase(' frontend/src/lib/render/draw.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-23T01:39:38+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 2e8a1d4
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/render/draw.ts"
-      - file: "frontend/src/lib/components/PhaseView.svelte"
+    - commit: 2e8a1d4
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/render/draw.ts
+    - file: frontend/src/lib/components/PhaseView.svelte
 
 - id: drawspec-draws-spectrum
-  statement: "`drawSpec` はスペクトルを canvas に描く純関数を指す"
-  timecode: "2026-07-23T01:39:38+09:00"
+  statement: '`drawSpec` は、コードで名指すとき、スペクトルを canvas に描く純関数を指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export function drawSpec(' frontend/src/lib/render/draw.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-23T01:39:38+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 2e8a1d4
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/render/draw.ts"
-      - file: "frontend/src/lib/components/SpectrumView.svelte"
+    - commit: 2e8a1d4
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/render/draw.ts
+    - file: frontend/src/lib/components/SpectrumView.svelte
 
 - id: drawtable-draws-frames
-  statement: "`drawTable` は全フレームを canvas に描く純関数を指す"
-  timecode: "2026-07-23T01:39:38+09:00"
+  statement: '`drawTable` は、コードで名指すとき、全フレームを canvas に描く純関数を指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export function drawTable(' frontend/src/lib/render/draw.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-23T01:39:38+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 2e8a1d4
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/render/draw.ts"
-      - file: "frontend/src/lib/components/TableView.svelte"
+    - commit: 2e8a1d4
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/render/draw.ts
+    - file: frontend/src/lib/components/TableView.svelte
 
 - id: drawwave-draws-wave
-  statement: "`drawWave` は波形を canvas に描く純関数を指す"
-  timecode: "2026-07-23T01:39:38+09:00"
+  statement: '`drawWave` は、コードで名指すとき、波形を canvas に描く純関数を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function drawWave(c: HTMLCanvasElement, buf: Float32Array | undefined): string {'' frontend/src/lib/render/draw.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:39:38+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 2e8a1d4
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/render/draw.ts"
-      - file: "frontend/src/lib/components/WaveView.svelte"
+    - commit: 2e8a1d4
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/render/draw.ts
+    - file: frontend/src/lib/components/WaveView.svelte
 
 - id: e2e-locates-by-data-testid
-  statement: "E2E テストは要素を `data-testid` で掴む"
-  timecode: "2026-08-02T17:50:41+09:00"
+  statement: E2E テストは、要素を掴むとき、表示テキストではなく `data-testid` を使う
+  checks:
+  - リポジトリのルートで `git grep -n 'getByTestId' -- frontend/e2e` を実行すると、出力が 1 行以上になる
+  - リポジトリのルートで `git grep -n 'getByText' -- frontend/e2e` を実行すると、出力が空になる
+  timecode: '2026-08-02T17:50:41+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: b16c7fb
-        shows: "Playwright の導入と同時に data-testid が入った"
-      - commit: c68620e
-        shows: "欠けていた要素に同じ属性を足した(反復)"
-      - file: "frontend/src/App.svelte"
+    - commit: b16c7fb
+      shows: Playwright の導入と同時に data-testid が入った
+    - commit: c68620e
+      shows: 欠けていた要素に同じ属性を足した(反復)
+    - file: frontend/src/App.svelte
 
 - id: e2e-runs-against-preview
-  statement: "E2E は dev ではなく build + preview に対して回す"
-  timecode: "2026-07-30T21:55:03+09:00"
+  statement: Playwright は、E2E を回すとき、dev サーバーではなく build + preview に対して回す
+  checks:
+  - 'リポジトリのルートで `grep -n ''command: `pnpm build && pnpm preview'' frontend/playwright.config.ts` を実行すると、出力が 1 行になる'
+  - リポジトリのルートで `grep -n 'pnpm dev' frontend/playwright.config.ts` を実行すると、出力が空になる
+  timecode: '2026-07-30T21:55:03+09:00'
   granularity: choice
   grounds:
     references:
-      - test-runner-split
+    - test-runner-split
     implementation:
-      - commit: b16c7fb
-        shows: "ADR-0006 に記録した(ADR は削除済み。全文は履歴に残る)"
-      - file: "frontend/playwright.config.ts"
+    - commit: b16c7fb
+      shows: ADR-0006 に記録した(ADR は削除済み。全文は履歴に残る)
+    - file: frontend/playwright.config.ts
 
 - id: editor-is-the-formula-editor
-  statement: "`Editor` は式を整形表示で編集するエディタを指す"
-  timecode: "2026-07-23T01:39:38+09:00"
+  statement: '`Editor` は、コードで名指すとき、式を整形表示で編集するエディタを指す'
+  checks:
+  - リポジトリのルートで `git ls-files frontend/src/lib/components/Editor.svelte` を実行すると、出力が 1 行になる
+  timecode: '2026-07-23T01:39:38+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 2e8a1d4
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/components/Editor.svelte"
-      - file: "frontend/src/lib/components/ChainRow.svelte"
-      - file: "frontend/src/lib/components/SignalCard.svelte"
+    - commit: 2e8a1d4
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/components/Editor.svelte
+    - file: frontend/src/lib/components/ChainRow.svelte
+    - file: frontend/src/lib/components/SignalCard.svelte
 
 - id: editor-opens-in-selected-row
-  statement: "式の編集は選んだ行で開く Editor 1つが受け持ち、別の行内入力部品を置かない"
-  timecode: "2026-07-26T03:10:06+09:00"
+  statement: 式の編集面は、行を開いたとき、その行の中の `Editor` 1つが受け持ち、別の行内入力部品を置かない
+  checks:
+  - リポジトリのルートで `git grep -c '<Editor' -- frontend/src/lib/components/SignalCard.svelte frontend/src/lib/components/ChainRow.svelte` を実行すると、出力が 2 になる
+  - リポジトリのルートで `git grep -l '<textarea' -- frontend/src/lib/components | grep -v 'Editor.svelte$'` を実行すると、出力が空になる
+  timecode: '2026-07-26T03:10:06+09:00'
   granularity: convention
   rationale:
-    - "行の開閉の規則(別の行を開くまで閉じない・クリックで開く)が、行そのものを編集面にするこの決定の上に立っている"
+  - 行の開閉の規則(別の行を開くまで閉じない・クリックで開く)が、行そのものを編集面にするこの決定の上に立っている
   grounds:
     implementation:
-      - commit: 2e8a1d4
-        shows: "Editor が独立した面として入った"
-      - commit: f683a12
-        shows: "行内入力の SummaryInput を足した"
-      - commit: ca7fb6f
-        shows: "SummaryInput を消し、Editor を選んだ行で開く形に統合した(収束)"
-      - file: "frontend/src/lib/components/Editor.svelte"
+    - commit: 2e8a1d4
+      shows: Editor が独立した面として入った
+    - commit: f683a12
+      shows: 行内入力の SummaryInput を足した
+    - commit: ca7fb6f
+      shows: SummaryInput を消し、Editor を選んだ行で開く形に統合した(収束)
+    - file: frontend/src/lib/components/Editor.svelte
 
 - id: editor-text-reseeded-from-outside
-  statement: "整形した表示テキストはコンポーネントが持ち、行の外で式が変わったときと開閉時だけ作り直す"
-  timecode: "2026-07-26T02:58:12+09:00"
+  statement: '`Editor` は、整形した表示テキストを持つとき、それをコンポーネントの中の状態として持ち、開閉の状態を覚えておく'
+  checks:
+  - リポジトリのルートで `grep -n 'let text = \$state(' frontend/src/lib/components/Editor.svelte` を実行すると、出力が 1 行になる
+  - リポジトリのルートで `grep -n 'openShape' frontend/src/lib/components/Editor.svelte` を実行すると、出力が 2 行以上になる
+  timecode: '2026-07-26T02:58:12+09:00'
   granularity: choice
   grounds:
     references:
-      - editor-is-the-formula-editor
+    - editor-is-the-formula-editor
     implementation:
-      - commit: c1a0dbe
-        shows: "ADR-0003 に記録した(ADR は削除済み。全文は履歴に残る)"
-      - file: "frontend/src/lib/components/Editor.svelte"
+    - commit: c1a0dbe
+      shows: ADR-0003 に記録した(ADR は削除済み。全文は履歴に残る)
+    - file: frontend/src/lib/components/Editor.svelte
 
 - id: edittarget-is-open-row
-  statement: "`EditTarget` はエディタで開いている対象(Base / 段 / なし)を指す"
-  timecode: "2026-07-23T01:39:38+09:00"
+  statement: '`EditTarget` は、コードで名指すとき、エディタで開いている対象(Base / 段 / なし)を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export type EditTarget = { kind: ''\''''base''\'''' } | { kind: ''\''''stage''\''''; i: number } | { kind: ''\''''none''\'''' }'' frontend/src/lib/types/index.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:39:38+09:00'
   granularity: convention
   rationale:
-    - "常に1行が開く規則と、つかんだ行を閉じる none の状態が、どちらもこの型で表されている"
+  - 常に1行が開く規則と、つかんだ行を閉じる none の状態が、どちらもこの型で表されている
   grounds:
     implementation:
-      - commit: 2e8a1d4
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/types/index.ts"
-      - file: "frontend/src/lib/state.svelte.ts"
+    - commit: 2e8a1d4
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/types/index.ts
+    - file: frontend/src/lib/state.svelte.ts
 
 - id: encodepng-encodes-png
-  statement: "`encodePng` は画素列を PNG の Blob にする処理を指す"
-  timecode: "2026-07-25T11:54:51+09:00"
+  statement: '`encodePng` は、コードで名指すとき、画素列を PNG の Blob にする処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function encodePng(pixels: PngPixels): Promise<Blob | null> {'' frontend/src/lib/data/png.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-25T11:54:51+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 1deab85
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/data/png.ts"
-      - file: "frontend/src/lib/services/wavetable-export.ts"
+    - commit: 1deab85
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/data/png.ts
+    - file: frontend/src/lib/services/wavetable-export.ts
 
 - id: encodepresettohash-makes-link
-  statement: "`encodePresetToHash` はPreset を URL ハッシュに符号化する処理を指す"
-  timecode: "2026-07-23T01:19:23+09:00"
+  statement: '`encodePresetToHash` は、コードで名指すとき、Preset を URL ハッシュに符号化する処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function encodePresetToHash(preset: Preset): string {'' frontend/src/lib/data/share-link.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:19:23+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 65999e8
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/data/share-link.ts"
-      - file: "frontend/src/lib/data/preset.test.ts"
-      - file: "frontend/src/lib/services/preset.ts"
+    - commit: 65999e8
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/data/share-link.ts
+    - file: frontend/src/lib/data/preset.test.ts
+    - file: frontend/src/lib/services/preset.ts
 
 - id: export-btns-is-export-group-class
-  statement: "`.export-btns` は Export のボタン2つを並べる枠を指す"
-  timecode: "2026-12-09T18:50:05+09:00"
+  statement: '`.export-btns` は、コードで名指すとき、 Export のボタン2つを並べる枠を指す'
+  checks:
+  - リポジトリのルートで `git grep -n -P '\.export-btns(?![\w-])[^;]*\{\s*$' -- frontend/src/app.css` を実行すると、出力が 1 行以上になる
+  timecode: '2026-12-09T18:50:05+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 89dcba9
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/app.css"
-      - file: "frontend/src/App.svelte"
+    - commit: 89dcba9
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/app.css
+    - file: frontend/src/App.svelte
 
 - id: export-extension-has-no-border
-  statement: "Export ボタンの拡張子の札は枠を持たず、等幅の文字だけで示す"
-  timecode: "2026-12-10T14:10:32+09:00"
+  statement: Export ボタンの拡張子の札(`.export-btns .ext`)は、表示されるとき、枠を持たず等幅の文字で示す
+  checks:
+  - 'リポジトリのルートで `awk ''/^\.export-btns \.ext \{/,/^\}/'' frontend/src/app.css | grep -c -E ''font-family: var\(--mono\)''; awk ''/^\.export-btns \.ext \{/,/^\}/'' frontend/src/app.css | grep -n border` を実行すると、出力が 1 になる'
+  timecode: '2026-12-10T14:10:32+09:00'
   granularity: choice
   grounds:
     references:
-      - ext-is-extension-tag-class
+    - ext-is-extension-tag-class
     implementation:
-      - commit: 89dcba9
-        shows: "拡張子の札を枠付きで入れた"
-      - commit: fab4e7f
-        shows: "ボタンの中にボタンがあるように見えるため枠を外した(差し戻し)"
-      - file: "frontend/src/app.css"
+    - commit: 89dcba9
+      shows: 拡張子の札を枠付きで入れた
+    - commit: fab4e7f
+      shows: ボタンの中にボタンがあるように見えるため枠を外した(差し戻し)
+    - file: frontend/src/app.css
 
 - id: export-png-name-is-png-button
-  statement: "アクセシブルネーム `Export .png` は PNG を書き出すボタンを指す"
-  timecode: "2026-12-09T18:50:05+09:00"
+  statement: アクセシブルネーム `Export .png` は、E2E や支援技術が名指すとき、PNG を書き出すボタンを指す
+  checks:
+  - リポジトリのルートで `grep -n 'data-testid="export-png" aria-label="Export .png"' frontend/src/App.svelte` を実行すると、出力が 1 行になる
+  timecode: '2026-12-09T18:50:05+09:00'
   granularity: choice
   grounds:
     references:
-      - exportwavetablepng-saves-png
+    - exportwavetablepng-saves-png
     implementation:
-      - commit: ac32b52
-        shows: "定義したファイルの外(e2e/export.spec.ts)から初めて名指しされた"
-      - file: "frontend/src/App.svelte"
-      - file: "frontend/e2e/export.spec.ts"
+    - commit: ac32b52
+      shows: 定義したファイルの外(e2e/export.spec.ts)から初めて名指しされた
+    - file: frontend/src/App.svelte
+    - file: frontend/e2e/export.spec.ts
 
 - id: export-wav-name-is-wav-button
-  statement: "アクセシブルネーム `Export .wav` は WAV を書き出すボタンを指す"
-  timecode: "2026-12-09T18:50:05+09:00"
+  statement: アクセシブルネーム `Export .wav` は、E2E や支援技術が名指すとき、WAV を書き出すボタンを指す
+  checks:
+  - リポジトリのルートで `grep -n 'data-testid="export-wav" aria-label="Export .wav"' frontend/src/App.svelte` を実行すると、出力が 1 行になる
+  timecode: '2026-12-09T18:50:05+09:00'
   granularity: choice
   grounds:
     references:
-      - exportwavetablewav-saves-wav
+    - exportwavetablewav-saves-wav
     implementation:
-      - commit: ac32b52
-        shows: "定義したファイルの外(e2e/export.spec.ts)から初めて名指しされた"
-      - file: "frontend/src/App.svelte"
-      - file: "frontend/e2e/export.spec.ts"
+    - commit: ac32b52
+      shows: 定義したファイルの外(e2e/export.spec.ts)から初めて名指しされた
+    - file: frontend/src/App.svelte
+    - file: frontend/e2e/export.spec.ts
 
 - id: exportsnippets-saves-file
-  statement: "`exportSnippets` はスニペットをファイルとして保存させる処理を指す"
-  timecode: "2026-07-25T11:54:51+09:00"
+  statement: '`exportSnippets` は、コードで名指すとき、スニペットをファイルとして保存させる処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function exportSnippets(snippets: Snippet[]): void {'' frontend/src/lib/services/snippet.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-25T11:54:51+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 1deab85
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/services/snippet.ts"
-      - file: "frontend/src/lib/components/SnippetModal.svelte"
+    - commit: 1deab85
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/services/snippet.ts
+    - file: frontend/src/lib/components/SnippetModal.svelte
 
 - id: exportsnippetsjson-serializes-snippets
-  statement: "`exportSnippetsJson` はスニペットを書き出し用 JSON にする処理を指す"
-  timecode: "2026-07-23T01:19:23+09:00"
+  statement: '`exportSnippetsJson` は、コードで名指すとき、スニペットを書き出し用 JSON にする処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function exportSnippetsJson(snippets: Snippet[]): string {'' frontend/src/lib/data/snippet-store.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:19:23+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 65999e8
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/data/snippet-store.ts"
-      - file: "frontend/src/lib/data/snippet-store.test.ts"
-      - file: "frontend/src/lib/services/snippet.ts"
+    - commit: 65999e8
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/data/snippet-store.ts
+    - file: frontend/src/lib/data/snippet-store.test.ts
+    - file: frontend/src/lib/services/snippet.ts
 
 - id: exportwavetablepng-saves-png
-  statement: "`exportWavetablePng` はWavetable を PNG として保存させる処理を指す"
-  timecode: "2026-07-25T11:54:51+09:00"
+  statement: '`exportWavetablePng` は、コードで名指すとき、Wavetable を PNG として保存させる処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export async function exportWavetablePng(table: Frame[]): Promise<void> {'' frontend/src/lib/services/wavetable-export.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-25T11:54:51+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 1deab85
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/services/wavetable-export.ts"
-      - file: "frontend/src/App.svelte"
+    - commit: 1deab85
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/services/wavetable-export.ts
+    - file: frontend/src/App.svelte
 
 - id: exportwavetablewav-saves-wav
-  statement: "`exportWavetableWav` はWavetable を WAV として保存させる処理を指す"
-  timecode: "2026-07-25T11:54:51+09:00"
+  statement: '`exportWavetableWav` は、コードで名指すとき、Wavetable を WAV として保存させる処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function exportWavetableWav(table: Frame[]): void {'' frontend/src/lib/services/wavetable-export.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-25T11:54:51+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 1deab85
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/services/wavetable-export.ts"
-      - file: "frontend/src/App.svelte"
+    - commit: 1deab85
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/services/wavetable-export.ts
+    - file: frontend/src/App.svelte
 
 - id: ext-is-extension-tag-class
-  statement: "`.ext` は Export ボタンの拡張子の札を指す"
-  timecode: "2026-12-09T18:50:05+09:00"
+  statement: '`.ext` は、コードで名指すとき、 Export ボタンの拡張子の札を指す'
+  checks:
+  - リポジトリのルートで `git grep -n -P '\.ext(?![\w-])[^;]*\{\s*$' -- frontend/src/app.css` を実行すると、出力が 1 行以上になる
+  timecode: '2026-12-09T18:50:05+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 89dcba9
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/app.css"
-      - file: "frontend/src/App.svelte"
+    - commit: 89dcba9
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/app.css
+    - file: frontend/src/App.svelte
 
 - id: fft-transforms-in-place
-  statement: "`fft` はその場で行う FFT / 逆 FFTを指す"
-  timecode: "2026-07-22T15:58:20+09:00"
+  statement: '`fft` は、コードで名指すとき、その場で行う FFT / 逆 FFTを指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function fft(re: Float32Array, im: Float32Array, inv: boolean): void {'' frontend/src/lib/logic/dsp/fft.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-22T15:58:20+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 385ce3f
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/dsp/fft.ts"
-      - file: "frontend/src/lib/logic/dsp/generate.ts"
+    - commit: 385ce3f
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/dsp/fft.ts
+    - file: frontend/src/lib/logic/dsp/generate.ts
 
 - id: findmatchparen-finds-pair
-  statement: "`findMatchParen` は対応する括弧の位置を探す処理を指す"
-  timecode: "2026-07-23T01:32:04+09:00"
+  statement: '`findMatchParen` は、コードで名指すとき、対応する括弧の位置を探す処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function findMatchParen(v: string, idx: number): number {'' frontend/src/lib/logic/format.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:32:04+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 7ce4c38
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/format.ts"
-      - file: "frontend/src/lib/components/Editor.svelte"
-      - file: "frontend/src/lib/logic/format.test.ts"
+    - commit: 7ce4c38
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/format.ts
+    - file: frontend/src/lib/components/Editor.svelte
+    - file: frontend/src/lib/logic/format.test.ts
 
 - id: fn-arity-lists-arity
-  statement: "`FN_ARITY` は関数ごとの引数の数を指す"
-  timecode: "2026-07-22T15:58:20+09:00"
+  statement: '`FN_ARITY` は、コードで名指すとき、関数ごとの引数の数を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export const FN_ARITY: Record<string, number> = Object.fromEntries('' frontend/src/lib/logic/formula/language.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-22T15:58:20+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 385ce3f
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/formula/language.ts"
-      - file: "frontend/src/lib/logic/formula/parser.ts"
+    - commit: 385ce3f
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/formula/language.ts
+    - file: frontend/src/lib/logic/formula/parser.ts
 
 - id: fn-table-lists-functions
-  statement: "`FN_TABLE` は式で使える関数の一覧(実装・引数・説明)を指す"
-  timecode: "2026-07-23T01:19:23+09:00"
+  statement: '`FN_TABLE` は、コードで名指すとき、式で使える関数の一覧(実装・引数・説明)を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export const FN_TABLE: FnEntry[] = ['' frontend/src/lib/logic/formula/language.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:19:23+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 65999e8
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/formula/language.ts"
-      - file: "frontend/src/lib/logic/completion.ts"
-      - file: "frontend/src/lib/logic/format.ts"
+    - commit: 65999e8
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/formula/language.ts
+    - file: frontend/src/lib/logic/completion.ts
+    - file: frontend/src/lib/logic/format.ts
 
 - id: formatformula-pretty-prints
-  statement: "`formatFormula` は式を複数行に整形する処理を指す"
-  timecode: "2026-07-23T01:32:04+09:00"
+  statement: '`formatFormula` は、コードで名指すとき、式を複数行に整形する処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function formatFormula(src: string): string {'' frontend/src/lib/logic/format.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:32:04+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 7ce4c38
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/format.ts"
-      - file: "frontend/src/lib/components/Editor.svelte"
-      - file: "frontend/src/lib/logic/format.test.ts"
+    - commit: 7ce4c38
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/format.ts
+    - file: frontend/src/lib/components/Editor.svelte
+    - file: frontend/src/lib/logic/format.test.ts
 
 - id: formula-compiles-from-checked-ast
-  statement: "式は parse 済みの AST から関数本体を組み、`new Function` に生の入力を渡さない"
-  timecode: "2026-07-27T18:43:41+09:00"
+  statement: '`compile` は、式を関数にするとき、parse 済みの AST から組んだ本体だけを `new Function` に渡す'
+  checks:
+  - リポジトリのルートで `git grep -n 'new Function' -- frontend/src ':!*.test.ts'` を実行すると、出力が 1 行になる
+  - リポジトリのルートで `awk '/export function compile/,/^}/' frontend/src/lib/logic/formula/parser.ts | grep -n -E 'parse\(|new Function'` を実行すると、出力が 2 行以上になる
+  timecode: '2026-07-27T18:43:41+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 385ce3f
-        shows: "parse から gen を経て new Function に渡す形で入った"
-      - commit: ad7c5a1
-        shows: "許可する変数の集合が空間ごとに変わっても経路は同じ(静止)"
-      - file: "frontend/src/lib/logic/formula/parser.ts"
+    - commit: 385ce3f
+      shows: parse から gen を経て new Function に渡す形で入った
+    - commit: ad7c5a1
+      shows: 許可する変数の集合が空間ごとに変わっても経路は同じ(静止)
+    - file: frontend/src/lib/logic/formula/parser.ts
 
 - id: formula-space-derived-not-declared
-  statement: "変数空間は式のテキストから導出し、ユーザーに段の種類を宣言させない"
-  timecode: "2026-07-27T18:32:44+09:00"
+  statement: UI は、段を足すとき、変数空間を渡さず、空間を式のテキストから `getFormulaSpace` で導出する
+  checks:
+  - リポジトリのルートで `git grep -n -E 'export function getFormulaSpace\(' -- frontend/src/lib/logic/formula` を実行すると、出力が 1 行になる
+  - リポジトリのルートで `git grep -n 'addStage(' -- frontend/src/lib/components | grep -v 'addStage()'` を実行すると、出力が空になる
+  timecode: '2026-07-27T18:32:44+09:00'
   granularity: convention
   rationale:
-    - "段の型の保存とスニペットの分類が、空間を式から読むというこの前提を受けて決まっている"
+  - 段の型の保存とスニペットの分類が、空間を式から読むというこの前提を受けて決まっている
   grounds:
     references:
-      - getformulaspace-derives-space
+    - getformulaspace-derives-space
     implementation:
-      - commit: b19791f
-        shows: "ADR-0004 に記録した(ADR は削除済み。全文は履歴に残る)"
-      - file: "frontend/src/lib/logic/formula"
+    - commit: b19791f
+      shows: ADR-0004 に記録した(ADR は削除済み。全文は履歴に残る)
+    - file: frontend/src/lib/logic/formula
+
+- id: formula-store-key-names-working-state
+  statement: '`FORMULA_STORE_KEY` は、コードで名指すとき、作業状態を保存する localStorage のキー(`formulaLab.formulas.v2`)を指す'
+  checks:
+  - リポジトリのルートで `grep -n -F "export const FORMULA_STORE_KEY = 'formulaLab.formulas.v2'" frontend/src/lib/data/preset.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-30T21:55:03+09:00'
+  granularity: choice
+  grounds:
+    implementation:
+    - commit: b16c7fb
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/data/preset.ts
+    - file: frontend/e2e/import-reload.spec.ts
 
 - id: formulaspace-is-variable-space
-  statement: "`FormulaSpace` は式の変数空間(wave / spectrum / phase)を指す"
-  timecode: "2026-07-27T18:43:41+09:00"
+  statement: '`FormulaSpace` は、コードで名指すとき、式の変数空間(wave / spectrum / phase)を指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export type FormulaSpace = '\''wave'\'' | '\''spectrum'\'' | '\''phase'\''' frontend/src/lib/types/index.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-27T18:43:41+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: ad7c5a1
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/types/index.ts"
-      - file: "frontend/src/lib/components/ChainRow.svelte"
-      - file: "frontend/src/lib/components/Editor.svelte"
-      - file: "frontend/src/lib/logic/dsp/generate.ts"
-      - file: "frontend/src/lib/logic/format.ts"
-      - file: "frontend/src/lib/logic/formula/language.ts"
-      - file: "frontend/src/lib/logic/formula/parser.test.ts"
-      - file: "frontend/src/lib/logic/formula/parser.ts"
-      - file: "frontend/src/lib/state.svelte.ts"
+    - commit: ad7c5a1
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/types/index.ts
+    - file: frontend/src/lib/components/ChainRow.svelte
+    - file: frontend/src/lib/components/Editor.svelte
+    - file: frontend/src/lib/logic/dsp/generate.ts
+    - file: frontend/src/lib/logic/format.ts
+    - file: frontend/src/lib/logic/formula/language.ts
+    - file: frontend/src/lib/logic/formula/parser.test.ts
+    - file: frontend/src/lib/logic/formula/parser.ts
+    - file: frontend/src/lib/state.svelte.ts
 
 - id: frame-is-one-cycle
-  statement: "`Frame` は1フレーム分のサンプル列を指す"
-  timecode: "2026-07-23T01:20:52+09:00"
+  statement: '`Frame` は、コードで名指すとき、1フレーム分のサンプル列を指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export type Frame = Float32Array' frontend/src/lib/types/index.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-23T01:20:52+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: f79434b
-        shows: "定義したファイルの外から初めて名指しされた。併存: 同じ概念が `Float32Array` の直書きでも綴られている(generate.ts / draw.ts / playback.ts / fft.ts / wavetable-processor.ts)"
-      - file: "frontend/src/lib/types/index.ts"
-      - file: "frontend/src/App.svelte"
-      - file: "frontend/src/lib/data/player.svelte.ts"
-      - file: "frontend/src/lib/data/wavetable-processor.ts"
-      - file: "frontend/src/lib/logic/dsp/playback.test.ts"
-      - file: "frontend/src/lib/logic/dsp/playback.ts"
-      - file: "frontend/src/lib/logic/serum-export.test.ts"
-      - file: "frontend/src/lib/logic/serum-export.ts"
-      - file: "frontend/src/lib/services/wavetable-export.ts"
+    - commit: f79434b
+      shows: '定義したファイルの外から初めて名指しされた。併存: 同じ概念が `Float32Array` の直書きでも綴られている(generate.ts / draw.ts / playback.ts / fft.ts / wavetable-processor.ts)'
+    - file: frontend/src/lib/types/index.ts
+    - file: frontend/src/App.svelte
+    - file: frontend/src/lib/data/player.svelte.ts
+    - file: frontend/src/lib/data/wavetable-processor.ts
+    - file: frontend/src/lib/logic/dsp/playback.test.ts
+    - file: frontend/src/lib/logic/dsp/playback.ts
+    - file: frontend/src/lib/logic/serum-export.test.ts
+    - file: frontend/src/lib/logic/serum-export.ts
+    - file: frontend/src/lib/services/wavetable-export.ts
 
 - id: funcs-maps-scalar-functions
-  statement: "`FUNCS` はスカラー関数名から実装への対応を指す"
-  timecode: "2026-07-22T15:58:20+09:00"
+  statement: '`FUNCS` は、コードで名指すとき、スカラー関数名から実装への対応を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export const FUNCS: Record<string, string> = Object.fromEntries('' frontend/src/lib/logic/formula/language.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-22T15:58:20+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 385ce3f
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/formula/language.ts"
-      - file: "frontend/src/lib/logic/formula/parser.ts"
+    - commit: 385ce3f
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/formula/language.ts
+    - file: frontend/src/lib/logic/formula/parser.ts
 
 - id: generate-builds-wavetable
-  statement: "`generate` はBase 式と Chain から Wavetable を生成する純関数を指す"
-  timecode: "2026-07-22T15:58:20+09:00"
+  statement: '`generate` は、コードで名指すとき、Base 式と Chain から Wavetable を生成する純関数を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function generate(src: string, chain: Stage[], opts: GenerateOptions): Wavetable {'' frontend/src/lib/logic/dsp/generate.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-22T15:58:20+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 385ce3f
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/dsp/generate.ts"
-      - file: "frontend/src/lib/logic/dsp/generate.parity.test.ts"
-      - file: "frontend/src/lib/logic/dsp/generate.test.ts"
-      - file: "frontend/src/lib/state.svelte.ts"
+    - commit: 385ce3f
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/dsp/generate.ts
+    - file: frontend/src/lib/logic/dsp/generate.parity.test.ts
+    - file: frontend/src/lib/logic/dsp/generate.test.ts
+    - file: frontend/src/lib/state.svelte.ts
 
 - id: generate-stays-synchronous
-  statement: "`generate()` は Web Worker に移さず、メインスレッドで同期に呼ぶ"
-  timecode: "2026-07-25T11:44:48+09:00"
+  statement: ストアは、Wavetable を作るとき、`generate()` を Web Worker に移さずメインスレッドで同期に呼ぶ
+  checks:
+  - リポジトリのルートで `grep -n 'generate(' frontend/src/lib/state.svelte.ts | grep -v await` を実行すると、出力が 1 行以上になる
+  - リポジトリのルートで `git grep -n -E 'new Worker|\?worker' -- frontend/src` を実行すると、出力が空になる
+  timecode: '2026-07-25T11:44:48+09:00'
   granularity: choice
   grounds:
     references:
-      - generate-builds-wavetable
+    - generate-builds-wavetable
     implementation:
-      - commit: 213f7a9
-        shows: "ADR-0001 に記録した(ADR は削除済み。全文は履歴に残る)"
-      - file: "frontend/src/lib/state.svelte.ts"
+    - commit: 213f7a9
+      shows: ADR-0001 に記録した(ADR は削除済み。全文は履歴に残る)
+    - file: frontend/src/lib/state.svelte.ts
 
 - id: getformulaspace-derives-space
-  statement: "`getFormulaSpace` は式のテキストから変数空間を導出する処理を指す"
-  timecode: "2026-07-27T18:34:21+09:00"
+  statement: '`getFormulaSpace` は、コードで名指すとき、式のテキストから変数空間を導出する処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function getFormulaSpace(src: string): FormulaSpace | null {'' frontend/src/lib/logic/formula/language.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-27T18:34:21+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: f7c2489
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/formula/language.ts"
-      - file: "frontend/src/lib/data/snippet-store.test.ts"
-      - file: "frontend/src/lib/logic/dsp/generate.ts"
-      - file: "frontend/src/lib/logic/formula/parser.test.ts"
-      - file: "frontend/src/lib/state.svelte.ts"
+    - commit: f7c2489
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/formula/language.ts
+    - file: frontend/src/lib/data/snippet-store.test.ts
+    - file: frontend/src/lib/logic/dsp/generate.ts
+    - file: frontend/src/lib/logic/formula/parser.test.ts
+    - file: frontend/src/lib/state.svelte.ts
 
 - id: highlightcode-highlights-formula
-  statement: "`highlightCode` は式を意味に沿ってハイライトする処理を指す"
-  timecode: "2026-07-23T01:32:04+09:00"
+  statement: '`highlightCode` は、コードで名指すとき、式を意味に沿ってハイライトする処理を指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export function highlightCode(' frontend/src/lib/logic/format.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-23T01:32:04+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 7ce4c38
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/format.ts"
-      - file: "frontend/src/lib/components/Editor.svelte"
-      - file: "frontend/src/lib/logic/format.test.ts"
+    - commit: 7ce4c38
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/format.ts
+    - file: frontend/src/lib/components/Editor.svelte
+    - file: frontend/src/lib/logic/format.test.ts
 
 - id: hueof-maps-pitch-class
-  statement: "`hueOf` はピッチクラスを色相に写す処理を指す"
-  timecode: "2026-07-23T01:39:38+09:00"
+  statement: '`hueOf` は、コードで名指すとき、ピッチクラスを色相に写す処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function hueOf(pc: number): number {'' frontend/src/lib/logic/dsp/chroma.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:39:38+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 2e8a1d4
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/dsp/chroma.ts"
-      - file: "frontend/src/lib/components/Legend.svelte"
-      - file: "frontend/src/lib/render/draw.ts"
+    - commit: 2e8a1d4
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/dsp/chroma.ts
+    - file: frontend/src/lib/components/Legend.svelte
+    - file: frontend/src/lib/render/draw.ts
 
 - id: icon-buttons-carry-one-word-title
-  statement: "アイコンだけのボタンは、1語の `title` で名前を持たせる"
-  timecode: "2026-12-09T18:50:05+09:00"
+  statement: ボタンは、`title` を付ける場合、1語の名前を書く
+  checks:
+  - リポジトリのルートで `git grep -h -o -P 'title="[^"{]*"' -- frontend/src | grep ' '` を実行すると、出力が空になる
+  - リポジトリのルートで `git grep -h -o -P "title=\{[^}]*\}" -- frontend/src | grep -o -E "'[^']*'" | grep ' '` を実行すると、出力が空になる
+  timecode: '2026-12-09T18:50:05+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 89dcba9
-        shows: "Play / Stop と Export をアイコン化し、Save / Load / Share / Reseed と同じく1語の title を付けた(反復)"
-      - file: "frontend/src/App.svelte"
+    - commit: 89dcba9
+      shows: Play / Stop と Export をアイコン化し、Save / Load / Share / Reseed と同じく1語の title を付けた(反復)
+    - file: frontend/src/App.svelte
 
 - id: importresult-reports-import
-  statement: "`ImportResult` はスニペット取り込みの結果(件数と中身)を指す"
-  timecode: "2026-07-25T11:54:51+09:00"
+  statement: '`ImportResult` は、コードで名指すとき、スニペット取り込みの結果(件数と中身)を指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export interface ImportResult {' frontend/src/lib/data/snippet-store.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-25T11:54:51+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 1deab85
-        shows: "定義したファイルの外から初めて名指しされた。併存: 同じ `ImportResult` が `$lib/data/snippet-store` と `$lib/services/snippet`(再 export)の2経路で名指しされている"
-      - file: "frontend/src/lib/data/snippet-store.ts"
-      - file: "frontend/src/lib/components/SnippetModal.svelte"
-      - file: "frontend/src/lib/services/snippet.ts"
+    - commit: 1deab85
+      shows: '定義したファイルの外から初めて名指しされた。併存: 同じ `ImportResult` が `$lib/data/snippet-store` と `$lib/services/snippet`(再 export)の2経路で名指しされている'
+    - file: frontend/src/lib/data/snippet-store.ts
+    - file: frontend/src/lib/components/SnippetModal.svelte
+    - file: frontend/src/lib/services/snippet.ts
 
 - id: importsnippets-merges-snippets
-  statement: "`importSnippets` は取り込んだ JSON を既存スニペットに統合する処理を指す"
-  timecode: "2026-07-23T01:19:23+09:00"
+  statement: '`importSnippets` は、コードで名指すとき、取り込んだ JSON を既存スニペットに統合する処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function importSnippets(text: string, current: Snippet[]): ImportResult {'' frontend/src/lib/data/snippet-store.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:19:23+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 65999e8
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/data/snippet-store.ts"
-      - file: "frontend/src/lib/data/snippet-store.test.ts"
-      - file: "frontend/src/lib/services/snippet.ts"
+    - commit: 65999e8
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/data/snippet-store.ts
+    - file: frontend/src/lib/data/snippet-store.test.ts
+    - file: frontend/src/lib/services/snippet.ts
 
 - id: importsnippetsfromfile-reads-file
-  statement: "`importSnippetsFromFile` はファイルからスニペットを取り込む処理を指す"
-  timecode: "2026-07-25T11:54:51+09:00"
+  statement: '`importSnippetsFromFile` は、コードで名指すとき、ファイルからスニペットを取り込む処理を指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export async function importSnippetsFromFile(' frontend/src/lib/services/snippet.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-25T11:54:51+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 1deab85
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/services/snippet.ts"
-      - file: "frontend/src/lib/components/SnippetModal.svelte"
+    - commit: 1deab85
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/services/snippet.ts
+    - file: frontend/src/lib/components/SnippetModal.svelte
 
 - id: in-shares-neutral-colour
-  statement: "`in` は段の空間で色を変えず、`y` `z` と同じ中立の色で示す"
-  timecode: "2026-07-27T18:32:44+09:00"
+  statement: ハイライトは、`in` を色付けするとき、段の空間の色を使わない
+  checks:
+  - 'リポジトリのルートで `grep -c -E "^  (y|z|in): ''tk-shared''," frontend/src/lib/logic/format.ts` を実行すると、出力が 3 になる'
+  timecode: '2026-07-27T18:32:44+09:00'
   granularity: choice
   grounds:
     references:
-      - highlightcode-highlights-formula
+    - highlightcode-highlights-formula
     implementation:
-      - commit: b19791f
-        shows: "ADR-0004 に記録した(ADR は削除済み。全文は履歴に残る)"
-      - file: "frontend/src/lib/logic/formula"
+    - commit: b19791f
+      shows: ADR-0004 に記録した(ADR は削除済み。全文は履歴に残る)
+    - file: frontend/src/lib/logic/formula
 
 - id: ischordtone-tests-chord
-  statement: "`isChordTone` はピッチクラスが有効な和音構成音かを判定する処理を指す"
-  timecode: "2026-07-23T01:39:38+09:00"
+  statement: '`isChordTone` は、コードで名指すとき、ピッチクラスが有効な和音構成音かを判定する処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function isChordTone(pc: number): boolean {'' frontend/src/lib/logic/dsp/chroma.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:39:38+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 2e8a1d4
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/dsp/chroma.ts"
-      - file: "frontend/src/lib/render/draw.ts"
+    - commit: 2e8a1d4
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/dsp/chroma.ts
+    - file: frontend/src/lib/render/draw.ts
 
 - id: legend-is-the-chord-legend
-  statement: "`Legend` は和音構成音の凡例と切り替えを指す"
-  timecode: "2026-07-23T01:39:38+09:00"
+  statement: '`Legend` は、コードで名指すとき、和音構成音の凡例と切り替えを指す'
+  checks:
+  - リポジトリのルートで `git ls-files frontend/src/lib/components/Legend.svelte` を実行すると、出力が 1 行になる
+  timecode: '2026-07-23T01:39:38+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 2e8a1d4
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/components/Legend.svelte"
-      - file: "frontend/src/App.svelte"
+    - commit: 2e8a1d4
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/components/Legend.svelte
+    - file: frontend/src/App.svelte
 
 - id: loadinitialstate-resolves-start
-  statement: "`loadInitialState` は共有リンク・保存状態・既定値から起動時の状態を決める処理を指す"
-  timecode: "2026-07-25T11:54:51+09:00"
+  statement: '`loadInitialState` は、コードで名指すとき、共有リンク・保存状態・既定値から起動時の状態を決める処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function loadInitialState(): InitialState {'' frontend/src/lib/services/preset.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-25T11:54:51+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 1deab85
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/services/preset.ts"
-      - file: "frontend/src/lib/state.svelte.ts"
+    - commit: 1deab85
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/services/preset.ts
+    - file: frontend/src/lib/state.svelte.ts
 
 - id: loadpreset-reads-file
-  statement: "`loadPreset` はファイルから Preset を読む処理を指す"
-  timecode: "2026-07-25T11:54:51+09:00"
+  statement: '`loadPreset` は、コードで名指すとき、ファイルから Preset を読む処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export async function loadPreset(file: File): Promise<Preset | null> {'' frontend/src/lib/services/preset.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-25T11:54:51+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 1deab85
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/services/preset.ts"
-      - file: "frontend/src/App.svelte"
+    - commit: 1deab85
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/services/preset.ts
+    - file: frontend/src/App.svelte
 
 - id: loadsnippets-reads-store
-  statement: "`loadSnippets` はユーザースニペットを localStorage から読む処理を指す"
-  timecode: "2026-07-23T01:39:38+09:00"
+  statement: '`loadSnippets` は、コードで名指すとき、ユーザースニペットを localStorage から読む処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function loadSnippets(): Snippet[] {'' frontend/src/lib/data/snippet-store.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:39:38+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 2e8a1d4
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/data/snippet-store.ts"
-      - file: "frontend/src/lib/services/preset.ts"
+    - commit: 2e8a1d4
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/data/snippet-store.ts
+    - file: frontend/src/lib/services/preset.ts
 
 - id: loadworkingstate-reads-store
-  statement: "`loadWorkingState` は作業状態を localStorage から読む処理を指す"
-  timecode: "2026-07-23T01:19:23+09:00"
+  statement: '`loadWorkingState` は、コードで名指すとき、作業状態を localStorage から読む処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function loadWorkingState(): { base: string; chain: Stage[] } | null {'' frontend/src/lib/data/preset.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:19:23+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 65999e8
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/data/preset.ts"
-      - file: "frontend/src/lib/data/preset.test.ts"
-      - file: "frontend/src/lib/services/preset.ts"
+    - commit: 65999e8
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/data/preset.ts
+    - file: frontend/src/lib/data/preset.test.ts
+    - file: frontend/src/lib/services/preset.ts
 
 - id: logic-imports-no-framework
-  statement: "`logic/` は Svelte も DOM も import しない"
-  timecode: "2026-07-23T01:32:04+09:00"
+  statement: '`frontend/src/lib/logic/` のモジュールは、何かを import するとき、Svelte と DOM を使わない'
+  checks:
+  - リポジトリのルートで `git grep -n "from 'svelte" -- frontend/src/lib/logic` を実行すると、出力が空になる
+  - リポジトリのルートで `git grep -n -E '\b(document|window)\.' -- frontend/src/lib/logic` を実行すると、出力が空になる
+  timecode: '2026-07-23T01:32:04+09:00'
   granularity: convention
   rationale:
-    - "logic の範囲・描画ループの置き場所・Node でのパリティテストが、logic を framework から切り離すことを前提にしている"
+  - logic の範囲・描画ループの置き場所・Node でのパリティテストが、logic を framework から切り離すことを前提にしている
   grounds:
     implementation:
-      - commit: 385ce3f
-        shows: "DSP と parser が純モジュールで入った"
-      - commit: 65999e8
-        shows: "completion も同じ形"
-      - commit: f79434b
-        shows: "serum-export も同じ形"
-      - commit: 7ce4c38
-        shows: "format も同じ形で入った(反復)"
-      - file: "frontend/src/lib/logic"
+    - commit: 385ce3f
+      shows: DSP と parser が純モジュールで入った
+    - commit: 65999e8
+      shows: completion も同じ形
+    - commit: f79434b
+      shows: serum-export も同じ形
+    - commit: 7ce4c38
+      shows: format も同じ形で入った(反復)
+    - file: frontend/src/lib/logic
 
 - id: logic-is-domain-core
-  statement: "`logic/` はドメイン計算の純粋コアに限り、純粋な関数をすべて入れる場所にしない。`helper/` のような境界のない置き場も作らない"
-  timecode: "2026-07-25T11:44:48+09:00"
+  statement: '`frontend/src/lib/` は、置き場を足すとき、`helper/` や `utils/` のような境界のないディレクトリを作らず、`logic/` の直下をドメイン計算(formula・dsp・format・completion・serum-export)に限る'
+  checks:
+  - リポジトリのルートで `git ls-files frontend/src/lib | grep -E '/(helpers?|utils)/'` を実行すると、出力が空になる
+  - リポジトリのルートで `git ls-files frontend/src/lib/logic | sed -E 's#frontend/src/lib/logic/([^/.]+).*#\1#' | sort -u | grep -v -x -E 'formula|dsp|format|completion|serum-export'` を実行すると、出力が空になる
+  timecode: '2026-07-25T11:44:48+09:00'
   granularity: choice
   grounds:
     references:
-      - logic-imports-no-framework
+    - logic-imports-no-framework
     implementation:
-      - commit: 213f7a9
-        shows: "ADR-0002 に記録した(ADR は削除済み。全文は履歴に残る)"
-      - file: "frontend/src/lib/logic"
+    - commit: 213f7a9
+      shows: ADR-0002 に記録した(ADR は削除済み。全文は履歴に残る)
+    - file: frontend/src/lib/logic
 
 - id: maker-seeds-random
-  statement: "`makeR` はシードから乱数列の状態を作る処理を指す"
-  timecode: "2026-07-22T15:58:20+09:00"
+  statement: '`makeR` は、コードで名指すとき、シードから乱数列の状態を作る処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function makeR(seed: number): RandState {'' frontend/src/lib/logic/dsp/rand.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-22T15:58:20+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 385ce3f
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/dsp/rand.ts"
-      - file: "frontend/src/lib/logic/dsp/generate.ts"
-      - file: "frontend/src/lib/logic/formula/parser.test.ts"
+    - commit: 385ce3f
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/dsp/rand.ts
+    - file: frontend/src/lib/logic/dsp/generate.ts
+    - file: frontend/src/lib/logic/formula/parser.test.ts
 
 - id: n-is-frame-length
-  statement: "`N` は1フレームのサンプル数(2048、Serum の clm と一致)を指す"
-  timecode: "2026-07-23T01:20:52+09:00"
+  statement: '`N` は、コードで名指すとき、1フレームのサンプル数(2048、Serum の clm と一致)を指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export const N = 2048 // samples per frame (matches Serum clm frame length)' frontend/src/lib/logic/dsp/constants.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-23T01:20:52+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: f79434b
-        shows: "定義したファイルの外から初めて名指しされた。併存: 同じ `N` が `$lib/logic/dsp/constants` と `$lib/logic/dsp/generate`(再 export)の2経路で名指しされている"
-      - file: "frontend/src/lib/logic/dsp/constants.ts"
-      - file: "frontend/src/lib/logic/dsp/generate.ts"
-      - file: "frontend/src/lib/logic/dsp/playback.test.ts"
-      - file: "frontend/src/lib/logic/dsp/playback.ts"
-      - file: "frontend/src/lib/logic/serum-export.test.ts"
-      - file: "frontend/src/lib/logic/serum-export.ts"
-      - file: "frontend/src/lib/render/draw.ts"
+    - commit: f79434b
+      shows: '定義したファイルの外から初めて名指しされた。併存: 同じ `N` が `$lib/logic/dsp/constants` と `$lib/logic/dsp/generate`(再 export)の2経路で名指しされている'
+    - file: frontend/src/lib/logic/dsp/constants.ts
+    - file: frontend/src/lib/logic/dsp/generate.ts
+    - file: frontend/src/lib/logic/dsp/playback.test.ts
+    - file: frontend/src/lib/logic/dsp/playback.ts
+    - file: frontend/src/lib/logic/serum-export.test.ts
+    - file: frontend/src/lib/logic/serum-export.ts
+    - file: frontend/src/lib/render/draw.ts
 
 - id: no-japanese-check-in-ci
-  statement: "日本語の混入を CI で検査しない"
-  timecode: "2026-08-02T22:21:42+09:00"
+  statement: CI は、検査を回すとき、日本語の混入を検査しない
+  checks:
+  - リポジトリのルートで `git grep -n -i -E 'hiragana|katakana|x\{3040|\\u3040|japanese' -- .github/workflows` を実行すると、出力が空になる
+  timecode: '2026-08-02T22:21:42+09:00'
   granularity: choice
   grounds:
     references:
-      - src-written-in-english
+    - src-written-in-english
     implementation:
-      - commit: b7ddf71
-        shows: "lint.yml に日本語混入の grep を足した"
-      - commit: ce17402
-        shows: "その grep を外した(差し戻し)"
-      - file: "docs/issues.md"
+    - commit: b7ddf71
+      shows: lint.yml に日本語混入の grep を足した
+    - commit: ce17402
+      shows: その grep を外した(差し戻し)
+    - file: docs/issues.md
 
 - id: no-style-blocks-in-components
-  statement: "スタイルは `app.css` に置き、コンポーネントに `<style>` を持たない"
-  timecode: "2026-07-28T22:07:30+09:00"
+  statement: Svelte コンポーネントは、スタイルを書くとき、`<style>` を持たず `app.css` に置く
+  checks:
+  - リポジトリのルートで `git grep -n '<style' -- 'frontend/src/*.svelte' 'frontend/src/**/*.svelte'` を実行すると、出力が空になる
+  timecode: '2026-07-28T22:07:30+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 2e8a1d4
-        shows: "UI の各コンポーネントが <style> なしで入った"
-      - commit: f683a12
-        shows: "追加コンポーネントも同じ"
-      - commit: 43b3b01
-        shows: "ChainRow も同じ形で入った(反復)"
-      - file: "frontend/src/app.css"
+    - commit: 2e8a1d4
+      shows: UI の各コンポーネントが <style> なしで入った
+    - commit: f683a12
+      shows: 追加コンポーネントも同じ
+    - commit: 43b3b01
+      shows: ChainRow も同じ形で入った(反復)
+    - file: frontend/src/app.css
 
 - id: node-parity-test-defines-output
-  statement: "DSP 出力の正準は Node のパリティテストに置く"
-  timecode: "2026-07-27T18:43:41+09:00"
+  statement: DSP の出力は、正しさを決めるとき、Node で走る `generate.parity.test.ts` を正準とする
+  checks:
+  - リポジトリのルートで `git ls-files frontend/src/lib/logic/dsp/generate.parity.test.ts` を実行すると、出力が 1 行になる
+  - リポジトリのルートで `cd frontend && pnpm exec vitest run src/lib/logic/dsp/generate.parity.test.ts >/dev/null 2>&1 && echo pass` を実行すると、出力が 1 行になる
+  timecode: '2026-07-27T18:43:41+09:00'
   granularity: convention
   rationale:
-    - "テストランナーの線引きとブラウザ側の健全性チェックが、出力の正準を Node に一本化したことから決まっている"
+  - テストランナーの線引きとブラウザ側の健全性チェックが、出力の正準を Node に一本化したことから決まっている
   grounds:
     references:
-      - logic-imports-no-framework
-      - tests-sit-beside-source
+    - logic-imports-no-framework
+    - tests-sit-beside-source
     implementation:
-      - commit: 385ce3f
-        shows: "移植と同時にパリティテストが置かれた"
-      - commit: 230dc4b
-        shows: "generate.ts が変わってもパリティの期待値は変わらなかった"
-      - commit: ad7c5a1
-        shows: "変数空間の導入で generate.ts を大きく変えても、変わったのは generate.test.ts だけ(静止)"
-      - file: "frontend/src/lib/logic/dsp/generate.parity.test.ts"
+    - commit: 385ce3f
+      shows: 移植と同時にパリティテストが置かれた
+    - commit: 230dc4b
+      shows: generate.ts が変わってもパリティの期待値は変わらなかった
+    - commit: ad7c5a1
+      shows: 変数空間の導入で generate.ts を大きく変えても、変わったのは generate.test.ts だけ(静止)
+    - file: frontend/src/lib/logic/dsp/generate.parity.test.ts
 
 - id: normalizeimportedsnippet-validates-snippet
-  statement: "`normalizeImportedSnippet` は信頼できない値を Snippet に検証する処理を指す"
-  timecode: "2026-07-23T01:19:23+09:00"
+  statement: '`normalizeImportedSnippet` は、コードで名指すとき、信頼できない値を Snippet に検証する処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function normalizeImportedSnippet(s: unknown): Snippet | null {'' frontend/src/lib/data/snippet-store.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:19:23+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 65999e8
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/data/snippet-store.ts"
-      - file: "frontend/src/lib/data/snippet-store.test.ts"
+    - commit: 65999e8
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/data/snippet-store.ts
+    - file: frontend/src/lib/data/snippet-store.test.ts
 
 - id: normalizetags-cleans-tags
-  statement: "`normalizeTags` はタグを正規化する処理(形式・小文字化・重複・上限)を指す"
-  timecode: "2026-08-02T22:21:42+09:00"
+  statement: '`normalizeTags` は、コードで名指すとき、タグを正規化する処理(形式・小文字化・重複・上限)を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function normalizeTags(raw: unknown): string[] {'' frontend/src/lib/data/snippet-store.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-08-02T22:21:42+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: ce17402
-        shows: "定義したファイルの外から初めて名指しされた。併存: 同じ `normalizeTags` が `$lib/data/snippet-store` と `$lib/services/snippet`(再 export)の2経路で名指しされている"
-      - file: "frontend/src/lib/data/snippet-store.ts"
-      - file: "frontend/src/lib/components/SnippetModal.svelte"
-      - file: "frontend/src/lib/data/snippet-store.test.ts"
-      - file: "frontend/src/lib/services/snippet.ts"
+    - commit: ce17402
+      shows: '定義したファイルの外から初めて名指しされた。併存: 同じ `normalizeTags` が `$lib/data/snippet-store` と `$lib/services/snippet`(再 export)の2経路で名指しされている'
+    - file: frontend/src/lib/data/snippet-store.ts
+    - file: frontend/src/lib/components/SnippetModal.svelte
+    - file: frontend/src/lib/data/snippet-store.test.ts
+    - file: frontend/src/lib/services/snippet.ts
 
 - id: note-names-labels-degrees
-  statement: "`NOTE_NAMES` は12音の度数表記を指す"
-  timecode: "2026-07-23T01:39:38+09:00"
+  statement: '`NOTE_NAMES` は、コードで名指すとき、12音の度数表記を指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export const NOTE_NAMES = ['\''R'\'', '\''♭2'\'', '\''2'\'', '\''♭3'\'', '\''3'\'', '\''4'\'', '\''♯4'\'', '\''5'\'', '\''♭6'\'', '\''6'\'', '\''♭7'\'', '\''7'\'']' frontend/src/lib/logic/dsp/chroma.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-23T01:39:38+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 2e8a1d4
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/dsp/chroma.ts"
-      - file: "frontend/src/lib/components/Legend.svelte"
+    - commit: 2e8a1d4
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/dsp/chroma.ts
+    - file: frontend/src/lib/components/Legend.svelte
 
 - id: numberscrub-scrubs-numbers
-  statement: "`numberScrub` はAlt+ドラッグで数値を増減させる Svelte アクションを指す"
-  timecode: "2026-07-23T01:47:42+09:00"
+  statement: '`numberScrub` は、コードで名指すとき、Alt+ドラッグで数値を増減させる Svelte アクションを指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export const numberScrub: Action<HTMLElement, ScrubOptions> = (pre, options) => {'' frontend/src/lib/render/number-scrub.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:47:42+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: cd2a848
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/render/number-scrub.ts"
-      - file: "frontend/src/lib/components/Editor.svelte"
+    - commit: cd2a848
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/render/number-scrub.ts
+    - file: frontend/src/lib/components/Editor.svelte
 
 - id: old-snippet-category-dropped
-  statement: "旧カテゴリはタグに移さず、読み込み時に未知のキーとして捨てる"
-  timecode: "2026-08-02T21:52:27+09:00"
+  statement: スニペットの読み込みは、旧カテゴリ(`category`)を受け取ったとき、タグに移さず捨てる
+  checks:
+  - リポジトリのルートで `grep -n 'drops the retired category field' frontend/src/lib/data/snippet-store.test.ts` を実行すると、出力が 1 行になる
+  - リポジトリのルートで `grep -n 'category' frontend/src/lib/data/snippet-store.ts` を実行すると、出力が空になる
+  timecode: '2026-08-02T21:52:27+09:00'
   granularity: choice
   grounds:
     references:
-      - retired-values-dropped-on-load
+    - retired-values-dropped-on-load
     implementation:
-      - commit: b89eb62
-        shows: "ADR-0007 に記録した(ADR は削除済み。全文は履歴に残る)"
-      - file: "frontend/src/lib/data/snippet-store.ts"
+    - commit: b89eb62
+      shows: ADR-0007 に記録した(ADR は削除済み。全文は履歴に残る)
+    - file: frontend/src/lib/data/snippet-store.ts
+
+- id: parse-builds-ast
+  statement: '`parse` は、コードで名指すとき、トークン列を許可された変数の集合のもとで AST にする処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F "export function parse(tokens: Token[], vars: Set<string> = SPACE_VARS." frontend/src/lib/logic/formula/parser.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:19:23+09:00'
+  granularity: choice
+  grounds:
+    implementation:
+    - commit: 65999e8
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/formula/parser.ts
+    - file: frontend/e2e/snippet-roundtrip.spec.ts
+    - file: frontend/src/lib/data/preset.test.ts
+    - file: frontend/src/lib/data/preset.ts
+    - file: frontend/src/lib/data/snippet-store.test.ts
+    - file: frontend/src/lib/data/snippet-store.ts
 
 - id: parsechain-validates-stages
-  statement: "`parseChain` は信頼できない値を Stage 列に検証する処理を指す"
-  timecode: "2026-07-23T01:19:23+09:00"
+  statement: '`parseChain` は、コードで名指すとき、信頼できない値を Stage 列に検証する処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function parseChain(arr: unknown): Stage[] {'' frontend/src/lib/data/preset.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:19:23+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 65999e8
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/data/preset.ts"
-      - file: "frontend/src/lib/data/preset.test.ts"
+    - commit: 65999e8
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/data/preset.ts
+    - file: frontend/src/lib/data/preset.test.ts
 
 - id: parsepreset-validates-json
-  statement: "`parsePreset` はJSON テキストを Preset に検証する処理を指す"
-  timecode: "2026-07-23T01:19:23+09:00"
+  statement: '`parsePreset` は、コードで名指すとき、JSON テキストを Preset に検証する処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function parsePreset(text: string): Preset | null {'' frontend/src/lib/data/preset.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:19:23+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 65999e8
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/data/preset.ts"
-      - file: "frontend/src/lib/data/preset.test.ts"
-      - file: "frontend/src/lib/data/share-link.ts"
-      - file: "frontend/src/lib/services/preset.ts"
+    - commit: 65999e8
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/data/preset.ts
+    - file: frontend/src/lib/data/preset.test.ts
+    - file: frontend/src/lib/data/share-link.ts
+    - file: frontend/src/lib/services/preset.ts
 
 - id: parsepresetfromhash-reads-link
-  statement: "`parsePresetFromHash` はURL ハッシュから Preset を復元する処理を指す"
-  timecode: "2026-07-23T01:19:23+09:00"
+  statement: '`parsePresetFromHash` は、コードで名指すとき、URL ハッシュから Preset を復元する処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function parsePresetFromHash(hash: string = location.hash): Preset | null {'' frontend/src/lib/data/share-link.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:19:23+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 65999e8
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/data/share-link.ts"
-      - file: "frontend/src/lib/data/preset.test.ts"
-      - file: "frontend/src/lib/services/preset.ts"
+    - commit: 65999e8
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/data/share-link.ts
+    - file: frontend/src/lib/data/preset.test.ts
+    - file: frontend/src/lib/services/preset.ts
 
 - id: pc-targets-lists-pitch-classes
-  statement: "`PC_TARGETS` は色付けの対象になるピッチクラスを指す"
-  timecode: "2026-07-23T01:39:38+09:00"
+  statement: '`PC_TARGETS` は、コードで名指すとき、色付けの対象になるピッチクラスを指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export const PC_TARGETS = [' frontend/src/lib/logic/dsp/chroma.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-23T01:39:38+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 2e8a1d4
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/dsp/chroma.ts"
-      - file: "frontend/src/lib/components/Legend.svelte"
+    - commit: 2e8a1d4
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/dsp/chroma.ts
+    - file: frontend/src/lib/components/Legend.svelte
 
 - id: phaseview-draws-phase
-  statement: "`PhaseView` は倍音の位相を描くビューを指す"
-  timecode: "2026-07-23T01:39:38+09:00"
+  statement: '`PhaseView` は、コードで名指すとき、倍音の位相を描くビューを指す'
+  checks:
+  - リポジトリのルートで `git ls-files frontend/src/lib/components/PhaseView.svelte` を実行すると、出力が 1 行になる
+  timecode: '2026-07-23T01:39:38+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 2e8a1d4
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/components/PhaseView.svelte"
-      - file: "frontend/src/App.svelte"
+    - commit: 2e8a1d4
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/components/PhaseView.svelte
+    - file: frontend/src/App.svelte
 
 - id: pickup-closes-editor
-  statement: "段をつかむとその行のエディタを閉じ、`EditTarget` を none にする"
-  timecode: "2026-07-28T21:43:27+09:00"
+  statement: '`SignalCard` は、段がつかまれたとき、`app.editTarget` を `{ kind: ''none'' }` にしてエディタを閉じる'
+  checks:
+  - 'リポジトリのルートで `grep -n "{ kind: ''none'' }" frontend/src/lib/types/index.ts` を実行すると、出力が 1 行になる'
+  - 'リポジトリのルートで `grep -n "app.editTarget = { kind: ''none'' }" frontend/src/lib/components/SignalCard.svelte` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-28T21:43:27+09:00'
   granularity: choice
   grounds:
     references:
-      - chain-reorder-uses-dnd-kit
-      - edittarget-is-open-row
+    - chain-reorder-uses-dnd-kit
+    - edittarget-is-open-row
     implementation:
-      - commit: f5338d6
-        shows: "ADR-0005 に記録した(ADR は削除済み。全文は履歴に残る)"
-      - file: "frontend/src/lib/components/SignalCard.svelte"
-      - file: "frontend/src/lib/types/index.ts"
+    - commit: f5338d6
+      shows: ADR-0005 に記録した(ADR は削除済み。全文は履歴に残る)
+    - file: frontend/src/lib/components/SignalCard.svelte
+    - file: frontend/src/lib/types/index.ts
 
 - id: play-btn-is-play-button-class
-  statement: "`.play-btn` は丸い Play / Stop ボタンを指す"
-  timecode: "2026-12-09T18:50:05+09:00"
+  statement: '`.play-btn` は、コードで名指すとき、丸い Play / Stop ボタンを指す'
+  checks:
+  - リポジトリのルートで `git grep -n -P '\.play-btn(?![\w-])[^;]*\{\s*$' -- frontend/src/app.css` を実行すると、出力が 1 行以上になる
+  timecode: '2026-12-09T18:50:05+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 89dcba9
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/app.css"
-      - file: "frontend/src/App.svelte"
+    - commit: 89dcba9
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/app.css
+    - file: frontend/src/App.svelte
 
 - id: playback-has-no-scan-lfo
-  statement: "試聴に Scan/LFO を置かない。worklet との通信は main から worklet への一方向に限る"
-  timecode: "2026-07-25T11:46:39+09:00"
+  statement: 試聴は、worklet とやり取りするとき、Scan/LFO を持たず、main から worklet への一方向だけで送る
+  checks:
+  - リポジトリのルートで `git grep -n -i -E 'onScanPos|\blfo\b' -- frontend/src` を実行すると、出力が空になる
+  - リポジトリのルートで `grep -n 'this.port.postMessage' frontend/src/lib/data/wavetable-processor.ts` を実行すると、出力が空になる
+  timecode: '2026-07-25T11:46:39+09:00'
   granularity: choice
   grounds:
     references:
-      - playback-runs-in-audioworklet
+    - playback-runs-in-audioworklet
     implementation:
-      - commit: f79434b
-        shows: "移植時に Scan/LFO と onScanPos の逆方向チャネルが入った"
-      - commit: 72a14e7
-        shows: "未使用として撤去し、以後戻っていない(差し戻し)"
-      - file: "frontend/src/lib/data/player.svelte.ts"
+    - commit: f79434b
+      shows: 移植時に Scan/LFO と onScanPos の逆方向チャネルが入った
+    - commit: 72a14e7
+      shows: 未使用として撤去し、以後戻っていない(差し戻し)
+    - file: frontend/src/lib/data/player.svelte.ts
 
 - id: playback-runs-in-audioworklet
-  statement: "試聴は AudioWorklet で鳴らす。ScriptProcessorNode の経路には戻さない"
-  timecode: "2026-07-25T11:51:11+09:00"
+  statement: '`WavetablePlayer` は、試聴を鳴らすとき、AudioWorklet を使い ScriptProcessorNode を使わない'
+  checks:
+  - リポジトリのルートで `grep -n -E 'new AudioWorkletNode|audioWorklet\.addModule' frontend/src/lib/data/player.svelte.ts` を実行すると、出力が 2 行になる
+  - リポジトリのルートで `git grep -n -E 'createScriptProcessor|ScriptProcessorNode' -- frontend/src ':!*.test.ts'` を実行すると、出力が空になる
+  timecode: '2026-07-25T11:51:11+09:00'
   granularity: convention
   rationale:
-    - "解錠の方法と Scan/LFO の撤去が、どちらも worklet への一方向通信を前提に決まっている"
+  - 解錠の方法と Scan/LFO の撤去が、どちらも worklet への一方向通信を前提に決まっている
   grounds:
     implementation:
-      - commit: 3c84e79
-        shows: "ScriptProcessor 経路の修正(反応値ではなく素のスナップショットを読む)"
-      - commit: 7d9a34f
-        shows: "同じ経路の修正(resume() を待ってから繋ぐ)"
-      - commit: 378db15
-        shows: "同じ経路の修正(グラフをジェスチャ内で組む)"
-      - commit: 230dc4b
-        shows: "AudioWorklet へ移し、この系統の修正が止まった(収束)"
-      - file: "frontend/src/lib/data/player.svelte.ts"
-      - file: "frontend/src/lib/data/wavetable-processor.ts"
+    - commit: 3c84e79
+      shows: ScriptProcessor 経路の修正(反応値ではなく素のスナップショットを読む)
+    - commit: 7d9a34f
+      shows: 同じ経路の修正(resume() を待ってから繋ぐ)
+    - commit: 378db15
+      shows: 同じ経路の修正(グラフをジェスチャ内で組む)
+    - commit: 230dc4b
+      shows: AudioWorklet へ移し、この系統の修正が止まった(収束)
+    - file: frontend/src/lib/data/player.svelte.ts
+    - file: frontend/src/lib/data/wavetable-processor.ts
 
 - id: player-params-pushed-by-sync
-  statement: "試聴のパラメータは `App.svelte` の `$effect` 1つが `player.sync()` で送る。pos / noteHz は AudioParam、Wavetable は postMessage で送る"
-  timecode: "2026-07-25T11:44:48+09:00"
+  statement: '`App.svelte` は、試聴のパラメータを送るとき、`$effect` 1つから `player.sync()` を呼び、pos / freqHz を AudioParam、Wavetable を postMessage で送らせる'
+  checks:
+  - リポジトリのルートで `grep -n '$effect(() => player.sync())' frontend/src/App.svelte` を実行すると、出力が 1 行になる
+  - リポジトリのルートで `grep -n -E "parameters\.get\('(pos|freqHz)'\)|port\.postMessage\(table\)" frontend/src/lib/data/player.svelte.ts` を実行すると、出力が 3 行になる
+  timecode: '2026-07-25T11:44:48+09:00'
   granularity: choice
   grounds:
     references:
-      - playback-has-no-scan-lfo
+    - playback-has-no-scan-lfo
     implementation:
-      - commit: 213f7a9
-        shows: "ADR-0001 に記録した(ADR は削除済み。全文は履歴に残る)"
-      - file: "frontend/src/App.svelte"
-      - file: "frontend/src/lib/data/player.svelte.ts"
+    - commit: 213f7a9
+      shows: ADR-0001 に記録した(ADR は削除済み。全文は履歴に残る)
+    - file: frontend/src/App.svelte
+    - file: frontend/src/lib/data/player.svelte.ts
 
 - id: pngpixels-is-image-buffer
-  statement: "`PngPixels` はSerum 向け PNG の画素と寸法を指す"
-  timecode: "2026-07-25T11:54:51+09:00"
+  statement: '`PngPixels` は、コードで名指すとき、Serum 向け PNG の画素と寸法を指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export interface PngPixels {' frontend/src/lib/logic/serum-export.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-25T11:54:51+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 1deab85
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/serum-export.ts"
-      - file: "frontend/src/lib/data/png.ts"
+    - commit: 1deab85
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/serum-export.ts
+    - file: frontend/src/lib/data/png.ts
 
 - id: pos-field-is-position-field-class
-  statement: "`.pos-field` は Position のスライダーとフレーム番号を並べる枠を指す"
-  timecode: "2026-12-09T18:50:05+09:00"
+  statement: '`.pos-field` は、コードで名指すとき、 Position のスライダーとフレーム番号を並べる枠を指す'
+  checks:
+  - リポジトリのルートで `git grep -n -P '\.pos-field(?![\w-])[^;]*\{\s*$' -- frontend/src/app.css` を実行すると、出力が 1 行以上になる
+  timecode: '2026-12-09T18:50:05+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 89dcba9
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/app.css"
-      - file: "frontend/src/App.svelte"
+    - commit: 89dcba9
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/app.css
+    - file: frontend/src/App.svelte
 
 - id: pr-label-follows-branch-type
-  statement: "PR にはブランチの種別からラベルを自動で付け、Release のノートはそのラベルで見出しを分ける"
-  timecode: "2026-12-10T15:16:38+09:00"
+  statement: GitHub Actions は、PR が開かれたとき、ブランチの種別からラベルを付け、Release のノートをそのラベルで見出しに分ける
+  checks:
+  - 'リポジトリのルートで `grep -c -E "head-branch: \[''\^(feature|hotfix|docs|chore)/''\]" .github/labeler.yml` を実行すると、出力が 4 になる'
+  - 'リポジトリのルートで `grep -n -E ''labels: \[(enhancement|bug|documentation|chore)\]'' .github/release.yml` を実行すると、出力が 4 行になる'
+  timecode: '2026-12-10T15:16:38+09:00'
   granularity: choice
   grounds:
     references:
-      - branch-name-is-type-slash-target
+    - branch-name-is-type-slash-target
     implementation:
-      - commit: 203cf43
-        shows: "labeler.yml で種別→ラベル、release.yml で Features / Fixes / Docs / Chore / Other の見出しにした"
-      - file: ".github/labeler.yml"
-      - file: ".github/release.yml"
-      - file: ".github/workflows/labeler.yml"
+    - commit: 203cf43
+      shows: labeler.yml で種別→ラベル、release.yml で Features / Fixes / Docs / Chore / Other の見出しにした
+    - file: .github/labeler.yml
+    - file: .github/release.yml
+    - file: .github/workflows/labeler.yml
 
 - id: preset-is-the-saved-shape
-  statement: "`Preset` は保存・共有されるプリセットの形を指す"
-  timecode: "2026-07-23T01:19:23+09:00"
+  statement: '`Preset` は、コードで名指すとき、保存・共有されるプリセットの形を指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export interface Preset {' frontend/src/lib/types/index.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-23T01:19:23+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 65999e8
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/types/index.ts"
-      - file: "frontend/src/lib/data/preset.test.ts"
-      - file: "frontend/src/lib/data/preset.ts"
-      - file: "frontend/src/lib/data/share-link.ts"
-      - file: "frontend/src/lib/services/preset.ts"
+    - commit: 65999e8
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/types/index.ts
+    - file: frontend/src/lib/data/preset.test.ts
+    - file: frontend/src/lib/data/preset.ts
+    - file: frontend/src/lib/data/share-link.ts
+    - file: frontend/src/lib/services/preset.ts
 
 - id: presettocompactjson-serializes-for-link
-  statement: "`presetToCompactJson` はPreset を共有リンク用の詰めた JSON にする処理を指す"
-  timecode: "2026-07-23T01:19:23+09:00"
+  statement: '`presetToCompactJson` は、コードで名指すとき、Preset を共有リンク用の詰めた JSON にする処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function presetToCompactJson(preset: Preset): string {'' frontend/src/lib/data/preset.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:19:23+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 65999e8
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/data/preset.ts"
-      - file: "frontend/src/lib/data/share-link.ts"
+    - commit: 65999e8
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/data/preset.ts
+    - file: frontend/src/lib/data/share-link.ts
 
 - id: presettojson-serializes-for-file
-  statement: "`presetToJson` はPreset を保存用の整形 JSON にする処理を指す"
-  timecode: "2026-07-23T01:19:23+09:00"
+  statement: '`presetToJson` は、コードで名指すとき、Preset を保存用の整形 JSON にする処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function presetToJson(preset: Preset): string {'' frontend/src/lib/data/preset.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:19:23+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 65999e8
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/data/preset.ts"
-      - file: "frontend/src/lib/data/preset.test.ts"
-      - file: "frontend/src/lib/services/preset.ts"
+    - commit: 65999e8
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/data/preset.ts
+    - file: frontend/src/lib/data/preset.test.ts
+    - file: frontend/src/lib/services/preset.ts
 
 - id: rand-fns-lists-random
-  statement: "`RAND_FNS` は乱数を引く関数(rand / rrnd)を指す"
-  timecode: "2026-07-22T15:58:20+09:00"
+  statement: '`RAND_FNS` は、コードで名指すとき、乱数を引く関数(rand / rrnd)を指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export const RAND_FNS = ['\''rand'\'', '\''rrnd'\'']' frontend/src/lib/logic/formula/language.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-22T15:58:20+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 385ce3f
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/formula/language.ts"
-      - file: "frontend/src/lib/logic/completion.ts"
-      - file: "frontend/src/lib/logic/format.ts"
-      - file: "frontend/src/lib/logic/formula/parser.ts"
+    - commit: 385ce3f
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/formula/language.ts
+    - file: frontend/src/lib/logic/completion.ts
+    - file: frontend/src/lib/logic/format.ts
+    - file: frontend/src/lib/logic/formula/parser.ts
 
 - id: randstreams-is-random-state
-  statement: "`RandStreams` は式に渡す乱数列の形を指す"
-  timecode: "2026-07-22T15:58:20+09:00"
+  statement: '`RandStreams` は、コードで名指すとき、式に渡す乱数列の形を指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export interface RandStreams {' frontend/src/lib/types/index.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-22T15:58:20+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 385ce3f
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/types/index.ts"
-      - file: "frontend/src/lib/logic/dsp/rand.ts"
+    - commit: 385ce3f
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/types/index.ts
+    - file: frontend/src/lib/logic/dsp/rand.ts
 
 - id: readtextfile-reads-file
-  statement: "`readTextFile` はユーザーが選んだファイルをテキストで読む処理を指す"
-  timecode: "2026-07-23T01:39:38+09:00"
+  statement: '`readTextFile` は、コードで名指すとき、ユーザーが選んだファイルをテキストで読む処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function readTextFile(file: File): Promise<string> {'' frontend/src/lib/data/file-io.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:39:38+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 2e8a1d4
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/data/file-io.ts"
-      - file: "frontend/src/lib/services/preset.ts"
-      - file: "frontend/src/lib/services/snippet.ts"
+    - commit: 2e8a1d4
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/data/file-io.ts
+    - file: frontend/src/lib/services/preset.ts
+    - file: frontend/src/lib/services/snippet.ts
 
 - id: release-follows-package-version
-  statement: "版の出どころは `frontend/package.json` の version だけにし、タグと Release は release.yml が作る。版ブランチは作らない"
-  timecode: "2026-12-09T18:20:13+09:00"
+  statement: '`release.yml` は、`frontend/package.json` が main に入ったとき、その version からタグと Release を作り、ブランチ名から版を読まない'
+  checks:
+  - リポジトリのルートで `grep -n -E 'frontend/package.json|require\(./frontend/package.json\)' .github/workflows/release.yml` を実行すると、出力が 2 行以上になる
+  - リポジトリのルートで `grep -n 'head.ref' .github/workflows/release.yml` を実行すると、出力が空になる
+  timecode: '2026-12-09T18:20:13+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: b7214a8
-        shows: "release.yml を入れた"
-      - commit: c321dda
-        shows: "検証を PR 側へ分け、v* ブランチのマージでタグを打つ形に絞った"
-      - commit: d3ea8ee
-        shows: "起動条件を package.json の版の変化に替え、版ブランチ名から版を読むのをやめた(収束)"
-      - file: ".github/workflows/release.yml"
-      - file: "frontend/package.json"
+    - commit: b7214a8
+      shows: release.yml を入れた
+    - commit: c321dda
+      shows: 検証を PR 側へ分け、v* ブランチのマージでタグを打つ形に絞った
+    - commit: d3ea8ee
+      shows: 起動条件を package.json の版の変化に替え、版ブランチ名から版を読むのをやめた(収束)
+    - file: .github/workflows/release.yml
+    - file: frontend/package.json
 
 - id: remapcaret-keeps-caret
-  statement: "`remapCaret` は整形の前後でキャレット位置を対応させる処理を指す"
-  timecode: "2026-07-26T03:10:06+09:00"
+  statement: '`remapCaret` は、コードで名指すとき、整形の前後でキャレット位置を対応させる処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function remapCaret(from: string, to: string, index: number): number {'' frontend/src/lib/logic/format.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-26T03:10:06+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: ca7fb6f
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/format.ts"
-      - file: "frontend/src/lib/components/Editor.svelte"
-      - file: "frontend/src/lib/logic/format.test.ts"
+    - commit: ca7fb6f
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/format.ts
+    - file: frontend/src/lib/components/Editor.svelte
+    - file: frontend/src/lib/logic/format.test.ts
 
 - id: render-loop-lives-in-logic
-  statement: "試聴の描画ループは `logic/dsp/playback.ts` に置き、プロセッサのファイルには置かない"
-  timecode: "2026-07-25T11:44:48+09:00"
+  statement: 試聴の描画ループ `renderBlock` は、置き場所を決めるとき、`logic/dsp/playback.ts` に置き、プロセッサは import して呼ぶだけにする
+  checks:
+  - リポジトリのルートで `grep -n -E 'export function renderBlock' frontend/src/lib/logic/dsp/playback.ts; grep -n "import { renderBlock } from '\$lib/logic/dsp/playback'" frontend/src/lib/data/wavetable-processor.ts` を実行すると、出力が 2 行になる
+  timecode: '2026-07-25T11:44:48+09:00'
   granularity: choice
   grounds:
     references:
-      - renderblock-renders-audio
-      - logic-imports-no-framework
+    - renderblock-renders-audio
+    - logic-imports-no-framework
     implementation:
-      - commit: 213f7a9
-        shows: "ADR-0001 に記録した(ADR は削除済み。全文は履歴に残る)"
-      - file: "frontend/src/lib/logic/dsp/playback.ts"
+    - commit: 213f7a9
+      shows: ADR-0001 に記録した(ADR は削除済み。全文は履歴に残る)
+    - file: frontend/src/lib/logic/dsp/playback.ts
 
 - id: renderblock-renders-audio
-  statement: "`renderBlock` は試聴用にサンプルのブロックを補間して埋める純関数を指す"
-  timecode: "2026-07-25T11:51:11+09:00"
+  statement: '`renderBlock` は、コードで名指すとき、試聴用にサンプルのブロックを補間して埋める純関数を指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export function renderBlock(' frontend/src/lib/logic/dsp/playback.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-25T11:51:11+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 230dc4b
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/dsp/playback.ts"
-      - file: "frontend/src/lib/data/wavetable-processor.ts"
-      - file: "frontend/src/lib/logic/dsp/playback.test.ts"
+    - commit: 230dc4b
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/dsp/playback.ts
+    - file: frontend/src/lib/data/wavetable-processor.ts
+    - file: frontend/src/lib/logic/dsp/playback.test.ts
 
 - id: reorder-announcement-names-stage
-  statement: "並べ替えの読み上げは内部の id を読まず、段の種類と位置を英語で読む"
-  timecode: "2026-07-28T21:43:27+09:00"
+  statement: '`SignalCard` は、段がつかまれたとき、読み上げで内部の id ではなく段の種類と位置を英語で読む'
+  checks:
+  - リポジトリのルートで `grep -n -E 'stage, position \$\{i \+ 1\} of \$\{app.chain.length\}|Picked up \$\{where\}' frontend/src/lib/components/SignalCard.svelte` を実行すると、出力が 2 行になる
+  timecode: '2026-07-28T21:43:27+09:00'
   granularity: choice
   grounds:
     references:
-      - chain-reorder-uses-dnd-kit
+    - chain-reorder-uses-dnd-kit
     implementation:
-      - commit: f5338d6
-        shows: "ADR-0005 に記録した(ADR は削除済み。全文は履歴に残る)"
-      - file: "frontend/src/lib/components/SignalCard.svelte"
+    - commit: f5338d6
+      shows: ADR-0005 に記録した(ADR は削除済み。全文は履歴に残る)
+    - file: frontend/src/lib/components/SignalCard.svelte
 
 - id: restoredefaultsnippets-restores
-  statement: "`restoreDefaultSnippets` は同梱スニペットを既存に戻し入れる処理を指す"
-  timecode: "2026-08-02T22:21:42+09:00"
+  statement: '`restoreDefaultSnippets` は、コードで名指すとき、同梱スニペットを既存に戻し入れる処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function restoreDefaultSnippets(current: Snippet[]): ImportResult {'' frontend/src/lib/services/snippet.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-08-02T22:21:42+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: ce17402
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/services/snippet.ts"
-      - file: "frontend/src/lib/components/SnippetModal.svelte"
+    - commit: ce17402
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/services/snippet.ts
+    - file: frontend/src/lib/components/SnippetModal.svelte
 
 - id: retired-terms-kept-in-ledger
-  statement: "廃止した用語は台帳から消さず、Retired terms 節へ移す"
-  timecode: "2026-08-02T21:52:27+09:00"
+  statement: 用語台帳 `docs/ubiquitous.md` は、用語を廃止するとき、その行を消さず Retired terms 節に移す
+  checks:
+  - リポジトリのルートで `awk '/^### Retired terms/,/^### [^R]/' docs/ubiquitous.md | grep -c '^| '` を実行すると、出力が 1 以上になる
+  timecode: '2026-08-02T21:52:27+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 213f7a9
-        shows: "scan を Retired terms に移した"
-      - commit: b19791f
-        shows: "Filter / Phaser を移した"
-      - commit: b89eb62
-        shows: "スニペット分類を移した(反復)"
-      - file: "docs/ubiquitous.md"
+    - commit: 213f7a9
+      shows: scan を Retired terms に移した
+    - commit: b19791f
+      shows: Filter / Phaser を移した
+    - commit: b89eb62
+      shows: スニペット分類を移した(反復)
+    - file: docs/ubiquitous.md
 
 - id: retired-values-dropped-on-load
-  statement: "廃止した値は読み込み時に捨て、新しい値に読み替えない"
-  timecode: "2026-08-02T22:21:42+09:00"
+  statement: プリセットの読み込みは、廃止した段の型を受け取ったとき、新しい値に読み替えず捨てる
+  checks:
+  - リポジトリのルートで `grep -n 'dropped, never remapped' frontend/src/lib/data/preset.test.ts` を実行すると、出力が 1 行になる
+  - リポジトリのルートで `cd frontend && pnpm exec vitest run src/lib/data/preset.test.ts src/lib/data/snippet-store.test.ts >/dev/null 2>&1 && echo pass` を実行すると、出力が 1 行になる
+  timecode: '2026-08-02T22:21:42+09:00'
   granularity: choice
   grounds:
     references:
-      - retired-terms-kept-in-ledger
+    - retired-terms-kept-in-ledger
     implementation:
-      - commit: ad7c5a1
-        shows: "段の type filter / phaser を読み込み時に捨てた"
-      - commit: ce17402
-        shows: "スニペットの category を読み込み時に捨てた(反復)"
-      - file: "frontend/src/lib/data/preset.ts"
-      - file: "frontend/src/lib/data/snippet-store.ts"
+    - commit: ad7c5a1
+      shows: 段の type filter / phaser を読み込み時に捨てた
+    - commit: ce17402
+      shows: スニペットの category を読み込み時に捨てた(反復)
+    - file: frontend/src/lib/data/preset.ts
+    - file: frontend/src/lib/data/snippet-store.ts
 
 - id: row-closes-only-when-another-opens
-  statement: "行はフォーカスが外れても閉じず、別の行を開いたときだけ閉じる。常に1行が開き、起動時は Base が開く"
-  timecode: "2026-07-26T02:58:12+09:00"
+  statement: '`Editor` は、フォーカスが外れたとき、行を閉じず、起動時は Base の行を開いておく'
+  checks:
+  - リポジトリのルートで `awk '/function onBlur/,/^  \}/' frontend/src/lib/components/Editor.svelte | grep -n -E 'onopen|editTarget'` を実行すると、出力が空になる
+  - 'リポジトリのルートで `grep -n "editTarget = \$state<EditTarget>({ kind: ''base'' })" frontend/src/lib/state.svelte.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-26T02:58:12+09:00'
   granularity: choice
   grounds:
     references:
-      - editor-opens-in-selected-row
-      - edittarget-is-open-row
+    - editor-opens-in-selected-row
+    - edittarget-is-open-row
     implementation:
-      - commit: c1a0dbe
-        shows: "ADR-0003 に記録した(ADR は削除済み。全文は履歴に残る)"
-      - file: "frontend/src/lib/components/SignalCard.svelte"
-      - file: "frontend/src/lib/state.svelte.ts"
+    - commit: c1a0dbe
+      shows: ADR-0003 に記録した(ADR は削除済み。全文は履歴に残る)
+    - file: frontend/src/lib/components/SignalCard.svelte
+    - file: frontend/src/lib/state.svelte.ts
 
 - id: row-opens-on-click
-  statement: "行はポインタのクリックで開き、フォーカスでは開かない。キーボードなど他の経路のフォーカスはすぐ開く"
-  timecode: "2026-07-26T02:58:12+09:00"
+  statement: '`Editor` は、閉じた行がクリックされたとき行を開き、ポインタ以外の経路でフォーカスされたときもすぐ開く'
+  checks:
+  - リポジトリのルートで `awk '/function onClick/,/^  \}/' frontend/src/lib/components/Editor.svelte | grep -n 'if (!isOpen) onopen()'` を実行すると、出力が 1 行になる
+  - リポジトリのルートで `awk '/function onFocus/,/^  \}/' frontend/src/lib/components/Editor.svelte | grep -n '!byPointer) onopen()'` を実行すると、出力が 1 行になる
+  timecode: '2026-07-26T02:58:12+09:00'
   granularity: choice
   grounds:
     references:
-      - editor-opens-in-selected-row
+    - editor-opens-in-selected-row
     implementation:
-      - commit: c1a0dbe
-        shows: "ADR-0003 に記録した(ADR は削除済み。全文は履歴に残る)"
-      - file: "frontend/src/lib/components/Editor.svelte"
+    - commit: c1a0dbe
+      shows: ADR-0003 に記録した(ADR は削除済み。全文は履歴に残る)
+    - file: frontend/src/lib/components/Editor.svelte
 
 - id: sanitizefilename-cleans-name
-  statement: "`sanitizeFilename` はファイル名に使えない文字を除く処理を指す"
-  timecode: "2026-07-23T01:39:38+09:00"
+  statement: '`sanitizeFilename` は、コードで名指すとき、ファイル名に使えない文字を除く処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function sanitizeFilename(s: string): string {'' frontend/src/lib/data/file-io.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:39:38+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 2e8a1d4
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/data/file-io.ts"
-      - file: "frontend/src/lib/services/preset.ts"
+    - commit: 2e8a1d4
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/data/file-io.ts
+    - file: frontend/src/lib/services/preset.ts
 
 - id: savepreset-saves-file
-  statement: "`savePreset` はPreset をファイルとして保存させる処理を指す"
-  timecode: "2026-07-25T11:54:51+09:00"
+  statement: '`savePreset` は、コードで名指すとき、Preset をファイルとして保存させる処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function savePreset(name: string, base: string, chain: Stage[]): void {'' frontend/src/lib/services/preset.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-25T11:54:51+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 1deab85
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/services/preset.ts"
-      - file: "frontend/src/App.svelte"
+    - commit: 1deab85
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/services/preset.ts
+    - file: frontend/src/App.svelte
 
 - id: savesnippets-writes-store
-  statement: "`saveSnippets` はユーザースニペットを localStorage に書く処理を指す"
-  timecode: "2026-07-23T01:52:38+09:00"
+  statement: '`saveSnippets` は、コードで名指すとき、ユーザースニペットを localStorage に書く処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function saveSnippets(snippets: Snippet[]): void {'' frontend/src/lib/data/snippet-store.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:52:38+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: ccee787
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/data/snippet-store.ts"
-      - file: "frontend/src/lib/state.svelte.ts"
+    - commit: ccee787
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/data/snippet-store.ts
+    - file: frontend/src/lib/state.svelte.ts
 
 - id: saveworkingstate-writes-store
-  statement: "`saveWorkingState` は作業状態を localStorage に書く処理を指す"
-  timecode: "2026-07-23T01:19:23+09:00"
+  statement: '`saveWorkingState` は、コードで名指すとき、作業状態を localStorage に書く処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function saveWorkingState(base: string, chain: Stage[]): void {'' frontend/src/lib/data/preset.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:19:23+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 65999e8
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/data/preset.ts"
-      - file: "frontend/src/lib/data/preset.test.ts"
-      - file: "frontend/src/lib/state.svelte.ts"
+    - commit: 65999e8
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/data/preset.ts
+    - file: frontend/src/lib/data/preset.test.ts
+    - file: frontend/src/lib/state.svelte.ts
 
 - id: serializers-live-in-data
-  statement: "純粋なシリアライザも `logic/` ではなく `data/` に置き、形式と I/O を一緒に差し替えられるようにする"
-  timecode: "2026-07-25T11:44:48+09:00"
+  statement: 純粋なシリアライザ(`presetToJson` など)は、置き場所を決めるとき、`logic/` ではなく `data/` に置く
+  checks:
+  - リポジトリのルートで `git grep -n -E 'export function (presetToJson|parsePreset|parseChain|encodePresetToHash|exportSnippetsJson|importSnippets)\(' -- frontend/src/lib/data` を実行すると、出力が 6 行になる
+  - リポジトリのルートで `git grep -n -E 'export function (presetToJson|parsePreset|parseChain|encodePresetToHash|exportSnippetsJson|importSnippets)\(' -- frontend/src/lib/logic` を実行すると、出力が空になる
+  timecode: '2026-07-25T11:44:48+09:00'
   granularity: choice
   grounds:
     references:
-      - ui-reaches-data-through-services
+    - ui-reaches-data-through-services
     implementation:
-      - commit: 213f7a9
-        shows: "ADR-0002 に記録した(ADR は削除済み。全文は履歴に残る)"
-      - file: "frontend/src/lib/data/preset.ts"
-      - file: "frontend/src/lib/data/snippet-store.ts"
+    - commit: 213f7a9
+      shows: ADR-0002 に記録した(ADR は削除済み。全文は履歴に残る)
+    - file: frontend/src/lib/data/preset.ts
+    - file: frontend/src/lib/data/snippet-store.ts
 
 - id: services-hold-no-state
-  statement: "services 層は状態ストアを import せず、引数と戻り値だけで動く"
-  timecode: "2026-07-25T11:54:51+09:00"
+  statement: '`frontend/src/lib/services/` のモジュールは、動くとき、状態ストアを import せず `$state` も持たない'
+  checks:
+  - リポジトリのルートで `git grep -n -E "state\.svelte|import \{ app \}" -- frontend/src/lib/services` を実行すると、出力が空になる
+  - リポジトリのルートで `git grep -n '\$state' -- frontend/src/lib/services` を実行すると、出力が空になる
+  timecode: '2026-07-25T11:54:51+09:00'
   granularity: choice
   grounds:
     references:
-      - ui-reaches-data-through-services
+    - ui-reaches-data-through-services
     implementation:
-      - commit: 1deab85
-        shows: "preset / snippet / wavetable-export の3つが同じ形で切り出された(反復)"
-      - file: "frontend/src/lib/services"
+    - commit: 1deab85
+      shows: preset / snippet / wavetable-export の3つが同じ形で切り出された(反復)
+    - file: frontend/src/lib/services
 
 - id: sharepreset-copies-link
-  statement: "`sharePreset` は共有リンクを作ってクリップボードに写す処理を指す"
-  timecode: "2026-07-25T11:54:51+09:00"
+  statement: '`sharePreset` は、コードで名指すとき、共有リンクを作ってクリップボードに写す処理を指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export async function sharePreset(' frontend/src/lib/services/preset.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-25T11:54:51+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 1deab85
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/services/preset.ts"
-      - file: "frontend/src/App.svelte"
+    - commit: 1deab85
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/services/preset.ts
+    - file: frontend/src/App.svelte
 
 - id: signalcard-holds-base-and-chain
-  statement: "`SignalCard` はBase と Chain を並べるカードを指す"
-  timecode: "2026-07-23T01:39:38+09:00"
+  statement: '`SignalCard` は、コードで名指すとき、Base と Chain を並べるカードを指す'
+  checks:
+  - リポジトリのルートで `git ls-files frontend/src/lib/components/SignalCard.svelte` を実行すると、出力が 1 行になる
+  timecode: '2026-07-23T01:39:38+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 2e8a1d4
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/components/SignalCard.svelte"
-      - file: "frontend/src/App.svelte"
-      - file: "frontend/src/lib/components/SignalCard.reorder.test.ts"
+    - commit: 2e8a1d4
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/components/SignalCard.svelte
+    - file: frontend/src/App.svelte
+    - file: frontend/src/lib/components/SignalCard.reorder.test.ts
+
+- id: snip-store-key-names-user-snippets
+  statement: '`SNIP_STORE_KEY` は、コードで名指すとき、ユーザースニペットを保存する localStorage のキー(`formulaLab.userSnippets.v1`)を指す'
+  checks:
+  - リポジトリのルートで `grep -n -F "export const SNIP_STORE_KEY = 'formulaLab.userSnippets.v1'" frontend/src/lib/data/snippet-store.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-08-02T22:21:42+09:00'
+  granularity: choice
+  grounds:
+    implementation:
+    - commit: ce17402
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/data/snippet-store.ts
+    - file: frontend/e2e/snippet-roundtrip.spec.ts
 
 - id: snippet-is-the-saved-shape
-  statement: "`Snippet` は保存・交換されるスニペットの形を指す"
-  timecode: "2026-07-23T01:19:23+09:00"
+  statement: '`Snippet` は、コードで名指すとき、保存・交換されるスニペットの形を指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export interface Snippet {' frontend/src/lib/types/index.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-23T01:19:23+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 65999e8
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/types/index.ts"
-      - file: "frontend/src/lib/components/SnippetModal.svelte"
-      - file: "frontend/src/lib/data/snippet-store.test.ts"
-      - file: "frontend/src/lib/data/snippet-store.ts"
-      - file: "frontend/src/lib/logic/completion.ts"
-      - file: "frontend/src/lib/render/autocomplete.svelte.ts"
-      - file: "frontend/src/lib/services/preset.ts"
-      - file: "frontend/src/lib/services/snippet.ts"
-      - file: "frontend/src/lib/state.svelte.ts"
+    - commit: 65999e8
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/types/index.ts
+    - file: frontend/src/lib/components/SnippetModal.svelte
+    - file: frontend/src/lib/data/snippet-store.test.ts
+    - file: frontend/src/lib/data/snippet-store.ts
+    - file: frontend/src/lib/logic/completion.ts
+    - file: frontend/src/lib/render/autocomplete.svelte.ts
+    - file: frontend/src/lib/services/preset.ts
+    - file: frontend/src/lib/services/snippet.ts
+    - file: frontend/src/lib/state.svelte.ts
 
 - id: snippetmodal-is-the-dictionary
-  statement: "`SnippetModal` はスニペット辞典のモーダルを指す"
-  timecode: "2026-07-23T01:52:38+09:00"
+  statement: '`SnippetModal` は、コードで名指すとき、スニペット辞典のモーダルを指す'
+  checks:
+  - リポジトリのルートで `git ls-files frontend/src/lib/components/SnippetModal.svelte` を実行すると、出力が 1 行になる
+  timecode: '2026-07-23T01:52:38+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: ccee787
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/components/SnippetModal.svelte"
-      - file: "frontend/src/App.svelte"
+    - commit: ccee787
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/components/SnippetModal.svelte
+    - file: frontend/src/App.svelte
 
 - id: snippets-classified-by-tags
-  statement: "スニペットは自由タグで分類し、変数空間を分類・グループ化・バッジに使わない"
-  timecode: "2026-08-02T21:52:27+09:00"
+  statement: スニペット辞典は、スニペットを分類するとき、自由タグを使い、変数空間を使わない
+  checks:
+  - 'リポジトリのルートで `awk ''/^export interface Snippet/,/^}/'' frontend/src/lib/types/index.ts | grep -n -E ''tags\?: string\[\]|space|category''` を実行すると、出力が 1 行になる'
+  - リポジトリのルートで `grep -n -E 'getFormulaSpace|space-' frontend/src/lib/components/SnippetModal.svelte` を実行すると、出力が空になる
+  timecode: '2026-08-02T21:52:27+09:00'
   granularity: choice
   grounds:
     references:
-      - snippet-is-the-saved-shape
-      - formula-space-derived-not-declared
+    - snippet-is-the-saved-shape
+    - formula-space-derived-not-declared
     implementation:
-      - commit: b89eb62
-        shows: "ADR-0007 に記録した(ADR は削除済み。全文は履歴に残る)"
-      - file: "frontend/src/lib/components/SnippetModal.svelte"
+    - commit: b89eb62
+      shows: ADR-0007 に記録した(ADR は削除済み。全文は履歴に残る)
+    - file: frontend/src/lib/components/SnippetModal.svelte
 
 - id: space-label-names-stage-kinds
-  statement: "`SPACE_LABEL` は変数空間ごとの段の表示名を指す"
-  timecode: "2026-07-28T22:07:30+09:00"
+  statement: '`SPACE_LABEL` は、コードで名指すとき、変数空間ごとの段の表示名を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export const SPACE_LABEL: Record<FormulaSpace, string> = {'' frontend/src/lib/components/ChainRow.svelte` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-28T22:07:30+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 43b3b01
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/components/ChainRow.svelte"
-      - file: "frontend/src/lib/components/SignalCard.svelte"
+    - commit: 43b3b01
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/components/ChainRow.svelte
+    - file: frontend/src/lib/components/SignalCard.svelte
 
 - id: space-vars-lists-variables
-  statement: "`SPACE_VARS` は変数空間ごとに使える変数を指す"
-  timecode: "2026-07-27T18:43:41+09:00"
+  statement: '`SPACE_VARS` は、コードで名指すとき、変数空間ごとに使える変数を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export const SPACE_VARS: Record<FormulaSpace, Set<string>> = {'' frontend/src/lib/logic/formula/language.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-27T18:43:41+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: ad7c5a1
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/formula/language.ts"
-      - file: "frontend/src/lib/logic/format.ts"
-      - file: "frontend/src/lib/logic/formula/parser.ts"
+    - commit: ad7c5a1
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/formula/language.ts
+    - file: frontend/src/lib/logic/format.ts
+    - file: frontend/src/lib/logic/formula/parser.ts
 
 - id: spaces-are-exclusive
-  statement: "変数空間は排他にし、別の空間の変数はコンパイル時に未知の識別子として扱う"
-  timecode: "2026-07-27T18:32:44+09:00"
+  statement: '`compile` は、式が別の空間の変数を使った場合、未知の識別子としてエラーにする'
+  checks:
+  - 'リポジトリのルートで `grep -n "throw new Error(''Unknown identifier: ''" frontend/src/lib/logic/formula/parser.ts` を実行すると、出力が 1 行になる'
+  - 'リポジトリのルートで `grep -n -E "^  (wave|spectrum|phase): new Set" frontend/src/lib/logic/formula/language.ts` を実行すると、出力が 3 行になる'
+  timecode: '2026-07-27T18:32:44+09:00'
   granularity: choice
   grounds:
     references:
-      - space-vars-lists-variables
+    - space-vars-lists-variables
     implementation:
-      - commit: b19791f
-        shows: "ADR-0004 に記録した(ADR は削除済み。全文は履歴に残る)"
-      - file: "frontend/src/lib/logic/formula"
+    - commit: b19791f
+      shows: ADR-0004 に記録した(ADR は削除済み。全文は履歴に残る)
+    - file: frontend/src/lib/logic/formula
 
 - id: spectrumview-draws-spectrum
-  statement: "`SpectrumView` は倍音の振幅を描くビューを指す"
-  timecode: "2026-07-23T01:39:38+09:00"
+  statement: '`SpectrumView` は、コードで名指すとき、倍音の振幅を描くビューを指す'
+  checks:
+  - リポジトリのルートで `git ls-files frontend/src/lib/components/SpectrumView.svelte` を実行すると、出力が 1 行になる
+  timecode: '2026-07-23T01:39:38+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 2e8a1d4
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/components/SpectrumView.svelte"
-      - file: "frontend/src/App.svelte"
+    - commit: 2e8a1d4
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/components/SpectrumView.svelte
+    - file: frontend/src/App.svelte
 
 - id: splittoplevelterms-splits-terms
-  statement: "`splitTopLevelTerms` は式を最上位の項に分ける処理を指す"
-  timecode: "2026-07-23T01:32:04+09:00"
+  statement: '`splitTopLevelTerms` は、コードで名指すとき、式を最上位の項に分ける処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function splitTopLevelTerms(src: string): { sign: string; body: string }[] {'' frontend/src/lib/logic/format.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:32:04+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 7ce4c38
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/format.ts"
-      - file: "frontend/src/lib/logic/format.test.ts"
+    - commit: 7ce4c38
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/format.ts
+    - file: frontend/src/lib/logic/format.test.ts
 
 - id: src-written-in-english
-  statement: "`frontend/src` の UI 文字列とコメントは英語で書く"
-  timecode: "2026-07-30T13:34:36+09:00"
+  statement: '`frontend/src` のファイルは、UI 文字列やコメントを書くとき、日本語を使わない'
+  checks:
+  - リポジトリのルートで `git ls-files frontend/src | xargs perl -CSD -ne 'print "$ARGV:$.\n" if /[\p{Hiragana}\p{Katakana}\p{Han}]/; close ARGV if eof'` を実行すると、出力が空になる
+  timecode: '2026-07-30T13:34:36+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: b7ddf71
-        shows: "UI の日本語を英語に置き換えた"
-      - commit: ce17402
-        shows: "以後の機能追加も英語のまま入った(収束)"
-      - file: "frontend/src"
+    - commit: b7ddf71
+      shows: UI の日本語を英語に置き換えた
+    - commit: ce17402
+      shows: 以後の機能追加も英語のまま入った(収束)
+    - file: frontend/src
 
 - id: stage-has-no-id
-  statement: "Stage は id を持たない。並べ替えの識別は UI 側で導出する"
-  timecode: "2026-07-28T22:07:30+09:00"
+  statement: '`Stage` の型は、定義するとき、`type` `src` `isMuted` の3つだけを持ち、並べ替えの識別子は UI 側の `stageId` が導出する'
+  checks:
+  - リポジトリのルートで `awk '/^export interface Stage/,/^}/' frontend/src/lib/types/index.ts | grep -c -E '^  [a-zA-Z]+\??:'` を実行すると、出力が 3 になる
+  - リポジトリのルートで `awk '/^export interface Stage/,/^}/' frontend/src/lib/types/index.ts | grep -n -E '^  id'` を実行すると、出力が空になる
+  - リポジトリのルートで `git grep -n -E 'function stageId|const stageId' -- frontend/src/lib/components` を実行すると、出力が 1 行になる
+  timecode: '2026-07-28T22:07:30+09:00'
   granularity: choice
   grounds:
     references:
-      - chain-reorder-uses-dnd-kit
-      - contract-types-live-in-types-index
+    - chain-reorder-uses-dnd-kit
+    - contract-types-live-in-types-index
     implementation:
-      - commit: 0e9e787
-        shows: "自前の並べ替えの修正でも Stage の形は変わらなかった"
-      - commit: 43b3b01
-        shows: "dnd-kit 移行で types/index.ts を変えたが、変わったのは EditTarget だけ(静止)"
-      - file: "frontend/src/lib/types/index.ts"
-      - file: "frontend/src/lib/components/ChainRow.svelte"
+    - commit: 0e9e787
+      shows: 自前の並べ替えの修正でも Stage の形は変わらなかった
+    - commit: 43b3b01
+      shows: dnd-kit 移行で types/index.ts を変えたが、変わったのは EditTarget だけ(静止)
+    - file: frontend/src/lib/types/index.ts
+    - file: frontend/src/lib/components/ChainRow.svelte
 
 - id: stage-is-a-chain-step
-  statement: "`Stage` はChain の1段の形(type / src / isMuted)を指す"
-  timecode: "2026-07-22T15:58:20+09:00"
+  statement: '`Stage` は、コードで名指すとき、Chain の1段の形(type / src / isMuted)を指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export interface Stage {' frontend/src/lib/types/index.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-22T15:58:20+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 385ce3f
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/types/index.ts"
-      - file: "frontend/src/lib/components/ChainRow.svelte"
-      - file: "frontend/src/lib/data/preset.test.ts"
-      - file: "frontend/src/lib/data/preset.ts"
-      - file: "frontend/src/lib/logic/dsp/generate.parity.test.ts"
-      - file: "frontend/src/lib/logic/dsp/generate.test.ts"
-      - file: "frontend/src/lib/logic/dsp/generate.ts"
-      - file: "frontend/src/lib/services/preset.ts"
-      - file: "frontend/src/lib/state.svelte.ts"
+    - commit: 385ce3f
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/types/index.ts
+    - file: frontend/src/lib/components/ChainRow.svelte
+    - file: frontend/src/lib/data/preset.test.ts
+    - file: frontend/src/lib/data/preset.ts
+    - file: frontend/src/lib/logic/dsp/generate.parity.test.ts
+    - file: frontend/src/lib/logic/dsp/generate.test.ts
+    - file: frontend/src/lib/logic/dsp/generate.ts
+    - file: frontend/src/lib/services/preset.ts
+    - file: frontend/src/lib/state.svelte.ts
 
 - id: stage-type-is-persisted
-  statement: "`Stage.type` は最後に決まった空間として保存し、`generate()` はそれで分岐する。式の編集とバッジのクリックは、最後の操作が勝つ"
-  timecode: "2026-07-27T18:32:44+09:00"
+  statement: '`Stage.type` は、保存されるとき、最後に決まった空間を持ち、`generate()` はそれで段の処理を分岐する'
+  checks:
+  - 'リポジトリのルートで `awk ''/^export interface Stage/,/^}/'' frontend/src/lib/types/index.ts | grep -n ''  type: FormulaSpace''` を実行すると、出力が 1 行になる'
+  - リポジトリのルートで `grep -n -E "st\.type === '(spectrum|wave)'" frontend/src/lib/logic/dsp/generate.ts` を実行すると、出力が 2 行になる
+  - リポジトリのルートで `awk '/^  setStageSrc\(|^  cycleStageSpace\(/,/^  \}/' frontend/src/lib/state.svelte.ts | grep -c -E '\.type ='` を実行すると、出力が 2 以上になる
+  timecode: '2026-07-27T18:32:44+09:00'
   granularity: choice
   grounds:
     references:
-      - formula-space-derived-not-declared
-      - stage-is-a-chain-step
+    - formula-space-derived-not-declared
+    - stage-is-a-chain-step
     implementation:
-      - commit: b19791f
-        shows: "ADR-0004 に記録した(ADR は削除済み。全文は履歴に残る)"
-      - file: "frontend/src/lib/types/index.ts"
-      - file: "frontend/src/lib/logic/dsp/generate.ts"
+    - commit: b19791f
+      shows: ADR-0004 に記録した(ADR は削除済み。全文は履歴に残る)
+    - file: frontend/src/lib/types/index.ts
+    - file: frontend/src/lib/logic/dsp/generate.ts
 
 - id: stageid-identifies-a-stage-row
-  statement: "`stageId` は並べ替えのために段から導く識別子を指す"
-  timecode: "2026-07-28T22:07:30+09:00"
+  statement: '`stageId` は、コードで名指すとき、並べ替えのために段から導く識別子を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function stageId(stage: Stage): string {'' frontend/src/lib/components/ChainRow.svelte` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-28T22:07:30+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 43b3b01
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/components/ChainRow.svelte"
-      - file: "frontend/src/lib/components/SignalCard.svelte"
+    - commit: 43b3b01
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/components/ChainRow.svelte
+    - file: frontend/src/lib/components/SignalCard.svelte
 
 - id: stop-name-is-playing-state
-  statement: "Play ボタンのアクセシブルネーム `Stop` は試聴中の状態を指す"
-  timecode: "2026-12-09T18:50:05+09:00"
+  statement: Play ボタンのアクセシブルネーム `Stop` は、試聴中のとき、ボタンが試聴を止める状態にあることを指す
+  checks:
+  - 'リポジトリのルートで `grep -n "aria-label={player.isPlaying ? ''Stop'' : ''Play''}" frontend/src/App.svelte` を実行すると、出力が 1 行になる'
+  timecode: '2026-12-09T18:50:05+09:00'
   granularity: choice
   grounds:
     references:
-      - wavetableplayer-is-the-audio-engine
+    - wavetableplayer-is-the-audio-engine
     implementation:
-      - commit: 89dcba9
-        shows: "定義したファイルの外(e2e/audio-worklet.spec.ts)から初めて名指しされた"
-      - file: "frontend/src/App.svelte"
-      - file: "frontend/e2e/audio-worklet.spec.ts"
+    - commit: 89dcba9
+      shows: 定義したファイルの外(e2e/audio-worklet.spec.ts)から初めて名指しされた
+    - file: frontend/src/App.svelte
+    - file: frontend/e2e/audio-worklet.spec.ts
 
 - id: store-keys-carry-version
-  statement: "localStorage のキーは末尾に版を持ち、中身の形を変えてもキーは据え置く"
-  timecode: "2026-08-02T22:21:42+09:00"
+  statement: data 層は、localStorage のキーを決めるとき、`formulaLab.<名前>.v<数字>` の形にする
+  checks:
+  - リポジトリのルートで `git grep -n -E "_STORE_KEY = 'formulaLab\.[A-Za-z]+\.v[0-9]+'" -- frontend/src/lib/data` を実行すると、出力が 2 行になる
+  timecode: '2026-08-02T22:21:42+09:00'
   granularity: choice
   grounds:
     references:
-      - contract-types-live-in-types-index
+    - contract-types-live-in-types-index
     implementation:
-      - commit: 65999e8
-        shows: "formulas.v2 / userSnippets.v1 のキーで入った"
-      - commit: ce17402
-        shows: "スニペットの形を作り直してもキーは userSnippets.v1 のまま(静止)"
-      - file: "frontend/src/lib/data/preset.ts"
-      - file: "frontend/src/lib/data/snippet-store.ts"
+    - commit: 65999e8
+      shows: formulas.v2 / userSnippets.v1 のキーで入った
+    - commit: ce17402
+      shows: スニペットの形を作り直してもキーは userSnippets.v1 のまま(静止)
+    - file: frontend/src/lib/data/preset.ts
+    - file: frontend/src/lib/data/snippet-store.ts
 
 - id: tablecamera-is-3d-view
-  statement: "`TableCamera` は3D俯瞰の視点を指す"
-  timecode: "2026-07-23T01:39:38+09:00"
+  statement: '`TableCamera` は、コードで名指すとき、3D俯瞰の視点を指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export interface TableCamera {' frontend/src/lib/render/draw.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-23T01:39:38+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 2e8a1d4
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/render/draw.ts"
-      - file: "frontend/src/lib/components/TableView.svelte"
+    - commit: 2e8a1d4
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/render/draw.ts
+    - file: frontend/src/lib/components/TableView.svelte
 
 - id: tableview-draws-all-frames
-  statement: "`TableView` は全フレームの3D俯瞰ビューを指す"
-  timecode: "2026-07-23T01:39:38+09:00"
+  statement: '`TableView` は、コードで名指すとき、全フレームの3D俯瞰ビューを指す'
+  checks:
+  - リポジトリのルートで `git ls-files frontend/src/lib/components/TableView.svelte` を実行すると、出力が 1 行になる
+  timecode: '2026-07-23T01:39:38+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 2e8a1d4
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/components/TableView.svelte"
-      - file: "frontend/src/App.svelte"
+    - commit: 2e8a1d4
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/components/TableView.svelte
+    - file: frontend/src/App.svelte
 
 - id: test-runner-split
-  statement: "純関数と state の単体は Vitest、ブラウザでしか壊れない経路は Playwright で試す"
-  timecode: "2026-07-30T21:55:03+09:00"
+  statement: テストは、置き場所を決めるとき、Vitest の `*.test.ts` を `frontend/src/` に、Playwright の `*.spec.ts` を `frontend/e2e/` に置く
+  checks:
+  - 'リポジトリのルートで `grep -n -E ''"test": "vitest run"|"test:e2e": "playwright test'' frontend/package.json` を実行すると、出力が 2 行になる'
+  - リポジトリのルートで `git ls-files 'frontend/*.spec.ts' 'frontend/**/*.spec.ts' | grep -v '^frontend/e2e/'; git ls-files 'frontend/*.test.ts' 'frontend/**/*.test.ts' | grep -v '^frontend/src/'` を実行すると、出力が空になる
+  timecode: '2026-07-30T21:55:03+09:00'
   granularity: convention
   rationale:
-    - "E2E を preview に対して回すことと WebKit をローカルで回すことが、ブラウザ経路を Playwright に任せるこの線引きの上にある"
+  - E2E を preview に対して回すことと WebKit をローカルで回すことが、ブラウザ経路を Playwright に任せるこの線引きの上にある
   grounds:
     references:
-      - node-parity-test-defines-output
+    - node-parity-test-defines-output
     implementation:
-      - commit: b16c7fb
-        shows: "ADR-0006 に記録した(ADR は削除済み。全文は履歴に残る)"
-      - file: "frontend/vite.config.ts"
-      - file: "frontend/playwright.config.ts"
+    - commit: b16c7fb
+      shows: ADR-0006 に記録した(ADR は削除済み。全文は履歴に残る)
+    - file: frontend/vite.config.ts
+    - file: frontend/playwright.config.ts
 
 - id: tests-sit-beside-source
-  statement: "単体テストは対象と同じディレクトリに `*.test.ts` で置く"
-  timecode: "2026-07-27T20:01:38+09:00"
+  statement: 単体テストは、置き場所を決めるとき、対象と同じディレクトリに `*.test.ts` で置く
+  checks:
+  - リポジトリのルートで `for t in $(git ls-files 'frontend/src/**/*.test.ts'); do b=$(basename "$t" | sed -E 's/\.(parity|reorder)?\.?test\.ts$//; s/\.test\.ts$//'); d=$(dirname "$t"); ls "$d/$b".ts "$d/$b".svelte "$d/$b".svelte.ts 2>/dev/null | grep -q . || echo "$t"; done` を実行すると、出力が空になる
+  timecode: '2026-07-27T20:01:38+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 385ce3f
-        shows: "parser / generate のテストが隣に置かれた"
-      - commit: 65999e8
-        shows: "data 層も同じ"
-      - commit: f7c2489
-        shows: "追加テストも同じ"
-      - commit: 0e9e787
-        shows: "コンポーネントのテストも隣に置かれた(反復)"
-      - file: "frontend/src"
+    - commit: 385ce3f
+      shows: parser / generate のテストが隣に置かれた
+    - commit: 65999e8
+      shows: data 層も同じ
+    - commit: f7c2489
+      shows: 追加テストも同じ
+    - commit: 0e9e787
+      shows: コンポーネントのテストも隣に置かれた(反復)
+    - file: frontend/src
 
 - id: textarea-overlays-highlight
-  statement: "透明な textarea をハイライト済みの `<pre>` に重ね、Alt を押す間は textarea のポインタイベントを切る"
-  timecode: "2026-07-26T02:58:12+09:00"
+  statement: '`Editor` は、式を表示するとき、透明な textarea をハイライト済みの `<pre>` に重ね、Alt の間は textarea のポインタイベントを切る'
+  checks:
+  - 'リポジトリのルートで `awk ''/^\.struct-ta \{/,/^\}/'' frontend/src/app.css | grep -n -E ''color: transparent''` を実行すると、出力が 1 行以上になる'
+  - 'リポジトリのルートで `grep -n "ta.style.pointerEvents = on ? ''none'' : ''''" frontend/src/lib/render/number-scrub.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-26T02:58:12+09:00'
   granularity: choice
   grounds:
     references:
-      - numberscrub-scrubs-numbers
+    - numberscrub-scrubs-numbers
     implementation:
-      - commit: c1a0dbe
-        shows: "ADR-0003 に記録した(ADR は削除済み。全文は履歴に残る)"
-      - file: "frontend/src/lib/components/Editor.svelte"
-      - file: "frontend/src/lib/render/number-scrub.ts"
+    - commit: c1a0dbe
+      shows: ADR-0003 に記録した(ADR は削除済み。全文は履歴に残る)
+    - file: frontend/src/lib/components/Editor.svelte
+    - file: frontend/src/lib/render/number-scrub.ts
 
 - id: ui-reaches-data-through-services
-  statement: "UI は data 層を直接呼ばず、services 層を通す"
-  timecode: "2026-07-25T11:54:51+09:00"
+  statement: UI(`App.svelte`・`components/`・`render/`)は、data 層の機能を使うとき、`WavetablePlayer` を除いて services 層を通す
+  checks:
+  - リポジトリのルートで `git grep -n "from '\$lib/data/" -- frontend/src/App.svelte frontend/src/lib/components frontend/src/lib/render ':!*.test.ts' | grep -v 'WavetablePlayer'` を実行すると、出力が空になる
+  - リポジトリのルートで `grep -n "from '\$lib/services/" frontend/src/App.svelte` を実行すると、出力が 1 行以上になる
+  timecode: '2026-07-25T11:54:51+09:00'
   granularity: convention
   rationale:
-    - "services の無状態・data を直接読める例外・シリアライザの置き場所が、どれも data への入口を services に絞ることから導かれている"
+  - services の無状態・data を直接読める例外・シリアライザの置き場所が、どれも data への入口を services に絞ることから導かれている
   grounds:
     implementation:
-      - commit: 65999e8
-        shows: "data 層が置かれ、UI が直接呼んでいた"
-      - commit: 1deab85
-        shows: "services 層を新設して入口を一本化した(収束)"
-      - file: "frontend/src/lib/services"
-      - file: "frontend/src/App.svelte"
+    - commit: 65999e8
+      shows: data 層が置かれ、UI が直接呼んでいた
+    - commit: 1deab85
+      shows: services 層を新設して入口を一本化した(収束)
+    - file: frontend/src/lib/services
+    - file: frontend/src/App.svelte
 
 - id: unformatformula-joins-lines
-  statement: "`unformatFormula` は整形した式を正準の1行に戻す処理を指す"
-  timecode: "2026-07-23T01:32:04+09:00"
+  statement: '`unformatFormula` は、コードで名指すとき、整形した式を正準の1行に戻す処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function unformatFormula(s: string): string {'' frontend/src/lib/logic/format.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-23T01:32:04+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 7ce4c38
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/format.ts"
-      - file: "frontend/src/lib/components/Editor.svelte"
-      - file: "frontend/src/lib/logic/format.test.ts"
-      - file: "frontend/src/lib/state.svelte.ts"
+    - commit: 7ce4c38
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/format.ts
+    - file: frontend/src/lib/components/Editor.svelte
+    - file: frontend/src/lib/logic/format.test.ts
+    - file: frontend/src/lib/state.svelte.ts
 
 - id: url-safe-limit-caps-share-link
-  statement: "`URL_SAFE_LIMIT` は共有リンクの安全な長さの上限(2000)を指す"
-  timecode: "2026-07-23T01:19:23+09:00"
+  statement: '`URL_SAFE_LIMIT` は、コードで名指すとき、共有リンクの安全な長さの上限(2000)を指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export const URL_SAFE_LIMIT = 2000 // practical safe URL length across browsers/servers' frontend/src/lib/data/preset.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-23T01:19:23+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 65999e8
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/data/preset.ts"
-      - file: "frontend/src/lib/services/preset.ts"
+    - commit: 65999e8
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/data/preset.ts
+    - file: frontend/src/lib/services/preset.ts
 
 - id: varsfor-allows-variables
-  statement: "`varsFor` は変数空間と Base かどうかから許可する変数を返す処理を指す"
-  timecode: "2026-07-27T18:43:41+09:00"
+  statement: '`varsFor` は、コードで名指すとき、変数空間と Base かどうかから許可する変数を返す処理を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export function varsFor(space: FormulaSpace, isBase = false): Set<string> {'' frontend/src/lib/logic/formula/language.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-27T18:43:41+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: ad7c5a1
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/formula/language.ts"
-      - file: "frontend/src/lib/logic/formula/parser.ts"
-      - file: "frontend/src/lib/state.svelte.ts"
+    - commit: ad7c5a1
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/formula/language.ts
+    - file: frontend/src/lib/logic/formula/parser.ts
+    - file: frontend/src/lib/state.svelte.ts
 
 - id: vf-is-vector-helpers
-  statement: "`VF` は生成時に渡すベクトル関数の実装を指す"
-  timecode: "2026-07-22T15:58:20+09:00"
+  statement: '`VF` は、コードで名指すとき、生成時に渡すベクトル関数の実装を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export const VF: VfHelpers = {'' frontend/src/lib/logic/formula/language.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-22T15:58:20+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 385ce3f
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/formula/language.ts"
-      - file: "frontend/src/lib/logic/dsp/generate.ts"
-      - file: "frontend/src/lib/logic/formula/parser.test.ts"
+    - commit: 385ce3f
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/formula/language.ts
+    - file: frontend/src/lib/logic/dsp/generate.ts
+    - file: frontend/src/lib/logic/formula/parser.test.ts
 
 - id: vfhelpers-is-vector-helpers-shape
-  statement: "`VfHelpers` はベクトル関数の実装の形を指す"
-  timecode: "2026-07-22T15:58:20+09:00"
+  statement: '`VfHelpers` は、コードで名指すとき、ベクトル関数の実装の形を指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export interface VfHelpers {' frontend/src/lib/types/index.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-22T15:58:20+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 385ce3f
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/types/index.ts"
-      - file: "frontend/src/lib/logic/formula/language.ts"
+    - commit: 385ce3f
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/types/index.ts
+    - file: frontend/src/lib/logic/formula/language.ts
 
 - id: vfuncs-maps-vector-functions
-  statement: "`VFUNCS` はベクトル関数名から実装への対応を指す"
-  timecode: "2026-07-22T15:58:20+09:00"
+  statement: '`VFUNCS` は、コードで名指すとき、ベクトル関数名から実装への対応を指す'
+  checks:
+  - 'リポジトリのルートで `grep -n -F ''export const VFUNCS: Record<string, string> = Object.fromEntries('' frontend/src/lib/logic/formula/language.ts` を実行すると、出力が 1 行になる'
+  timecode: '2026-07-22T15:58:20+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 385ce3f
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/logic/formula/language.ts"
-      - file: "frontend/src/lib/logic/formula/parser.ts"
+    - commit: 385ce3f
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/logic/formula/language.ts
+    - file: frontend/src/lib/logic/formula/parser.ts
 
 - id: views-draw-through-draw-ts
-  statement: "canvas の描画は `render/draw.ts` の関数に置き、View は呼ぶだけにする"
-  timecode: "2026-07-23T01:39:38+09:00"
+  statement: 4つの View(Wave・Table・Spectrum・Phase)は、canvas に描くとき、`render/draw.ts` の関数を呼び、描画命令を自分で持たない
+  checks:
+  - リポジトリのルートで `git grep -l "from '\$lib/render/draw'" -- frontend/src/lib/components | grep -c -E '(Wave|Table|Spectrum|Phase)View.svelte'` を実行すると、出力が 4 になる
+  - リポジトリのルートで `git grep -n -E 'fillRect|lineTo|\.stroke\(' -- frontend/src/lib/components/WaveView.svelte frontend/src/lib/components/TableView.svelte frontend/src/lib/components/SpectrumView.svelte frontend/src/lib/components/PhaseView.svelte` を実行すると、出力が空になる
+  timecode: '2026-07-23T01:39:38+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 2e8a1d4
-        shows: "4つの View が同じ形で draw.ts を呼んだ(反復)"
-      - file: "frontend/src/lib/render/draw.ts"
+    - commit: 2e8a1d4
+      shows: 4つの View が同じ形で draw.ts を呼んだ(反復)
+    - file: frontend/src/lib/render/draw.ts
 
 - id: wavetable-is-derived-table
-  statement: "`Wavetable` は生成結果(フレーム列と付随データ)。永続化しないを指す"
-  timecode: "2026-07-22T15:58:20+09:00"
+  statement: '`Wavetable` は、コードで名指すとき、生成結果(フレーム列と付随データ)。永続化しないを指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export interface Wavetable {' frontend/src/lib/types/index.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-22T15:58:20+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 385ce3f
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/types/index.ts"
-      - file: "frontend/src/lib/logic/dsp/generate.ts"
-      - file: "frontend/src/lib/state.svelte.ts"
+    - commit: 385ce3f
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/types/index.ts
+    - file: frontend/src/lib/logic/dsp/generate.ts
+    - file: frontend/src/lib/state.svelte.ts
 
 - id: wavetableplayer-is-the-audio-engine
-  statement: "`WavetablePlayer` は試聴の音エンジン(AudioWorklet を駆動する)を指す"
-  timecode: "2026-07-23T01:39:38+09:00"
+  statement: '`WavetablePlayer` は、コードで名指すとき、試聴の音エンジン(AudioWorklet を駆動する)を指す'
+  checks:
+  - リポジトリのルートで `grep -n -F 'export class WavetablePlayer {' frontend/src/lib/data/player.svelte.ts` を実行すると、出力が 1 行になる
+  timecode: '2026-07-23T01:39:38+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 2e8a1d4
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/data/player.svelte.ts"
-      - file: "frontend/src/App.svelte"
+    - commit: 2e8a1d4
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/data/player.svelte.ts
+    - file: frontend/src/App.svelte
 
 - id: waveview-draws-current-frame
-  statement: "`WaveView` は現フレームの波形ビューを指す"
-  timecode: "2026-07-23T01:39:38+09:00"
+  statement: '`WaveView` は、コードで名指すとき、現フレームの波形ビューを指す'
+  checks:
+  - リポジトリのルートで `git ls-files frontend/src/lib/components/WaveView.svelte` を実行すると、出力が 1 行になる
+  timecode: '2026-07-23T01:39:38+09:00'
   granularity: choice
   grounds:
     implementation:
-      - commit: 2e8a1d4
-        shows: "定義したファイルの外から初めて名指しされた"
-      - file: "frontend/src/lib/components/WaveView.svelte"
-      - file: "frontend/src/App.svelte"
+    - commit: 2e8a1d4
+      shows: 定義したファイルの外から初めて名指しされた
+    - file: frontend/src/lib/components/WaveView.svelte
+    - file: frontend/src/App.svelte
 
 - id: webkit-runs-locally
-  statement: "CI の E2E は Chromium だけにし、WebKit はリリース前にローカルで回す"
-  timecode: "2026-07-30T21:55:03+09:00"
+  statement: CI は、E2E を回すとき、Chromium だけを使い WebKit を使わない
+  checks:
+  - 'リポジトリのルートで `grep -n ''"test:e2e": "playwright test --project=chromium"'' frontend/package.json` を実行すると、出力が 1 行になる'
+  - リポジトリのルートで `git grep -n -i 'webkit' -- .github/workflows` を実行すると、出力が空になる
+  timecode: '2026-07-30T21:55:03+09:00'
   granularity: choice
   grounds:
     references:
-      - test-runner-split
+    - test-runner-split
     implementation:
-      - commit: b16c7fb
-        shows: "ADR-0006 に記録した(ADR は削除済み。全文は履歴に残る)"
-      - file: "frontend/playwright.config.ts"
+    - commit: b16c7fb
+      shows: ADR-0006 に記録した(ADR は削除済み。全文は履歴に残る)
+    - file: frontend/playwright.config.ts
 
 - id: working-state-saves-on-every-edit
-  statement: "作業状態は編集のたびに保存し、手で保存させるボタンを置かない"
-  timecode: "2026-12-09T18:50:05+09:00"
+  statement: ストアは、作業状態が編集されたとき、そのたびに `persist()` で保存し、UI に手で保存させるボタンを置かない
+  checks:
+  - リポジトリのルートで `grep -c 'this.persist()' frontend/src/lib/state.svelte.ts` を実行すると、出力が 7 以上になる
+  - リポジトリのルートで `grep -n -E 'refresh|Refresh' frontend/src/App.svelte` を実行すると、出力が空になる
+  timecode: '2026-12-09T18:50:05+09:00'
   granularity: choice
   grounds:
     references:
-      - saveworkingstate-writes-store
+    - saveworkingstate-writes-store
     implementation:
-      - commit: 89dcba9
-        shows: "app.persist() を呼ぶだけの Refresh を撤去し、E2E を実際の編集に置き換えた"
-      - commit: ce17402
-        shows: "state.svelte.ts の編集ごとの persist() は、周りの UI が何度も変わる間も動いていない(静止)"
-      - file: "frontend/src/lib/state.svelte.ts"
+    - commit: 89dcba9
+      shows: app.persist() を呼ぶだけの Refresh を撤去し、E2E を実際の編集に置き換えた
+    - commit: ce17402
+      shows: state.svelte.ts の編集ごとの persist() は、周りの UI が何度も変わる間も動いていない(静止)
+    - file: frontend/src/lib/state.svelte.ts
 
 - id: worklet-prebuilt-into-public
-  statement: "AudioWorklet のプロセッサは別の Vite lib ビルド(IIFE)で `public/` に事前ビルドし、`?worker&url` や `new URL()` では読み込まない"
-  timecode: "2026-07-25T11:44:48+09:00"
+  statement: AudioWorklet のプロセッサは、ビルドされるとき、別の Vite lib ビルド(IIFE)で `public/` に出力し、`?worker` や `new URL()` では読み込まない
+  checks:
+  - 'リポジトリのルートで `grep -n -E "formats: \[''iife''\]|outDir: ''public''" frontend/vite.worklet.config.ts` を実行すると、出力が 2 行になる'
+  - 'リポジトリのルートで `grep -n -E ''"pre(dev|build)": "pnpm build:worklet"'' frontend/package.json` を実行すると、出力が 2 行になる'
+  - リポジトリのルートで `git grep -n -E '\?worker|new URL\(' -- frontend/src` を実行すると、出力が空になる
+  timecode: '2026-07-25T11:44:48+09:00'
   granularity: choice
   grounds:
     references:
-      - playback-runs-in-audioworklet
+    - playback-runs-in-audioworklet
     implementation:
-      - commit: 213f7a9
-        shows: "ADR-0001 に記録した(ADR は削除済み。全文は履歴に残る)"
-      - file: "frontend/vite.worklet.config.ts"
+    - commit: 213f7a9
+      shows: ADR-0001 に記録した(ADR は削除済み。全文は履歴に残る)
+    - file: frontend/vite.worklet.config.ts
