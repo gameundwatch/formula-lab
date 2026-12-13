@@ -2,8 +2,8 @@
 
 This file is the project's **canon of meaning and naming** — the single source
 of truth for terminology. Diagram element names, code identifiers, and document
-terms all follow it. Canonical notation is **English** (this file lives at the
-en-US docs root; the `ja-JP/` docs reference it rather than duplicating it). The
+terms all follow it. Canonical notation is **English** (the rest of `docs/` is Japanese and
+references this file rather than duplicating it). The
 "Term (日本語)" column is retained because fixing the Japanese-term ⇄
 English-identifier correspondence is the whole point of the ledger.
 
@@ -31,19 +31,19 @@ existing term is a design change — do it deliberately.
 | プリセット名 | The optional name of a preset | presetName | Phase1(a) `#presetName` |
 | スニペット | A reusable formula fragment insertable via completion: `{ label, insert, tags? }` | Snippet | Phase1(a) `DEFAULT_SNIPPETS` |
 | スニペット辞典 | The user's collection of snippets (persisted in localStorage). A management surface only — it never inserts | SnippetDictionary | Phase1(f) `userSnippets` |
-| スニペットタグ | A free label a user puts on a snippet to say what it is *for*. Lowercased identifier (`[a-z][a-z0-9_]*`), several per snippet. Purpose only: a snippet's variable space is derivable from its text and is deliberately not a tag | SnippetTag (`Snippet.tags`) | v0.6.0; ADR-0007 |
+| スニペットタグ | A free label a user puts on a snippet to say what it is *for*. Lowercased identifier (`[a-z][a-z0-9_]*`), several per snippet. Purpose only: a snippet's variable space is derivable from its text and is deliberately not a tag | SnippetTag (`Snippet.tags`) | v0.6.0; [`snippets-classified-by-tags`](codifier/index.html#snippets-classified-by-tags) |
 | エディタ | The single editing surface for the currently selected formula; it appears inline in whichever row is expanded | Editor | Phase1(a) `#advLayers`; current `makeEditor` |
-| 編集対象 | Which row is expanded into the Editor (Base or a specific Stage), or nothing at all while a stage is being dragged. Exactly one row is open otherwise — ADR-0003 / ADR-0005 | EditTarget (`{kind:'base'} \| {kind:'stage', i} \| {kind:'none'}`) | Phase1(c) `SEL` |
+| 編集対象 | Which row is expanded into the Editor (Base or a specific Stage), or nothing at all while a stage is being dragged. Exactly one row is open otherwise — [`editor-opens-in-selected-row`](codifier/index.html#editor-opens-in-selected-row) / [`chain-reorder-uses-dnd-kit`](codifier/index.html#chain-reorder-uses-dnd-kit) | EditTarget (`{kind:'base'} \| {kind:'stage', i} \| {kind:'none'}`) | Phase1(c) `SEL` |
 | 補完 | The editor's input completion candidates | completion | Phase1(b) `attachAutocomplete` |
 | 数値スクラブ | Adjusting a number by Alt+drag | numberScrub | Phase1(b) `Scrub` |
 | プレビュー(試聴) | Playback via Web Audio, with Note / Frames / WT Position | preview / playback | Phase1(a) `#play` |
 | エクスポート | Writing data out to a file the user keeps. The kind is carried by a modifier, never by `export` alone | export (`exportWavetableWav` / `exportWavetablePng` / `exportSnippets`) | Phase1(a) `#export`, `#exportpng`; SnippetModal Export |
-| サービス | A use case: one composition of several logic/data calls, and the only entry point into the data-access layer | Service (`src/lib/services/`) | ADR-0002 |
-| 変数空間 | The set of variables a formula may reference. Exactly three, mutually exclusive; a formula belongs to one of them. Chain stages carry it as their type; Base derives it (Base is never `phase`) | FormulaSpace (`'wave' \| 'spectrum' \| 'phase'`) | v0.4.0; ADR-0004 |
-| Waveステージ / Wave式 | A stage in the `wave` space: receives the previous sample as `in` and maps it (variables `x` `w` `y` `z` `in`) | WaveStage (`type:'wave'`) | v0.4.0; ADR-0004 |
-| Spectrumステージ / Spectrum式 | A stage in the `spectrum` space: receives a harmonic's magnitude as `in` and maps it (variables `q` `y` `z` `in`) | SpectrumStage (`type:'spectrum'`) | v0.4.0; ADR-0004 |
-| Phaseステージ / Phase式 | A stage in the `phase` space: receives a harmonic's phase as `in` and adds φ(p) to it, in cycles (variables `p` `y` `z` `in`) | PhaseStage (`type:'phase'`) | v0.4.0; ADR-0004 |
-| 空間の導出 | Reading a formula's FormulaSpace out of its source text (`p`→phase, `q`→spectrum, `x`/`w`→wave). Returns nothing when the text carries no such variable | getFormulaSpace | v0.4.0; ADR-0004 |
+| サービス | A use case: one composition of several logic/data calls, and the only entry point into the data-access layer | Service (`src/lib/services/`) | [`ui-reaches-data-through-services`](codifier/index.html#ui-reaches-data-through-services) |
+| 変数空間 | The set of variables a formula may reference. Exactly three, mutually exclusive; a formula belongs to one of them. Chain stages carry it as their type; Base derives it (Base is never `phase`) | FormulaSpace (`'wave' \| 'spectrum' \| 'phase'`) | v0.4.0; [`formula-space-derived-not-declared`](codifier/index.html#formula-space-derived-not-declared) |
+| Waveステージ / Wave式 | A stage in the `wave` space: receives the previous sample as `in` and maps it (variables `x` `w` `y` `z` `in`) | WaveStage (`type:'wave'`) | v0.4.0; [`formula-space-derived-not-declared`](codifier/index.html#formula-space-derived-not-declared) |
+| Spectrumステージ / Spectrum式 | A stage in the `spectrum` space: receives a harmonic's magnitude as `in` and maps it (variables `q` `y` `z` `in`) | SpectrumStage (`type:'spectrum'`) | v0.4.0; [`formula-space-derived-not-declared`](codifier/index.html#formula-space-derived-not-declared) |
+| Phaseステージ / Phase式 | A stage in the `phase` space: receives a harmonic's phase as `in` and adds φ(p) to it, in cycles (variables `p` `y` `z` `in`) | PhaseStage (`type:'phase'`) | v0.4.0; [`formula-space-derived-not-declared`](codifier/index.html#formula-space-derived-not-declared) |
+| 空間の導出 | Reading a formula's FormulaSpace out of its source text (`p`→phase, `q`→spectrum, `x`/`w`→wave). Returns nothing when the text carries no such variable | getFormulaSpace | v0.4.0; [`formula-space-derived-not-declared`](codifier/index.html#formula-space-derived-not-declared) |
 
 Naming cautions:
 - **A space name alone is the quantity; suffixed with `Stage` it is the段.**
@@ -67,10 +67,10 @@ different concept.
 
 | Term (日本語) | Was | Code identifier | Retired in | Why |
 |----------------|-----|-----------------|-----------|-----|
-| スキャン | A mode that auto-scans WT Position via an LFO during playback | scan | v0.2.0 | Unused. Its `onScanPos` callback was the only worklet → main channel; removing it made preview communication one-way. See ADR-0001. |
-| Filterステージ / Filter式 | A stage that received the previous waveform as `in` and transformed it; time domain without `q`, FFT-bin domain with it | FilterStage (`type:'filter'`) | v0.4.0 | One term covered two variable spaces, so the row could not say which one it was in — the defect v0.4.0 exists to fix. Split into **WaveStage** and **SpectrumStage**. The serialized value `'filter'` is rejected on load, not remapped. See ADR-0004. |
-| Phaseステージ / Phase式 | A stage that adds φ(p) to each harmonic's phase | PhaserStage (`type:'phaser'`) | v0.4.0 | Renamed to **PhaseStage** (`type:'phase'`). "Phaser" names an established all-pass comb effect, which this is not; with the space names in place, the `Stage` suffix now carries the disambiguation the old spelling was doing. See ADR-0004. |
-| スニペット分類 | The category enum of a snippet: `basic / spectrum / modulator / additive / q-map / phase` | SnippetCategory (`SNIPPET_CATEGORIES`) | v0.6.0 | Replaced by **SnippetTag**. A fixed enum decides the six purposes on the user's behalf, and one of the six was never used by any snippet. The obvious replacement — classifying by the derivable variable space — is rejected in ADR-0007. Old values are dropped on load, not remapped. |
+| スキャン | A mode that auto-scans WT Position via an LFO during playback | scan | v0.2.0 | Unused. Its `onScanPos` callback was the only worklet → main channel; removing it made preview communication one-way. See [`playback-runs-in-audioworklet`](codifier/index.html#playback-runs-in-audioworklet). |
+| Filterステージ / Filter式 | A stage that received the previous waveform as `in` and transformed it; time domain without `q`, FFT-bin domain with it | FilterStage (`type:'filter'`) | v0.4.0 | One term covered two variable spaces, so the row could not say which one it was in — the defect v0.4.0 exists to fix. Split into **WaveStage** and **SpectrumStage**. The serialized value `'filter'` is rejected on load, not remapped. See [`formula-space-derived-not-declared`](codifier/index.html#formula-space-derived-not-declared). |
+| Phaseステージ / Phase式 | A stage that adds φ(p) to each harmonic's phase | PhaserStage (`type:'phaser'`) | v0.4.0 | Renamed to **PhaseStage** (`type:'phase'`). "Phaser" names an established all-pass comb effect, which this is not; with the space names in place, the `Stage` suffix now carries the disambiguation the old spelling was doing. See [`formula-space-derived-not-declared`](codifier/index.html#formula-space-derived-not-declared). |
+| スニペット分類 | The category enum of a snippet: `basic / spectrum / modulator / additive / q-map / phase` | SnippetCategory (`SNIPPET_CATEGORIES`) | v0.6.0 | Replaced by **SnippetTag**. A fixed enum decides the six purposes on the user's behalf, and one of the six was never used by any snippet. The obvious replacement — classifying by the derivable variable space — is rejected in [`snippets-classified-by-tags`](codifier/index.html#snippets-classified-by-tags). Old values are dropped on load, not remapped. |
 | スニペット挿入指定 | Where the caret lands, or what gets selected, right after a snippet is inserted | `Snippet.sel` / `Snippet.caret` | v0.6.0 | Removed with the rewrite of `DEFAULT_SNIPPETS`; the offsets were hand-counted per formula. `Completion.caret` survives — function completions (`sin()`) still place the caret inside the parens — but `Completion.sel` had no other producer and went with it. |
 
 ### Operating rules
@@ -139,7 +139,7 @@ Conventions that stem from the chosen tech stack.
   under `$lib/` as framework-agnostic TS (no Svelte imports in the logic layer).
 - **Services** live in `$lib/services/` as framework-agnostic TS. They never
   import `app` — arguments in, values out. They are the only modules allowed to
-  import `$lib/data/` (ADR-0002).
+  import `$lib/data/` ([`ui-reaches-data-through-services`](codifier/index.html#ui-reaches-data-through-services)).
 - **`data/` may use runes** where a seam has to be observable by the UI; such a
   file is named `*.svelte.ts` (e.g. `data/player.svelte.ts`, whose `isPlaying`
   is `$state`). The prohibition on Svelte imports applies to `logic/`, not

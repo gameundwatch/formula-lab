@@ -1,0 +1,535 @@
+version: 2
+name: Formula Lab
+scale: 0.5
+base_url: http://localhost:5173/
+viewport: {w: 1400, h: 1000}
+
+state_vars:
+  - {name: player.isPlaying, initial: false, source: "frontend/src/lib/data/player.svelte.ts:13", description: "Needs a real AudioContext; the playing look is reproduced by clicking Play"}
+  - {name: player.status, initial: "", source: "frontend/src/lib/data/player.svelte.ts:15", description: "Set only on audio failures; not reproducible by an action"}
+  - {name: app.editTarget.kind, initial: base, source: "frontend/src/lib/state.svelte.ts:26"}
+  - {name: app.chain.length, initial: 0, source: "frontend/src/lib/state.svelte.ts:17"}
+  - {name: stage.isMuted, initial: false, source: "frontend/src/lib/components/ChainRow.svelte:42"}
+  - {name: app.showSnippets, initial: false, source: "frontend/src/lib/state.svelte.ts:30"}
+  - {name: ac.open, initial: false, source: "frontend/src/lib/render/autocomplete.svelte.ts:8"}
+  - {name: focused, initial: false, source: "frontend/src/lib/components/Editor.svelte:35"}
+  - {name: enabled, initial: CHORD_ENABLED, source: "frontend/src/lib/components/Legend.svelte:5"}
+  - {name: editIndex, initial: -2, source: "frontend/src/lib/components/SnippetModal.svelte:14"}
+  - {name: formErr, initial: "", source: "frontend/src/lib/components/SnippetModal.svelte:18"}
+  - {name: note, initial: "", source: "frontend/src/lib/components/SnippetModal.svelte:19"}
+  - {name: picked, initial: [], source: "frontend/src/lib/components/SnippetModal.svelte:20"}
+  - {name: pendingRestore, initial: null, source: "frontend/src/lib/components/SnippetModal.svelte:21"}
+
+nodes:
+  - id: page
+    kind: page
+    label: Formula Lab
+    url: ./
+    children:
+      - {ref: App}
+
+  - id: Editor
+    kind: component
+    name: Editor
+    shared: true
+    label: Formula editor
+    source: "frontend/src/lib/components/Editor.svelte:296"
+    selector: [".fx-field", ".ac-pop"]
+    children:
+      - name: div.struct-editor
+        selector: ".struct-editor"
+        source: "frontend/src/lib/components/Editor.svelte:297"
+        children:
+          - name: div.struct-gutter
+            selector: ".struct-gutter"
+            when: isOpen
+            source: "frontend/src/lib/components/Editor.svelte:298"
+          - name: div.struct-inner
+            selector: ".struct-inner"
+            source: "frontend/src/lib/components/Editor.svelte:299"
+            children:
+              - name: div.struct-active-line
+                selector: ".struct-active-line"
+                when: isOpen
+                source: "frontend/src/lib/components/Editor.svelte:302"
+              - name: pre.struct-pre
+                selector: ".struct-pre"
+                source: "frontend/src/lib/components/Editor.svelte:306"
+              - name: textarea.struct-ta
+                selector: ".struct-ta"
+                source: "frontend/src/lib/components/Editor.svelte:317"
+      - id: AcPopup
+        kind: component
+        name: AcPopup
+        label: Completion popup
+        selector: ".ac-pop"
+        when: ac.open
+        source: "frontend/src/lib/components/AcPopup.svelte:8"
+        states:
+          - id: open
+            label: Completing
+            set: {ac.open: true}
+            actions:
+              - click: ".signal-card > .summary-row .struct-ta"
+              - press: End
+              - press: Enter
+              - press: s
+              - press: i
+              - wait: 200
+        children:
+          - name: li.ac-item
+            selector: ".ac-item"
+            each: ac.items
+            source: "frontend/src/lib/components/AcPopup.svelte:10"
+            children:
+              - {name: span.ac-kind, selector: ".ac-kind", source: "frontend/src/lib/components/AcPopup.svelte:20"}
+              - {name: span.ac-name, selector: ".ac-name", source: "frontend/src/lib/components/AcPopup.svelte:21"}
+              - {name: span.ac-desc, selector: ".ac-desc", source: "frontend/src/lib/components/AcPopup.svelte:22"}
+
+  - id: App
+    kind: component
+    name: App
+    label: Root component
+    source: "frontend/src/App.svelte:69"
+    selector: "#app"
+    children:
+      - id: wrap
+        name: div.wrap
+        selector: ".wrap"
+        source: "frontend/src/App.svelte:69"
+        children:
+          - id: header
+            name: header
+            selector: ":scope > header"
+            source: "frontend/src/App.svelte:70"
+            children:
+              - name: div.header-top
+                selector: ".header-top"
+                source: "frontend/src/App.svelte:71"
+                children:
+                  - name: div.header-title
+                    selector: ".header-title"
+                    source: "frontend/src/App.svelte:72"
+                    children:
+                      - name: h1
+                        selector: "h1"
+                        source: "frontend/src/App.svelte:73"
+                        children:
+                          - {name: span.grad, selector: ".grad", source: "frontend/src/App.svelte:73"}
+                      - {name: span.sub, selector: ".sub", source: "frontend/src/App.svelte:74"}
+                  - id: snippetsBtn
+                    name: "button#snippetsBtn"
+                    label: Snippets
+                    selector: "#snippetsBtn"
+                    source: "frontend/src/App.svelte:76"
+                    children:
+                      - {name: i.fa-book, selector: "i", source: "frontend/src/App.svelte:76"}
+              - name: div.header-bar
+                selector: ".header-bar"
+                source: "frontend/src/App.svelte:78"
+                children:
+                  - {name: "input#presetName", selector: "#presetName", source: "frontend/src/App.svelte:79"}
+                  - name: div.header-actions
+                    selector: ".header-actions"
+                    source: "frontend/src/App.svelte:88"
+                    children:
+                      - name: "button[title=Save]"
+                        selector: "button[title=Save]"
+                        source: "frontend/src/App.svelte:89"
+                        children: [{name: i.fa-download, selector: "i", source: "frontend/src/App.svelte:89"}]
+                      - name: "button[title=Load]"
+                        selector: "button[title=Load]"
+                        source: "frontend/src/App.svelte:90"
+                        children: [{name: i.fa-upload, selector: "i", source: "frontend/src/App.svelte:90"}]
+                      - name: "button[title=Share]"
+                        selector: "button[title=Share]"
+                        source: "frontend/src/App.svelte:91"
+                        children: [{name: i.fa-link, selector: "i", source: "frontend/src/App.svelte:91"}]
+                      - {name: "input[type=file]", selector: "input[type=file]", source: "frontend/src/App.svelte:92", description: "Hidden (display:none); opened by Load"}
+                      - {name: span.header-sep, selector: ".header-sep", source: "frontend/src/App.svelte:100"}
+                      - name: "button[title=Reseed]"
+                        selector: "button[title=Reseed]"
+                        source: "frontend/src/App.svelte:101"
+                        children: [{name: i.fa-dice, selector: "i", source: "frontend/src/App.svelte:101"}]
+          - id: controls
+            name: div.controls
+            selector: ":scope > .controls"
+            source: "frontend/src/App.svelte:106"
+            children:
+              - id: play
+                name: "button#play"
+                label: Play / Stop
+                selector: "#play"
+                source: "frontend/src/App.svelte:107"
+                states:
+                  - {id: idle, label: Stopped, set: {player.isPlaying: false}}
+                  - {id: playing, label: Playing, set: {player.isPlaying: true}, actions: [{click: "#play"}, {wait: 300}]}
+                children:
+                  - {name: i.fa-play, selector: "i", source: "frontend/src/App.svelte:114"}
+              - name: "div.ctl[Note]"
+                selector: ".ctl:has(#note)"
+                source: "frontend/src/App.svelte:116"
+                children:
+                  - {name: "label[for=note]", selector: "label", source: "frontend/src/App.svelte:117"}
+                  - {name: "select#note", selector: "#note", source: "frontend/src/App.svelte:118"}
+              - name: div.ctl.posrow
+                selector: ".posrow"
+                source: "frontend/src/App.svelte:126"
+                children:
+                  - {name: "label[for=pos]", selector: "label", source: "frontend/src/App.svelte:127"}
+                  - name: div.pos-field
+                    selector: ".pos-field"
+                    source: "frontend/src/App.svelte:128"
+                    children:
+                      - {name: "input#pos", selector: "#pos", source: "frontend/src/App.svelte:129"}
+                      - {name: "output#posval", selector: "#posval", source: "frontend/src/App.svelte:130"}
+              - {name: span.audio-status, selector: ".audio-status", when: player.status, source: "frontend/src/App.svelte:133", description: "Shown only on audio failures"}
+              - {name: span.controls-sep, selector: ".controls-sep", source: "frontend/src/App.svelte:134"}
+              - name: "div.ctl[Frames]"
+                selector: ".ctl:has(#frames)"
+                source: "frontend/src/App.svelte:135"
+                children:
+                  - name: "label[for=frames]"
+                    selector: "label"
+                    source: "frontend/src/App.svelte:136"
+                    children: [{name: "span#framecountlbl", selector: "#framecountlbl", source: "frontend/src/App.svelte:136"}]
+                  - {name: "select#frames", selector: "#frames", source: "frontend/src/App.svelte:137"}
+              - name: "div.ctl[Export]"
+                selector: ".ctl:has(.export-btns)"
+                source: "frontend/src/App.svelte:145"
+                children:
+                  - {name: span.ctl-label, selector: ".ctl-label", source: "frontend/src/App.svelte:146"}
+                  - name: div.export-btns
+                    selector: ".export-btns"
+                    source: "frontend/src/App.svelte:147"
+                    children:
+                      - name: "button[aria-label=Export .wav]"
+                        selector: "[data-testid=export-wav]"
+                        source: "frontend/src/App.svelte:148"
+                        children:
+                          - {name: i.fa-wave-square, selector: "i", source: "frontend/src/App.svelte:149"}
+                          - {name: span.ext, selector: ".ext", source: "frontend/src/App.svelte:149"}
+                      - name: "button[aria-label=Export .png]"
+                        selector: "[data-testid=export-png]"
+                        source: "frontend/src/App.svelte:151"
+                        children:
+                          - {name: i.fa-image, selector: "i", source: "frontend/src/App.svelte:152"}
+                          - {name: span.ext, selector: ".ext", source: "frontend/src/App.svelte:152"}
+          - id: SignalCard
+            kind: component
+            name: SignalCard
+            label: Base and Chain card
+            selector: ".signal-card"
+            source: "frontend/src/lib/components/SignalCard.svelte:70"
+            children:
+              - {name: "span.section-title[Base]", selector: ":scope > .switch-bar:first-child .section-title", source: "frontend/src/lib/components/SignalCard.svelte:72"}
+              - id: baseRow
+                name: div.summary-row
+                selector: ":scope > .summary-row"
+                source: "frontend/src/lib/components/SignalCard.svelte:75"
+                children:
+                  - {name: span.summary-badge, selector: ".summary-badge", source: "frontend/src/lib/components/SignalCard.svelte:77"}
+                  - {ref: Editor}
+                  - {name: span.charcount-overlay, selector: ".charcount-overlay", source: "frontend/src/lib/components/SignalCard.svelte:89"}
+              - {name: div.card-sep, selector: ".card-sep", source: "frontend/src/lib/components/SignalCard.svelte:94"}
+              - {name: "span.section-title[Chain]", selector: ":scope > .card-sep + .switch-bar .section-title", source: "frontend/src/lib/components/SignalCard.svelte:97"}
+              - id: chainList
+                name: "div#chainList"
+                selector: "#chainList"
+                source: "frontend/src/lib/components/SignalCard.svelte:100"
+                children:
+                  - {name: div.chain-empty, selector: ".chain-empty", when: "!app.chain.length", source: "frontend/src/lib/components/SignalCard.svelte:102"}
+                  - name: "div.chain-conn[Base]"
+                    selector: ":scope > .chain-conn:first-child"
+                    when: "app.chain.length"
+                    source: "frontend/src/lib/components/SignalCard.svelte:104"
+                    states:
+                      - {id: added, label: Stage added, set: {app.chain.length: 1}, actions: [{click: ".ghost-row"}, {wait: 200}]}
+                    children:
+                      - {name: i.fa-arrow-down, selector: "i", source: "frontend/src/lib/components/SignalCard.svelte:104"}
+                      - {name: span.chain-conn-label, selector: ".chain-conn-label", source: "frontend/src/lib/components/SignalCard.svelte:104"}
+                  - id: DragDropProvider
+                    kind: component
+                    name: DragDropProvider
+                    dom: false
+                    when: "app.chain.length"
+                    source: "frontend/src/lib/components/SignalCard.svelte:105"
+                    description: "dnd-kit provider; renders no DOM of its own"
+                    children:
+                      - id: ChainRow
+                        kind: component
+                        name: ChainRow
+                        label: One Chain stage
+                        selector: ".summary-row[role=listitem]"
+                        each: app.chain
+                        source: "frontend/src/lib/components/ChainRow.svelte:39"
+                        states:
+                          - id: added
+                            label: Stage added
+                            set: {app.chain.length: 1, app.editTarget.kind: stage}
+                            actions: [{click: ".ghost-row"}, {wait: 200}]
+                          - id: muted
+                            label: Muted
+                            set: {app.chain.length: 1, stage.isMuted: true}
+                            actions: [{click: ".ghost-row"}, {wait: 200}, {click: "#chainList .mute"}, {wait: 200}]
+                        children:
+                          - name: span.row-lead
+                            selector: ".row-lead"
+                            source: "frontend/src/lib/components/ChainRow.svelte:47"
+                            children:
+                              - name: span.drag-handle
+                                selector: ".drag-handle"
+                                source: "frontend/src/lib/components/ChainRow.svelte:48"
+                                children: [{name: i.fa-grip-vertical, selector: "i", source: "frontend/src/lib/components/ChainRow.svelte:52"}]
+                              - {name: button.summary-badge, selector: "button.summary-badge", source: "frontend/src/lib/components/ChainRow.svelte:53"}
+                          - {ref: Editor}
+                          - name: div.chain-ops
+                            selector: ".chain-ops"
+                            source: "frontend/src/lib/components/ChainRow.svelte:70"
+                            children:
+                              - {name: button.mute, selector: ".mute", source: "frontend/src/lib/components/ChainRow.svelte:71"}
+                              - name: "button[title=Delete]"
+                                selector: ".adv-del"
+                                source: "frontend/src/lib/components/ChainRow.svelte:78"
+                                children: [{name: i.fa-xmark, selector: "i", source: "frontend/src/lib/components/ChainRow.svelte:84"}]
+                      - name: "div.chain-conn[Out]"
+                        selector: ".summary-row + .chain-conn"
+                        each: app.chain
+                        source: "frontend/src/lib/components/SignalCard.svelte:108"
+                        states:
+                          - {id: added, label: Stage added, set: {app.chain.length: 1}, actions: [{click: ".ghost-row"}, {wait: 200}]}
+                        children:
+                          - {name: i.fa-arrow-down, selector: "i", source: "frontend/src/lib/components/SignalCard.svelte:108"}
+                          - {name: span.chain-conn-label, selector: ".chain-conn-label", when: "i === app.chain.length - 1", source: "frontend/src/lib/components/SignalCard.svelte:108"}
+              - id: ghostRow
+                name: button.ghost-row
+                label: "+ Stage"
+                selector: ".ghost-row"
+                source: "frontend/src/lib/components/SignalCard.svelte:114"
+                children:
+                  - {name: span.summary-badge.ghost, selector: ".summary-badge", source: "frontend/src/lib/components/SignalCard.svelte:115"}
+                  - {name: span.ghost-field, selector: ".ghost-field", source: "frontend/src/lib/components/SignalCard.svelte:116"}
+              - {name: "div#err", selector: "#err", source: "frontend/src/lib/components/SignalCard.svelte:120"}
+          - name: div.grid
+            selector: ":scope > .grid"
+            source: "frontend/src/App.svelte:160"
+            children:
+              - name: "div.panel[wave]"
+                selector: ".panel:first-child"
+                source: "frontend/src/App.svelte:161"
+                children:
+                  - id: WaveView
+                    kind: component
+                    name: WaveView
+                    label: Waveform
+                    selector: ["h2:has(#crest)", "#wave"]
+                    source: "frontend/src/lib/components/WaveView.svelte:25"
+                    children:
+                      - name: h2
+                        selector: "h2"
+                        source: "frontend/src/lib/components/WaveView.svelte:25"
+                        children: [{name: "span#crest", selector: "#crest", source: "frontend/src/lib/components/WaveView.svelte:27"}]
+                      - {name: "canvas#wave", selector: "#wave", source: "frontend/src/lib/components/WaveView.svelte:29"}
+                  - id: TableView
+                    kind: component
+                    name: TableView
+                    label: Table overview
+                    selector: ["h2:has(+ #table3d)", "#table3d"]
+                    source: "frontend/src/lib/components/TableView.svelte:70"
+                    children:
+                      - {name: h2, selector: "h2", source: "frontend/src/lib/components/TableView.svelte:70"}
+                      - {name: "canvas#table3d", selector: "#table3d", source: "frontend/src/lib/components/TableView.svelte:71"}
+              - name: "div.panel[spectrum]"
+                selector: ".panel:last-child"
+                source: "frontend/src/App.svelte:165"
+                children:
+                  - id: SpectrumView
+                    kind: component
+                    name: SpectrumView
+                    label: Spectrum
+                    selector: ["h2:has(#zoom)", "#spec"]
+                    source: "frontend/src/lib/components/SpectrumView.svelte:25"
+                    children:
+                      - name: h2
+                        selector: "h2"
+                        source: "frontend/src/lib/components/SpectrumView.svelte:25"
+                        children: [{name: "select#zoom", selector: "#zoom", source: "frontend/src/lib/components/SpectrumView.svelte:27"}]
+                      - {name: "canvas#spec", selector: "#spec", source: "frontend/src/lib/components/SpectrumView.svelte:34"}
+                  - id: PhaseView
+                    kind: component
+                    name: PhaseView
+                    label: Phase
+                    selector: ["h2:has(#phaseinfo)", "#phasec"]
+                    source: "frontend/src/lib/components/PhaseView.svelte:26"
+                    children:
+                      - name: h2
+                        selector: "h2"
+                        source: "frontend/src/lib/components/PhaseView.svelte:26"
+                        children: [{name: "span#phaseinfo", selector: "#phaseinfo", source: "frontend/src/lib/components/PhaseView.svelte:28"}]
+                      - {name: "canvas#phasec", selector: "#phasec", source: "frontend/src/lib/components/PhaseView.svelte:30"}
+                  - id: Legend
+                    kind: component
+                    name: Legend
+                    label: Chord legend
+                    selector: "#legend"
+                    source: "frontend/src/lib/components/Legend.svelte:22"
+                    states:
+                      - {id: default, label: Default chord, set: {enabled: CHORD_ENABLED}}
+                      - {id: toggled, label: Key toggled, set: {enabled: "CHORD_ENABLED + 1"}, actions: [{click: "#legend .key[data-pc='1']"}]}
+                    children:
+                      - {name: button.key, selector: ".key", each: NOTE_NAMES, source: "frontend/src/lib/components/Legend.svelte:24"}
+      - id: SnippetModal
+        kind: component
+        name: SnippetModal
+        label: Snippet dictionary
+        selector: ".modal-overlay"
+        when: app.showSnippets
+        source: "frontend/src/lib/components/SnippetModal.svelte:178"
+        states:
+          - id: open
+            label: Open
+            set: {app.showSnippets: true}
+            actions: [{click: "#snippetsBtn"}, {wait: 200}]
+        children:
+          - name: div.modal
+            selector: ".modal"
+            source: "frontend/src/lib/components/SnippetModal.svelte:184"
+            children:
+              - name: div.modal-head
+                selector: ".modal-head"
+                source: "frontend/src/lib/components/SnippetModal.svelte:185"
+                children:
+                  - {name: "span#snipModalTitle", selector: "#snipModalTitle", source: "frontend/src/lib/components/SnippetModal.svelte:186"}
+                  - name: div.modal-head-actions
+                    selector: ".modal-head-actions"
+                    source: "frontend/src/lib/components/SnippetModal.svelte:187"
+                    children:
+                      - name: "button[Restore defaults]"
+                        selector: "[data-testid=snippet-restore]"
+                        source: "frontend/src/lib/components/SnippetModal.svelte:188"
+                        children: [{name: i.fa-rotate-left, selector: "i", source: "frontend/src/lib/components/SnippetModal.svelte:188"}]
+                      - name: "button[Export]"
+                        selector: "[data-testid=snippet-export]"
+                        source: "frontend/src/lib/components/SnippetModal.svelte:189"
+                        children: [{name: i.fa-download, selector: "i", source: "frontend/src/lib/components/SnippetModal.svelte:189"}]
+                      - name: "button[Import]"
+                        selector: "button:has(.fa-upload)"
+                        source: "frontend/src/lib/components/SnippetModal.svelte:190"
+                        children: [{name: i.fa-upload, selector: "i", source: "frontend/src/lib/components/SnippetModal.svelte:190"}]
+                      - {name: "input[type=file]", selector: "[data-testid=snippet-import]", source: "frontend/src/lib/components/SnippetModal.svelte:191", description: "Hidden (display:none); opened by Import"}
+                      - name: button.modal-close
+                        selector: ".modal-close"
+                        source: "frontend/src/lib/components/SnippetModal.svelte:192"
+                        children: [{name: i.fa-xmark, selector: "i", source: "frontend/src/lib/components/SnippetModal.svelte:192"}]
+              - name: "div#snippetsBody"
+                selector: "#snippetsBody"
+                source: "frontend/src/lib/components/SnippetModal.svelte:195"
+                children:
+                  - {name: div.snip-import-note, selector: ".snip-import-note", when: note, source: "frontend/src/lib/components/SnippetModal.svelte:196", description: "Shown after an import; needs a file, not reproduced"}
+                  - id: snipConfirm
+                    name: div.snip-confirm
+                    selector: ".snip-confirm"
+                    when: pendingRestore
+                    source: "frontend/src/lib/components/SnippetModal.svelte:199"
+                    states:
+                      - id: asking
+                        label: Restore asked
+                        set: {pendingRestore: ImportResult}
+                        actions: [{click: "[data-testid=snippet-restore]"}, {wait: 200}]
+                    children:
+                      - {name: span, selector: ":scope > span", source: "frontend/src/lib/components/SnippetModal.svelte:200"}
+                      - name: div.snip-confirm-actions
+                        selector: ".snip-confirm-actions"
+                        source: "frontend/src/lib/components/SnippetModal.svelte:204"
+                        children:
+                          - {name: "button[Cancel]", selector: "button:not(.primary)", source: "frontend/src/lib/components/SnippetModal.svelte:205"}
+                          - {name: "button[Restore]", selector: "[data-testid=snippet-restore-apply]", source: "frontend/src/lib/components/SnippetModal.svelte:206"}
+                  - name: button.snip-add-btn
+                    selector: ".snip-add-btn"
+                    when: "editIndex === -2"
+                    source: "frontend/src/lib/components/SnippetModal.svelte:212"
+                    children: [{name: i.fa-plus, selector: "i", source: "frontend/src/lib/components/SnippetModal.svelte:212"}]
+                  - id: snipForm
+                    name: div.snip-form
+                    selector: ".snip-form"
+                    when: "editIndex !== -2"
+                    source: "frontend/src/lib/components/SnippetModal.svelte:214"
+                    states:
+                      - id: adding
+                        label: Adding
+                        set: {editIndex: -1}
+                        actions: [{click: "[data-testid=snippet-add]"}, {wait: 200}]
+                    children:
+                      - name: "div.snip-field[Name]"
+                        selector: ".snip-field:has(#snipName)"
+                        source: "frontend/src/lib/components/SnippetModal.svelte:215"
+                        children:
+                          - {name: "label[for=snipName]", selector: "label", source: "frontend/src/lib/components/SnippetModal.svelte:216"}
+                          - {name: "input#snipName", selector: "#snipName", source: "frontend/src/lib/components/SnippetModal.svelte:217"}
+                      - name: "div.snip-field[Tags]"
+                        selector: ".snip-field:has(#snipTags)"
+                        source: "frontend/src/lib/components/SnippetModal.svelte:219"
+                        children:
+                          - {name: "label[for=snipTags]", selector: "label", source: "frontend/src/lib/components/SnippetModal.svelte:220"}
+                          - {name: "input#snipTags", selector: "#snipTags", source: "frontend/src/lib/components/SnippetModal.svelte:221"}
+                      - name: "div.snip-field[Formula]"
+                        selector: ".snip-field:has(#snipInsert)"
+                        source: "frontend/src/lib/components/SnippetModal.svelte:223"
+                        children:
+                          - {name: "label[for=snipInsert]", selector: "label", source: "frontend/src/lib/components/SnippetModal.svelte:224"}
+                          - {name: "input#snipInsert", selector: "#snipInsert", source: "frontend/src/lib/components/SnippetModal.svelte:225"}
+                      - name: "div.snip-chips[form]"
+                        selector: ".snip-chips"
+                        when: "formTags.length || allTags.length"
+                        source: "frontend/src/lib/components/SnippetModal.svelte:229"
+                        children:
+                          - {name: span.snip-chip.on, selector: "span.snip-chip", each: formTags, source: "frontend/src/lib/components/SnippetModal.svelte:230"}
+                          - {name: button.snip-chip, selector: "button.snip-chip", each: "allTags.filter((t) => !formTags.includes(t))", source: "frontend/src/lib/components/SnippetModal.svelte:232"}
+                      - name: div.snip-form-actions
+                        selector: ".snip-form-actions"
+                        source: "frontend/src/lib/components/SnippetModal.svelte:237"
+                        children:
+                          - {name: "button[Cancel]", selector: "button:not(.primary)", source: "frontend/src/lib/components/SnippetModal.svelte:238"}
+                          - {name: "button[Add]", selector: "[data-testid=snippet-save]", source: "frontend/src/lib/components/SnippetModal.svelte:239"}
+                      - {name: div.snip-form-err, selector: ".snip-form-err", when: formErr, source: "frontend/src/lib/components/SnippetModal.svelte:241"}
+                  - name: div.snip-filter
+                    selector: ".snip-filter"
+                    when: allTags.length
+                    source: "frontend/src/lib/components/SnippetModal.svelte:246"
+                    children:
+                      - {name: button.snip-chip, selector: ".snip-chip", each: allTags, source: "frontend/src/lib/components/SnippetModal.svelte:248"}
+                  - {name: div.modal-empty, selector: ".modal-empty", when: "!shown.length", source: "frontend/src/lib/components/SnippetModal.svelte:254"}
+                  - name: div.snip-list
+                    selector: ".snip-list"
+                    when: shown.length
+                    source: "frontend/src/lib/components/SnippetModal.svelte:258"
+                    children:
+                      - name: div.snip-row
+                        selector: ".snip-row"
+                        each: shown
+                        source: "frontend/src/lib/components/SnippetModal.svelte:260"
+                        children:
+                          - name: div.snip-meta
+                            selector: ".snip-meta"
+                            source: "frontend/src/lib/components/SnippetModal.svelte:261"
+                            children:
+                              - {name: span.snip-name, selector: ".snip-name", source: "frontend/src/lib/components/SnippetModal.svelte:262"}
+                              - {name: span.snip-row-tags, selector: ".snip-row-tags", when: "app.snippets[i].tags?.length", source: "frontend/src/lib/components/SnippetModal.svelte:264"}
+                          - {name: code.snip-code, selector: ".snip-code", source: "frontend/src/lib/components/SnippetModal.svelte:267"}
+                          - name: div.snip-row-actions
+                            selector: ".snip-row-actions"
+                            source: "frontend/src/lib/components/SnippetModal.svelte:268"
+                            children:
+                              - name: "button[title=Edit]"
+                                selector: ".snip-edit"
+                                source: "frontend/src/lib/components/SnippetModal.svelte:269"
+                                children: [{name: i.fa-pen, selector: "i", source: "frontend/src/lib/components/SnippetModal.svelte:269"}]
+                              - name: "button[title=Delete]"
+                                selector: ".snip-del"
+                                source: "frontend/src/lib/components/SnippetModal.svelte:270"
+                                children: [{name: i.fa-xmark, selector: "i", source: "frontend/src/lib/components/SnippetModal.svelte:270"}]
+
+edges:
+  - {from: snippetsBtn, to: SnippetModal, type: triggers, via: click, to_state: open}
+  - {from: ghostRow, to: ChainRow, type: triggers, via: click, to_state: added}
+  - {from: play, to: play, type: triggers, via: click, to_state: playing}
