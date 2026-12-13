@@ -42,11 +42,11 @@ formula-lab/
 │       │   ├── state.svelte.ts  状態(Svelte 5 runes)
 │       │   └── types/   ドメイン型
 │       └── App.svelte
-├── docs/                設計記録 + 課題台帳(ja-JP/ = 日本語, ルート = en-US)
+├── docs/                設計記録 + 課題台帳(日本語)
 │   ├── codifier/        決定と規約の記事(コードと履歴から起こしたもの・旧 ADR)
-│   ├── issues.md        既知の課題・後回し事項の台帳(英語)/ ja-JP/ に日本語版
+│   ├── issues.md        既知の課題・後回し事項の台帳
 │   ├── milestones/      版ごとの計画(vX.Y.Z.md)と版未定の将来機能(unassigned.md)
-│   ├── semver.md        SemVer 2.0.0 仕様(原文)/ ja-JP/ に和訳
+│   ├── semver.md        SemVer 2.0.0 仕様(和訳)
 │   └── ubiquitous.md    用語台帳(英語正準)
 └── CLAUDE.md            開発の統治ドキュメント(まず読む)
 ```
@@ -58,10 +58,10 @@ formula-lab/
 ## 開発
 
 開発の方針・規律・不可侵の設計原則は **`CLAUDE.md`** を参照。設計判断の記録は
-`docs/`、課題は `docs/ja-JP/issues.md`(英語版 `docs/issues.md`)。
+`docs/`、課題は `docs/issues.md`。
 
 版は [Semantic Versioning 2.0.0](https://semver.org/) に従う。適用の規則は
-`docs/ja-JP/workflow.md`「バージョニング」。
+`docs/workflow.md`「バージョニング」。
 
 ## ライセンス
 

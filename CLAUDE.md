@@ -1,8 +1,8 @@
 # CLAUDE.md — Formula Lab
 
 このファイルはプロジェクト全体の**統治ドキュメント**。移行後の開発はここが定める
-規律に従う。設計判断の詳細は `docs/` を、既知の課題は `docs/ja-JP/issues.md`
-(英語版 `docs/issues.md`)を参照。
+規律に従う。設計判断の詳細は `docs/` を、既知の課題は `docs/issues.md`
+を参照。
 
 Formula Lab は HTML プロトタイプから h2p(html-to-project)で移行された。**機能は
 一切変えず**、非機能要件(構造・保守性・拡張性・テスト容易性)を整えた状態。~~移行の
@@ -21,7 +21,8 @@ Formula Lab は HTML プロトタイプから h2p(html-to-project)で移行さ�
 - **利用者**: 公開Webアプリ。Serum 2 ユーザーで数式表現(倍音・加算合成・FFT・位相)に
   抵抗のない層。ロールは単一。**UI は英語**(v0.5.0 で日本語を全廃。i18n はやらない —
   音楽機材で英語以外の表記をする慣例が薄いため。ISSUE-004 は won't-do でクローズ)。
-  開発ドキュメント(このファイル・`docs/ja-JP/`・`README.md`)は日本語のまま。
+  開発ドキュメント(このファイル・`docs/`・`README.md`)は日本語。日英の二重管理は
+  一時的にやめている(用語台帳 `docs/ubiquitous.md` のみ英語正準)。
 
 ### 開発の優先順位(何を守り、何を犠牲にするか)
 1. **DSP 忠実性が最優先**。生成波形/スペクトル/位相/エクスポートバイトが Serum 互換で
@@ -38,7 +39,7 @@ Formula Lab は HTML プロトタイプから h2p(html-to-project)で移行さ�
 ## 2. アーキテクチャ(Architecture)
 
 frontend 単体(backend なし)。**3層 + 一方向依存 + 依存ゼロの純粋コア**。詳細図は
-`docs/ja-JP/architecture.md`(Mermaid 4図)、決定記録は [`ui-reaches-data-through-services`](docs/codifier/index.html#ui-reaches-data-through-services)。
+`docs/architecture.md`(Mermaid 4図)、決定記録は [`ui-reaches-data-through-services`](docs/codifier/index.html#ui-reaches-data-through-services)。
 
 ```
 state 層     src/App.svelte / components/ / render/ / state.svelte.ts
@@ -87,7 +88,7 @@ logic/ ・ types/ = 依存ゼロの純粋コア。どの層からでも参照可
 採用: **TypeScript(strict)/ Vite(素 Svelte+Vite、SvelteKit ではない)/ Svelte 5(runes)
 / Tailwind v4 / shadcn-svelte(後述)/ Vitest / Playwright(E2E、CI は Chromium)/
 Biome / pnpm**。CSR/SPA・静的ホスティング。
-詳細と根拠は `docs/ja-JP/tech-stack.md`。
+詳細と根拠は `docs/tech-stack.md`。
 
 **意図的に入れていないもの(将来、無駄に足さないこと)**:
 - **Router** — 単一ページ。ルート無し。URLハッシュは共有プリセット運搬のみ。
@@ -106,16 +107,16 @@ Biome / pnpm**。CSR/SPA・静的ホスティング。
 
 ## 4. 開発ワークフロー(Workflow)
 
-ソロ・長期成長前提。詳細は `docs/ja-JP/workflow.md`。
+ソロ・長期成長前提。詳細は `docs/workflow.md`。
 - `main` は常時リリース可能で、直接コミットしない。変更は種別付きのブランチ
   (`RULES.md`「Git」)、セルフレビュー(PR必須にしない)。
 - 変更ごとに **`pnpm check`(型)+ `pnpm lint`(Biome)+ `pnpm test`(Vitest)** を green に。
   ブラウザ経路(worklet/ダウンロード/import/リロード)を触ったら **`pnpm test:e2e`** も。
 - push で CI(typecheck/biome/test/e2e)を回す。
-- **版は SemVer 2.0.0**。公開 API の宣言と上げ方は `docs/ja-JP/workflow.md`
+- **版は SemVer 2.0.0**。公開 API の宣言と上げ方は `docs/workflow.md`
   「バージョニング」、仕様の原文は `docs/semver.md`。
 - logic 層は単体テスト、可能なら origin 出力パリティで DSP 忠実性を担保。UI は
-  振る舞い(`docs/ja-JP/behavior-checklist.md` の41項目)で確認。
+  振る舞い(`docs/behavior-checklist.md` の41項目)で確認。
 - **ランナー2つの線引き**: 純関数と state の単体 = Vitest / ブラウザでしか壊れない経路
   = Playwright(`frontend/e2e/`)。[`test-runner-split`](docs/codifier/index.html#test-runner-split)。
 
@@ -165,7 +166,7 @@ pnpm format     # Biome 自動整形
 
 ## 7. 既知の課題(Known issues)
 
-技術課題・後回し事項は **`docs/ja-JP/issues.md`**(英語版 `docs/issues.md`)に集約。特筆:
+技術課題・後回し事項は **`docs/issues.md`** に集約。特筆:
 - 未解決: CSP の `unsafe-eval`(ISSUE-003)、CDN セルフホスト(ISSUE-005)、Zod 化
   (ISSUE-006)、レスポンシブ(ISSUE-007)、補完がスニペットを変数空間で絞らない
   (ISSUE-009)。
@@ -180,11 +181,11 @@ pnpm format     # Biome 自動整形
 ---
 
 ## 参照
-- 設計記録: **`docs/ja-JP/`(日本語)** と **`docs/`(en-US, 英語)**
+- 設計記録: **`docs/`(日本語)**
   — architecture / requirements / tech-stack / workflow / behavior-checklist。
-  用語台帳 `docs/ubiquitous.md` は英語正準の単一ソース(ja-JP からは参照)。
+  用語台帳 `docs/ubiquitous.md` は英語正準の単一ソース。
 - 決定の記録: **`docs/codifier/`**(`articles.yaml` がデータ、`index.html` が閲覧用)。
   決定は1行の記事として置き、`index.html#<id>` で参照する(旧 `docs/adr/` は codifier に移して削除)。
-- 課題台帳: `docs/ja-JP/issues.md`(日本語)/ `docs/issues.md`(英語)
+- 課題台帳: `docs/issues.md`
 - 移行の決定記録: `.h2p-archive/`
 - 元本(凍結): `origin/`

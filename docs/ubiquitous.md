@@ -2,8 +2,8 @@
 
 This file is the project's **canon of meaning and naming** — the single source
 of truth for terminology. Diagram element names, code identifiers, and document
-terms all follow it. Canonical notation is **English** (this file lives at the
-en-US docs root; the `ja-JP/` docs reference it rather than duplicating it). The
+terms all follow it. Canonical notation is **English** (the rest of `docs/` is Japanese and
+references this file rather than duplicating it). The
 "Term (日本語)" column is retained because fixing the Japanese-term ⇄
 English-identifier correspondence is the whole point of the ledger.
 
