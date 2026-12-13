@@ -1859,8 +1859,8 @@
  },
  {
   "id": "icon-buttons-carry-one-word-title",
-  "statement": "アイコンだけのボタンは、1語の `title` で名前を持たせる",
-  "timecode": "2026-12-09T18:50:05+09:00",
+  "statement": "ボタンの `title` / `aria-label` に書く名前は1語にする。付けること自体は求めない",
+  "timecode": "2026-12-13T14:40:38+09:00",
   "granularity": "choice",
   "grounds": {
    "implementation": [
@@ -1869,10 +1869,21 @@
      "shows": "Play / Stop と Export をアイコン化し、Save / Load / Share / Reseed と同じく1語の title を付けた(反復)"
     },
     {
+     "commit": "5c391f0",
+     "shows": "v0.8.0.md で、付けることを求める読み方を、付ける場合の名前を1語にする命名の規則に直した"
+    },
+    {
      "file": "frontend/src/App.svelte"
     }
    ]
-  }
+  },
+  "overturned": [
+   {
+    "field": "statement",
+    "text": "アイコンだけのボタンは、1語の `title` で名前を持たせる",
+    "timecode": "2026-12-13T14:40:38+09:00"
+   }
+  ]
  },
  {
   "id": "importresult-reports-import",
