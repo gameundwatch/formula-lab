@@ -43,8 +43,7 @@ formula-lab/
 │       │   └── types/   ドメイン型
 │       └── App.svelte
 ├── docs/                設計記録 + 課題台帳(ja-JP/ = 日本語, ルート = en-US)
-│   ├── adr/             意思決定記録(英語のみ)
-│   ├── codifier/        コードと履歴から起こした規約の記事
+│   ├── codifier/        決定と規約の記事(コードと履歴から起こしたもの・旧 ADR)
 │   ├── issues.md        既知の課題・後回し事項の台帳(英語)/ ja-JP/ に日本語版
 │   ├── milestones/      版ごとの計画(vX.Y.Z.md)と版未定の将来機能(unassigned.md)
 │   ├── semver.md        SemVer 2.0.0 仕様(原文)/ ja-JP/ に和訳

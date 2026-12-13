@@ -47,7 +47,7 @@ Append over time.
 - **scope**: post-handoff (behavior improvement = outside the First Principle).
   h2p decision = **A (faithful reproduction, fix later)**.
 - **priority**: high (directly affects usability)
-- **decision**: `adr/0001-audioworklet-push-contract.md` — v0.2.0 ships fix #1
+- **decision**: [`playback-runs-in-audioworklet`](codifier/index.html#playback-runs-in-audioworklet) — v0.2.0 ships fix #1
   only; the Worker (#2) and scrub throttling (#3) are explicitly out of scope.
 - **closure condition**: behavior-checklist item 41 (no dropout while Alt+dragging
   a number during playback).
@@ -77,7 +77,7 @@ Append over time.
 - **scope**: post-handoff (audio-engine change). Works in Chromium for now;
   deferred by the user's call.
 - **priority**: high (Safari support blocker)
-- **decision**: `adr/0001-audioworklet-push-contract.md`
+- **decision**: [`playback-runs-in-audioworklet`](codifier/index.html#playback-runs-in-audioworklet)
 - **closure condition**: behavior-checklist item 22. **Not verifiable in CI** —
   stays open until a real Safari device is exercised via
   `pnpm build && pnpm preview --host`.
@@ -148,7 +148,7 @@ Append over time.
   decides the six purposes on the user's behalf and purpose differs per user.
   Old values are dropped on load rather than remapped (the storage key stays).
   The seemingly obvious alternative — classifying by the derivable variable
-  space — is rejected in **ADR-0007**.
+  space — is rejected in [`snippets-classified-by-tags`](codifier/index.html#snippets-classified-by-tags).
 - **status**: done (v0.6.0)
 
 ### ISSUE-009 — Completion does not filter snippets by variable space
@@ -160,7 +160,7 @@ Append over time.
 - The completion popup is the only surface that inserts, so this is the **only
   place a wrong-space snippet actually bites**.
 - Fix: the space is derivable via `getFormulaSpace`, and "not allowed in Base" is
-  the presence of `in` (ADR-0007). One more condition in the `refresh()` filter.
+  the presence of `in` ([`snippets-classified-by-tags`](codifier/index.html#snippets-classified-by-tags)). One more condition in the `refresh()` filter.
 - **Why not in v0.6.0**: it is a behaviour change separate from the
   classification rework; bundling them would make one diff argue two cases.
 - **priority**: low

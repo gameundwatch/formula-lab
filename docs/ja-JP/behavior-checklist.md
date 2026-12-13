@@ -31,7 +31,7 @@
 18. グリップをドラッグ → 掴んだ行の Editor が閉じ、周りの行がリアルタイムに退く。
     離すと順序確定・再評価。
 18b. グリップに Tab で到達 → Space で掴み、↑↓ で移動、Space で確定 / Esc で取り消し。
-    読み上げは `Picked up Spectrum stage, position 2 of 4.`(英語、ADR-0005)。
+    読み上げは `Picked up Spectrum stage, position 2 of 4.`(英語、[`reorder-announcement-names-stage`](../codifier/index.html#reorder-announcement-names-stage))。
 
 ## プレビュー / 試聴
 19. Position → 現フレーム波形更新、スライダー右の数字が変わる。

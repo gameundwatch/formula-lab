@@ -37,7 +37,7 @@
   - 音エンジン `WavetablePlayer` を data-access 層に隔離 → **AudioWorklet 差し替えが UI/logic を触らず可能**。
 - **scope**: 引き渡し後(挙動改善 = 第一原則の対象外)。h2p 決定 = **A(忠実再現、後で修正)**。
 - **priority**: high(実用体感に直結)
-- **decision**: `../adr/0001-audioworklet-push-contract.md`(v0.2.0 で fix#1 のみ着手。
+- **decision**: [`playback-runs-in-audioworklet`](../codifier/index.html#playback-runs-in-audioworklet)(v0.2.0 で fix#1 のみ着手。
   fix#2 の Worker 化・fix#3 のスロットルは含めない)
 - **完了条件**: behavior-checklist の項目41(再生中の Alt+ドラッグで音が途切れない)。
 - **2026-12-09**: 項目41 をユーザーが手で確認済みと記録(確認した日は不明)。
@@ -64,7 +64,7 @@
   この Safari 制約は**元本と共通(移行による退行ではない)**と考えられる。
 - **scope**: 引き渡し後(音エンジンの実装変更)。現状 Chrome 系で動作。
 - **priority**: high(Safari サポートのブロッカー)
-- **decision**: `../adr/0001-audioworklet-push-contract.md`
+- **decision**: [`playback-runs-in-audioworklet`](../codifier/index.html#playback-runs-in-audioworklet)
 - **完了条件**: behavior-checklist の項目22。**CI では検証不能** — 実機の Safari で
   `pnpm build && pnpm preview --host` を踏むまで done にしない。
 - **2026-07-30(v0.5.1)**: macOS ローカルで `playwright test --project=webkit` を実行。
@@ -122,7 +122,7 @@
   (`Snippet.tags`)に置き換えた。固定 enum は用途を6つに決め打つ道具で、用途はユーザー
   ごとに違うため。旧値は変換せず読み込み時に捨てる(ストレージキーは据え置き)。
   代替として自明に見える「導出できる変数空間で分類する」案を採らなかった理由は
-  **ADR-0007**。
+  [`snippets-classified-by-tags`](../codifier/index.html#snippets-classified-by-tags)。
 - **status**: done(v0.6.0)
 
 ### ISSUE-009 — 補完がスニペットを変数空間で絞らない
@@ -132,7 +132,7 @@
   `min(1,8/q)^.5` のスニペットは勧められる。挿入すればパースエラーになる。
 - 挿入面は補完ポップアップだけなので、**空間違いが実際に噛むのはここだけ**。
 - 修正: 空間は `getFormulaSpace` で導出でき、Base 不可は `in` の有無で分かる
-  (ADR-0007)。`refresh()` の filter に1条件足せば塞がる。
+  ([`snippets-classified-by-tags`](../codifier/index.html#snippets-classified-by-tags))。`refresh()` の filter に1条件足せば塞がる。
 - **なぜ v0.6.0 でやらなかったか**: 分類の作り直しとは別の挙動変更で、同じ版に混ぜると
   1つの diff が2つの主張をすることになるため。
 - **priority**: low

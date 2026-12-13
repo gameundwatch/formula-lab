@@ -28,7 +28,7 @@
 ```
 
 例外2つ(上層が data/ を直接触る): `WavetablePlayer` の保持 / store の `persist()`。
-根拠: ADR-0002。図の詳細: `docs/ja-JP/architecture.md`
+根拠: [`ui-reaches-data-through-services`](docs/codifier/index.html#ui-reaches-data-through-services)。図の詳細: `docs/ja-JP/architecture.md`
 
 ## Signal Model
 
@@ -45,9 +45,9 @@
 | 1フレームの点数 N | 2048 |
 | スペクトル bin 数 | 512(Serum 実装は 1024 の疑い → U-8) |
 | フレーム数 | 1 / 16 / 64 / 128 / 256 |
-| 変数空間 | `wave` / `spectrum` / `phase`。式のテキストから導出(ADR-0004) |
+| 変数空間 | `wave` / `spectrum` / `phase`。式のテキストから導出([`formula-space-derived-not-declared`](docs/codifier/index.html#formula-space-derived-not-declared)) |
 | 計算精度 | double で計算、`Float32Array` に格納(Serum は float32 → U-6) |
-| 出力の正準 | Node のパリティテスト `generate.parity.test.ts` のみ(ADR-0006) |
+| 出力の正準 | Node のパリティテスト `generate.parity.test.ts` のみ([`node-parity-test-defines-output`](docs/codifier/index.html#node-parity-test-defines-output)) |
 | 公開 API | 保存データ / 式の言語 / 書き出し形式(`docs/ja-JP/workflow.md`「バージョニング」) |
 
 ## Module Map
@@ -94,13 +94,13 @@ frontend/src/
 
 | ID | Decision | Context |
 |---|---|---|
-| D-1 | 試聴は AudioWorklet、契約は push 型 | ADR-0001(v0.2.0) |
-| D-2 | 3層 + 依存ゼロの純粋コア。シリアライザも data/ に置く | ADR-0002(v0.2.0) |
-| D-3 | Editor は Base/Stage の行の中で開き、常に1行だけ開く | ADR-0003 |
-| D-4 | 変数空間は式から導出し、Chain は段の型として記録する | ADR-0004(v0.4.0) |
-| D-5 | Chain の並べ替えは dnd-kit。段の id は契約に出さない | ADR-0005(v0.4.1) |
-| D-6 | テストランナーは Vitest と Playwright。ブラウザにバイト一致を求めない | ADR-0006(v0.5.1) |
-| D-7 | スニペットは自由タグで分類し、変数空間を分類に使わない | ADR-0007(v0.6.0) |
+| D-1 | 試聴は AudioWorklet、契約は push 型 | [`playback-runs-in-audioworklet`](docs/codifier/index.html#playback-runs-in-audioworklet)(v0.2.0) |
+| D-2 | 3層 + 依存ゼロの純粋コア。シリアライザも data/ に置く | [`serializers-live-in-data`](docs/codifier/index.html#serializers-live-in-data)(v0.2.0) |
+| D-3 | Editor は Base/Stage の行の中で開き、常に1行だけ開く | [`editor-opens-in-selected-row`](docs/codifier/index.html#editor-opens-in-selected-row) |
+| D-4 | 変数空間は式から導出し、Chain は段の型として記録する | [`formula-space-derived-not-declared`](docs/codifier/index.html#formula-space-derived-not-declared)(v0.4.0) |
+| D-5 | Chain の並べ替えは dnd-kit。段の id は契約に出さない | [`chain-reorder-uses-dnd-kit`](docs/codifier/index.html#chain-reorder-uses-dnd-kit)(v0.4.1) |
+| D-6 | テストランナーは Vitest と Playwright。ブラウザにバイト一致を求めない | [`test-runner-split`](docs/codifier/index.html#test-runner-split)(v0.5.1) |
+| D-7 | スニペットは自由タグで分類し、変数空間を分類に使わない | [`snippets-classified-by-tags`](docs/codifier/index.html#snippets-classified-by-tags)(v0.6.0) |
 | D-8 | UI は英語のみ。i18n はやらない(ISSUE-004 won't-do) | v0.5.0 |
 | D-9 | 版は SemVer 2.0.0。v0.6.0 の次から適用、0.y.z の間は破壊的変更で MINOR | 2026-12-09 `docs/ja-JP/workflow.md` |
 | D-10 | `floor` `ceil` `round` `pow` `!` は Serum に無いが、Formula Lab 独自機能として残す | 2026-12-09 Serum 2 解析後 |

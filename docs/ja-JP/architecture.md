@@ -2,7 +2,7 @@
 
 Formula Lab の構造。frontend 単体(バックエンドなし)、**3層(state → services →
 data)+ 依存ゼロの純粋コア**。図の要素名は用語台帳(`../ubiquitous.md`)の識別子に
-従う。判断の経緯は [ADR-0002](../adr/0002-three-layers-with-pure-core.md)。
+従う。判断の経緯は [`ui-reaches-data-through-services`](../codifier/index.html#ui-reaches-data-through-services)。
 
 ## 図1: アプリケーション構造(3層と依存方向)
 
@@ -92,7 +92,7 @@ graph TD
 JSON/base64url/localStorage のどれになるかを知らない。クラウド保存にするなら
 `PresetStore`/`SnippetStore`(= `src/lib/data/preset.ts`・`snippet-store.ts`)の
 実装差し替えのみで state・services・純粋コアは不変。純粋なシリアライザを敢えて
-`data/` に同居させているのは、形式と I/O をまとめて差し替えるため(ADR-0002)。
+`data/` に同居させているのは、形式と I/O をまとめて差し替えるため([`serializers-live-in-data`](../codifier/index.html#serializers-live-in-data))。
 
 ## 図2: データ型(永続化・交換される形のみ)
 

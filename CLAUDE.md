@@ -38,7 +38,7 @@ Formula Lab は HTML プロトタイプから h2p(html-to-project)で移行さ�
 ## 2. アーキテクチャ(Architecture)
 
 frontend 単体(backend なし)。**3層 + 一方向依存 + 依存ゼロの純粋コア**。詳細図は
-`docs/ja-JP/architecture.md`(Mermaid 4図)、決定記録は `docs/adr/0002`。
+`docs/ja-JP/architecture.md`(Mermaid 4図)、決定記録は [`ui-reaches-data-through-services`](docs/codifier/index.html#ui-reaches-data-through-services)。
 
 ```
 state 層     src/App.svelte / components/ / render/ / state.svelte.ts
@@ -58,7 +58,7 @@ logic/ ・ types/ = 依存ゼロの純粋コア。どの層からでも参照可
   **data 層だけ**(`src/lib/data/preset.ts` 他)。将来クラウド保存にするなら
   `preset.ts` / `snippet-store.ts` の差し替え1点で済む(継ぎ目)。
   → **純粋なシリアライザも `data/` に置く**。純粋性より継ぎ目の一体性を優先する
-  (形式と I/O はクラウド化で一緒に替わる)。ADR-0002。
+  (形式と I/O はクラウド化で一緒に替わる)。[`serializers-live-in-data`](docs/codifier/index.html#serializers-live-in-data)。
 - **`logic/` は「ドメイン計算の純粋コア」**(parser/compiler/DSP/format/completion)。
   「純粋なもの全部」ではない。
 - **型と状態の分離**: 永続化・交換される形(`Preset`/`Stage`/`Snippet`)は契約(型)。
@@ -117,7 +117,7 @@ Biome / pnpm**。CSR/SPA・静的ホスティング。
 - logic 層は単体テスト、可能なら origin 出力パリティで DSP 忠実性を担保。UI は
   振る舞い(`docs/ja-JP/behavior-checklist.md` の41項目)で確認。
 - **ランナー2つの線引き**: 純関数と state の単体 = Vitest / ブラウザでしか壊れない経路
-  = Playwright(`frontend/e2e/`)。ADR-0006。
+  = Playwright(`frontend/e2e/`)。[`test-runner-split`](docs/codifier/index.html#test-runner-split)。
 
 ---
 
@@ -135,7 +135,7 @@ Biome / pnpm**。CSR/SPA・静的ホスティング。
 - **DSP を変えたらパリティテスト**。出力が1bitでも変わる変更は意図的な場合のみ、テストを
   更新した上で行う。**出力の正準は Node 側の `generate.parity.test.ts` のみ** —
   ブラウザ側(Playwright)は健全性しか見ない。**ブラウザ側の不一致で `generate.ts` を
-  触ってはいけない**(ADR-0006)。
+  触ってはいけない**([`browser-dsp-checked-for-sanity`](docs/codifier/index.html#browser-dsp-checked-for-sanity))。
 - **機能追加と再現の区別**。移行は機能を変えていない。新機能は別途、この CLAUDE.md の
   規律下で。
 
@@ -156,7 +156,7 @@ pnpm format     # Biome 自動整形
 ```
 
 - WebKit / Firefox は CI に置かず、リリース前にローカルで:
-  `pnpm exec playwright test --project=webkit`(ADR-0006)。
+  `pnpm exec playwright test --project=webkit`([`webkit-runs-locally`](docs/codifier/index.html#webkit-runs-locally))。
 
 - Node 22 系 / pnpm 10 系で確認済み。
 - 静的ホスティング前提。デプロイは引き渡し後の作業(この CLAUDE.md 下で)。
@@ -183,8 +183,8 @@ pnpm format     # Biome 自動整形
 - 設計記録: **`docs/ja-JP/`(日本語)** と **`docs/`(en-US, 英語)**
   — architecture / requirements / tech-stack / workflow / behavior-checklist。
   用語台帳 `docs/ubiquitous.md` は英語正準の単一ソース(ja-JP からは参照)。
-- 意思決定記録(ADR): **`docs/adr/`**(英語のみ、日英ミラーしない)。
-  戻しにくく・文脈なしでは意味不明で・実際のトレードオフがあった決定だけを書く。
+- 決定の記録: **`docs/codifier/`**(`articles.yaml` がデータ、`index.html` が閲覧用)。
+  決定は1行の記事として置き、`index.html#<id>` で参照する(旧 `docs/adr/` は codifier に移して削除)。
 - 課題台帳: `docs/ja-JP/issues.md`(日本語)/ `docs/issues.md`(英語)
 - 移行の決定記録: `.h2p-archive/`
 - 元本(凍結): `origin/`

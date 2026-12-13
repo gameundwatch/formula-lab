@@ -3,7 +3,7 @@
 Structure of Formula Lab. Frontend only (no backend). **Three layers (state →
 services → data) plus a dependency-free pure core.** Diagram element names
 follow the term ledger (`ubiquitous.md`); the reasoning is in
-[ADR-0002](adr/0002-three-layers-with-pure-core.md). 日本語版:
+[`ui-reaches-data-through-services`](codifier/index.html#ui-reaches-data-through-services). 日本語版:
 `ja-JP/architecture.md`.
 
 ## Diagram 1: Application structure (layers & dependency direction)
@@ -96,7 +96,7 @@ does not know whether it becomes JSON / base64url / localStorage. To add cloud
 storage, replace `PresetStore` / `SnippetStore` (`src/lib/data/preset.ts`,
 `snippet-store.ts`) only — state, services and the pure core stay unchanged.
 Pure serializers deliberately live in `data/` next to the I/O they serve, so the
-format and its transport are replaced together (ADR-0002).
+format and its transport are replaced together ([`serializers-live-in-data`](codifier/index.html#serializers-live-in-data)).
 
 ## Diagram 2: Data types (persisted / exchanged shapes only)
 

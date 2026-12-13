@@ -6,7 +6,7 @@
 - **DSP 忠実性が最優先**。生成波形/スペクトル/位相/エクスポートが Serum 互換で正しい
   こと。出力を変える変更はパリティテストを通す。
 - **レイヤ分離**: logic = framework 非依存 TS + テスト、UI = Svelte シェル、
-  data-access = シリアライズ独占。state → services → data + 純粋コア(ADR-0002)。
+  data-access = シリアライズ独占。state → services → data + 純粋コア([`ui-reaches-data-through-services`](../codifier/index.html#ui-reaches-data-through-services))。
 - **見た目・挙動の忠実性**、トークン優先、契約は一点、二重管理なし。
 - 犠牲にするもの: 早すぎる機能・投機的抽象・重い依存(YAGNI)。
 
@@ -53,7 +53,7 @@ flowchart LR
 - WebKit / Firefox は project 定義だけ置き、リリース前にローカルで任意実行
   (`pnpm exec playwright test --project=webkit`)。CI は Chromium のみ。
 - ブラウザ側に Node とのバイト一致は要求しない。健全性(例外なし / NaN なし / 全ゼロで
-  ない)だけを見る。**ブラウザ側の不一致で `generate.ts` を触ってはいけない**。ADR-0006。
+  ない)だけを見る。**ブラウザ側の不一致で `generate.ts` を触ってはいけない**。[`browser-dsp-checked-for-sanity`](../codifier/index.html#browser-dsp-checked-for-sanity)。
 - ロケータは `data-testid`(play / export-wav / export-png / import-preset)。
   文言変更や UI 再設計で無効化されないため。
 

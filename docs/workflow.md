@@ -8,7 +8,7 @@ Solo, long-term growth. Sustainable but not heavy discipline. 日本語版:
   be correct and Serum-compatible. Any change to output must pass the parity tests.
 - **Layer separation**: state → services → data, with `logic/` as a
   dependency-free pure core; services are the only importer of `data/`, and
-  data-access owns serialization (ADR-0002).
+  data-access owns serialization ([`ui-reaches-data-through-services`](codifier/index.html#ui-reaches-data-through-services)).
 - **Appearance & behavior fidelity**, tokens over hardcode, one contract canon,
   no dual maintenance.
 - Sacrifice: premature features, speculative abstractions, heavy deps (YAGNI).
@@ -64,7 +64,7 @@ flowchart LR
   Chromium only.
 - The browser is never asked to match Node's bytes — only for sanity (no
   exception / no NaN / not all zero). **A browser-side mismatch is never a reason
-  to touch `generate.ts`.** ADR-0006.
+  to touch `generate.ts`.** [`browser-dsp-checked-for-sanity`](codifier/index.html#browser-dsp-checked-for-sanity).
 - Locators go through `data-testid` (play / export-wav / export-png /
   import-preset) so wording and UI redesign do not invalidate them.
 
