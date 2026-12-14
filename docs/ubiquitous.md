@@ -58,6 +58,13 @@ Naming cautions:
 - The current base-editor identifier `AMP` is opaque. The canon is
   **Base / baseFormula** (Type A is 0→1, so replacing the identifier is fine).
 - Booleans start with `is/has/can/should` (e.g. `isMuted`) — per Part 2.
+| キット | The app's own component layer between the shadcn-svelte primitives (`components/ui/`) and the screens. A part goes here only when it carries a rule or a different structure; a purely visual difference is a variant/size on the primitive instead | kit (`components/kit/`) | v0.8.0 stage 5 |
+| 空間バッジ | The badge showing a formula's variable space in its colour. Display-only on Base; on a stage, clicking cycles the space | SpaceBadge | v0.8.0 stage 5; current `.summary-badge` |
+| タグチップ | A round label for one snippet tag. Toggles on/off when it has a handler, display-only otherwise | TagChip | v0.8.0 stage 5; current `.snip-chip` |
+| フィールド | A label over one control (bound by `id`) or over a group of controls (no `id`) | Field | v0.8.0 stage 5; current `.ctl` / `.snip-field` |
+| 再生ボタン | The round button that toggles preview playback; its name is `Play` or `Stop` | PlayButton | v0.8.0 stage 5; current `#play` |
+| 書き出しボタン | A button that exports the wavetable in one format: an icon for the kind of file and a tag for the extension | ExportButton | v0.8.0 stage 5; current `.export-btns .btn` |
+| 和音キー | One pitch-class key of the chord legend, coloured from its pitch's hue; toggles whether that pitch is a chord tone | ChordKey | v0.8.0 stage 5; current `.legend .key` |
 
 ### Retired terms
 
