@@ -19,8 +19,8 @@
   title="Export"
   {onclick}
   class={cn(
-    'h-(--ctl-h) gap-[0.45em] rounded-lg border border-(--line) bg-(--panel2) px-[0.9em] text-control font-semibold text-white hover:border-(--vio) hover:bg-(--panel2) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--pink)',
+    'h-(--ctl-h) gap-[0.45em] rounded-lg border border-(--line) bg-(--panel2) px-[0.9em] text-(length:--text-control) font-semibold text-white hover:border-(--vio) hover:bg-(--panel2) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--pink)',
     className,
   )}
-  ><i class="fa-solid {icon}"></i><span class="font-(family-name:--mono) text-tag font-medium text-(--dim)">.{ext}</span></Button
+  ><i class="fa-solid {icon}"></i><span class="font-(family-name:--mono) text-(length:--text-tag) font-medium text-(--dim)">.{ext}</span></Button
 >

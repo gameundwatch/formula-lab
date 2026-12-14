@@ -16,7 +16,7 @@
   const labelClass = $derived(
     cn(
       'block font-normal leading-normal uppercase text-(--faint)',
-      density === 'control' ? 'text-label tracking-[0.1em]' : 'text-caption tracking-[0.08em]',
+      density === 'control' ? 'text-(length:--text-label) tracking-[0.1em]' : 'text-(length:--text-caption) tracking-[0.08em]',
     ),
   )
 </script>

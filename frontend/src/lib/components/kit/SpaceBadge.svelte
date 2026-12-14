@@ -19,7 +19,7 @@
     phase: 'bg-[color-mix(in_oklab,var(--sp-phase)_18%,var(--inset))] text-(--sp-phase) border-[color-mix(in_oklab,var(--sp-phase)_45%,var(--inset))]',
   }
   const base =
-    'h-auto min-w-[5em] flex-none rounded-sm border px-[0.85em] py-[0.4em] font-(family-name:--mono) text-badge font-bold tracking-[0.05em] whitespace-nowrap'
+    'h-auto min-w-[5em] flex-none rounded-sm border px-[0.85em] py-[0.4em] font-(family-name:--mono) text-(length:--text-badge) font-bold tracking-[0.05em] whitespace-nowrap'
 </script>
 
 {#if onclick}
