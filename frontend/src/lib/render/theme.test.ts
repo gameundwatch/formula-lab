@@ -62,8 +62,21 @@ describe('deriveThemeVars', () => {
     expect(vars['--line-width']).toBe(`${ocean.lineWidth}px`)
   })
 
-  it('draws hard shadows in the text colour', () => {
-    const hard = deriveThemeVars({ ...ocean, shadow: 'hard' })
-    expect(hard['--shadow-panel']).toBe(`4px 4px 0 0 ${ocean.colors.text}`)
+  it('puts white or black text on the primary colour, or picks one when auto', () => {
+    expect(deriveThemeVars({ ...ocean, onPrimary: 'white' })['--primary-foreground']).toBe(
+      '#ffffff',
+    )
+    expect(deriveThemeVars({ ...ocean, onPrimary: 'black' })['--primary-foreground']).toBe(
+      '#000000',
+    )
+    // Manuscript's primary is a dark blue, so auto reads white on it.
+    expect(deriveThemeVars({ ...ocean, onPrimary: 'auto' })['--primary-foreground']).toBe('#ffffff')
+  })
+
+  it('draws every shadow in the shadow colour', () => {
+    const hard = deriveThemeVars({ ...ocean, shadow: 'hard', shadowColor: '#ff3ea5' })
+    expect(hard['--shadow-panel']).toBe('4px 4px 0 0 #ff3ea5')
+    const soft = deriveThemeVars({ ...ocean, shadow: 'soft', shadowColor: '#112233' })
+    expect(soft['--shadow-menu']).toBe('0 6px 18px #11223333')
   })
 })

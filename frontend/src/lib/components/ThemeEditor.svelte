@@ -15,12 +15,20 @@
     THEME_BASES,
     THEME_LINE_WIDTHS,
     THEME_NAME_MAX,
+    THEME_ON_PRIMARY,
     THEME_RADIUS_MAX,
     THEME_SHADOWS,
     THEMES,
   } from '$lib/services/theme'
   import { app } from '$lib/state.svelte'
-  import type { BuiltinThemeId, ThemeColors, ThemeId, ThemeShadow, ThemeSpec } from '$lib/types'
+  import type {
+    BuiltinThemeId,
+    ThemeColors,
+    ThemeId,
+    ThemeOnPrimary,
+    ThemeShadow,
+    ThemeSpec,
+  } from '$lib/types'
 
   // A panel over the screen, not a modal: the page stays usable and shows the draft
   // as it is edited. Cancel puts the previous theme back.
@@ -35,6 +43,11 @@
     { key: 'spectrum', label: 'Spectrum' },
     { key: 'phase', label: 'Phase' },
   ]
+  const ON_PRIMARY_LABELS: Record<ThemeOnPrimary, string> = {
+    auto: 'Auto',
+    white: 'White',
+    black: 'Black',
+  }
   const SHADOW_LABELS: Record<ThemeShadow, string> = {
     none: 'None',
     soft: 'Soft',
@@ -62,6 +75,8 @@
           radius: editing.radius,
           lineWidth: editing.lineWidth,
           shadow: editing.shadow,
+          shadowColor: editing.shadowColor,
+          onPrimary: editing.onPrimary,
         })
       : fromBase(initialBase, 'Custom'),
   )
@@ -147,6 +162,19 @@
         <span class="theme-editor-hex">{draft.colors[c.key]}</span>
       </label>
     {/each}
+    <div class="theme-editor-row" role="group" aria-label="Contrast" title="Text on the primary colour">
+      <span class="theme-editor-label">Contrast</span>
+      {#each THEME_ON_PRIMARY as o (o)}
+        <Button
+          size="xs"
+          variant={draft.onPrimary === o ? 'default' : 'outline'}
+          class={segClass(draft.onPrimary === o)}
+          aria-pressed={draft.onPrimary === o}
+          data-testid="theme-on-primary-{o}"
+          onclick={() => (draft.onPrimary = o)}>{ON_PRIMARY_LABELS[o]}</Button
+        >
+      {/each}
+    </div>
   </div>
 
   <div class="theme-editor-colors">
@@ -186,6 +214,7 @@
           onclick={() => (draft.shadow = s)}>{SHADOW_LABELS[s]}</Button
         >
       {/each}
+      <input type="color" bind:value={draft.shadowColor} aria-label="Shadow colour" title="Colour" data-testid="theme-shadow-color" />
     </div>
   </div>
 

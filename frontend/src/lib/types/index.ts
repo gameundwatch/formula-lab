@@ -21,6 +21,9 @@ export interface ThemeColors {
 
 export type ThemeShadow = 'none' | 'soft' | 'raised' | 'hard'
 
+/** The text on the primary colour: `auto` picks white or black by how light the primary is. */
+export type ThemeOnPrimary = 'auto' | 'white' | 'black'
+
 /** What a user-made theme holds, and what a theme file carries. */
 export interface ThemeSpec {
   name: string
@@ -30,6 +33,9 @@ export interface ThemeSpec {
   /** px: 1, 2 or 3 */
   lineWidth: number
   shadow: ThemeShadow
+  /** `#rrggbb`: the colour of every shadow (soft ones use it translucent) */
+  shadowColor: string
+  onPrimary: ThemeOnPrimary
 }
 
 export interface CustomTheme extends ThemeSpec {

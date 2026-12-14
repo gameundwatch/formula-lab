@@ -3,6 +3,7 @@ import type {
   CustomTheme,
   ThemeColors,
   ThemeId,
+  ThemeOnPrimary,
   ThemeShadow,
   ThemeSpec,
 } from '$lib/types'
@@ -17,6 +18,7 @@ export const THEME_NAME_MAX = 40
 export const THEME_RADIUS_MAX = 24
 export const THEME_LINE_WIDTHS = [1, 2, 3] as const
 export const THEME_SHADOWS: readonly ThemeShadow[] = ['none', 'soft', 'raised', 'hard']
+export const THEME_ON_PRIMARY: readonly ThemeOnPrimary[] = ['auto', 'white', 'black']
 
 export interface Theme {
   id: BuiltinThemeId
@@ -53,6 +55,8 @@ export const THEME_BASES: Record<BuiltinThemeId, Omit<ThemeSpec, 'name'>> = {
     radius: 10,
     lineWidth: 1,
     shadow: 'none',
+    shadowColor: '#000000',
+    onPrimary: 'auto',
   },
   manuscript: {
     colors: {
@@ -69,6 +73,8 @@ export const THEME_BASES: Record<BuiltinThemeId, Omit<ThemeSpec, 'name'>> = {
     radius: 4,
     lineWidth: 1,
     shadow: 'soft',
+    shadowColor: '#4a3b1f',
+    onPrimary: 'auto',
   },
   skeuo: {
     colors: {
@@ -85,6 +91,8 @@ export const THEME_BASES: Record<BuiltinThemeId, Omit<ThemeSpec, 'name'>> = {
     radius: 8,
     lineWidth: 1,
     shadow: 'raised',
+    shadowColor: '#000000',
+    onPrimary: 'auto',
   },
   brutal: {
     colors: {
@@ -101,6 +109,8 @@ export const THEME_BASES: Record<BuiltinThemeId, Omit<ThemeSpec, 'name'>> = {
     radius: 0,
     lineWidth: 2,
     shadow: 'hard',
+    shadowColor: '#000000',
+    onPrimary: 'auto',
   },
 }
 
@@ -144,12 +154,19 @@ export function parseThemeSpec(o: unknown): ThemeSpec | null {
   if (radius < 0 || radius > THEME_RADIUS_MAX) return null
   if (!THEME_LINE_WIDTHS.includes(r.lineWidth as 1 | 2 | 3)) return null
   if (!THEME_SHADOWS.includes(r.shadow as ThemeShadow)) return null
+  // Absent in themes saved before they existed: black shadows, text picked automatically.
+  const shadowColor = r.shadowColor ?? '#000000'
+  if (typeof shadowColor !== 'string' || !HEX_RE.test(shadowColor)) return null
+  const onPrimary = r.onPrimary ?? 'auto'
+  if (!THEME_ON_PRIMARY.includes(onPrimary as ThemeOnPrimary)) return null
   return {
     name,
     colors,
     radius: Math.round(radius),
     lineWidth: r.lineWidth as number,
     shadow: r.shadow as ThemeShadow,
+    shadowColor: shadowColor.toLowerCase(),
+    onPrimary: onPrimary as ThemeOnPrimary,
   }
 }
 
@@ -204,12 +221,12 @@ export function saveCustomThemes(themes: CustomTheme[]): void {
 }
 
 export function themeToJson(spec: ThemeSpec): string {
-  const { name, colors, radius, lineWidth, shadow } = spec
+  const { name, colors, radius, lineWidth, shadow, shadowColor, onPrimary } = spec
   return JSON.stringify(
     {
       format: THEME_FILE_FORMAT,
       version: THEME_FILE_VERSION,
-      theme: { name, colors, radius, lineWidth, shadow },
+      theme: { name, colors, radius, lineWidth, shadow, shadowColor, onPrimary },
     },
     null,
     2,

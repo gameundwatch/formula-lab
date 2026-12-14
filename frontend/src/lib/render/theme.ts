@@ -19,7 +19,13 @@ export function deriveThemeVars(spec: ThemeSpec): Record<string, string> {
   const fn = mix(shared, c.text, 0.3)
   const op = mix(c.accent, c.text, 0.2)
   const konst = mix(c.phase, c.text, 0.2)
-  const shadow = shadows(spec.shadow, c.text)
+  const shadow = shadows(spec.shadow, spec.shadowColor)
+  const onPrimary =
+    spec.onPrimary === 'white'
+      ? '#ffffff'
+      : spec.onPrimary === 'black'
+        ? '#000000'
+        : readableOn(c.primary)
   return {
     '--bg': c.background,
     '--panel': c.panel,
@@ -99,9 +105,9 @@ export function deriveThemeVars(spec: ThemeSpec): Record<string, string> {
     '--chord-key-on': '85% 55%',
     '--chord-key-ring': '90% 40%',
     '--chord-key-off': '15% 45%',
-    '--primary-foreground': readableOn(c.primary),
+    '--primary-foreground': onPrimary,
     '--secondary-foreground': c.text,
-    '--sidebar-primary-foreground': readableOn(c.primary),
+    '--sidebar-primary-foreground': onPrimary,
     '--destructive': error,
     '--radius': `${spec.radius}px`,
     '--control': panel2,
@@ -109,36 +115,37 @@ export function deriveThemeVars(spec: ThemeSpec): Record<string, string> {
   }
 }
 
-function shadows(kind: ThemeShadow, text: string) {
-  const soft = '#000000'
+function shadows(kind: ThemeShadow, color: string) {
+  const a = (alpha: number) => withAlpha(color, alpha)
   switch (kind) {
     case 'soft':
       return {
-        panel: `0 1px 2px ${withAlpha(soft, 0.12)}, 0 4px 12px ${withAlpha(soft, 0.08)}`,
-        control: `0 1px 2px ${withAlpha(soft, 0.15)}`,
-        menu: `0 6px 18px ${withAlpha(soft, 0.2)}`,
-        popover: `0 6px 18px ${withAlpha(soft, 0.2)}`,
+        panel: `0 1px 2px ${a(0.12)}, 0 4px 12px ${a(0.08)}`,
+        control: `0 1px 2px ${a(0.15)}`,
+        menu: `0 6px 18px ${a(0.2)}`,
+        popover: `0 6px 18px ${a(0.2)}`,
       }
     case 'raised':
+      // The top highlight is light, not shadow, so it stays white.
       return {
-        panel: `inset 0 1px 0 #ffffff12, 0 2px 0 #0006, 0 6px 16px #0007`,
-        control: `inset 0 1px 0 #ffffff1f, 0 1px 2px #000a`,
-        menu: '0 10px 28px #000c',
-        popover: '0 10px 28px #000c',
+        panel: `inset 0 1px 0 #ffffff12, 0 2px 0 ${a(0.4)}, 0 6px 16px ${a(0.47)}`,
+        control: `inset 0 1px 0 #ffffff1f, 0 1px 2px ${a(0.67)}`,
+        menu: `0 10px 28px ${a(0.8)}`,
+        popover: `0 10px 28px ${a(0.8)}`,
       }
     case 'hard':
       return {
-        panel: `4px 4px 0 0 ${text}`,
-        control: `2px 2px 0 0 ${text}`,
-        menu: `4px 4px 0 0 ${text}`,
-        popover: `4px 4px 0 0 ${text}`,
+        panel: `4px 4px 0 0 ${color}`,
+        control: `2px 2px 0 0 ${color}`,
+        menu: `4px 4px 0 0 ${color}`,
+        popover: `4px 4px 0 0 ${color}`,
       }
     default:
       return {
         panel: '0 0 #0000',
         control: '0 0 #0000',
-        menu: '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
-        popover: '0 8px 28px #0006',
+        menu: `0 4px 6px -1px ${a(0.1)}, 0 2px 4px -2px ${a(0.1)}`,
+        popover: `0 8px 28px ${a(0.4)}`,
       }
   }
 }
@@ -161,6 +168,8 @@ const SET_KEYS = Object.keys(
     radius: 0,
     lineWidth: 1,
     shadow: 'none',
+    shadowColor: '#000000',
+    onPrimary: 'auto',
   }),
 )
 

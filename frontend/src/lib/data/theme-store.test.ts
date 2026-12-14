@@ -93,5 +93,9 @@ describe('theme files', () => {
     expect(parseThemeSpec({ ...ocean, radius: 99 })).toBeNull()
     expect(parseThemeSpec({ ...ocean, shadow: 'glow' })).toBeNull()
     expect(parseThemeSpec({ ...ocean, name: ' Ocean ' })?.name).toBe('Ocean')
+    const { onPrimary: _o, shadowColor: _s, ...older } = ocean
+    expect(parseThemeSpec(older)).toMatchObject({ onPrimary: 'auto', shadowColor: '#000000' })
+    expect(parseThemeSpec({ ...ocean, shadowColor: 'black' })).toBeNull()
+    expect(parseThemeSpec({ ...ocean, onPrimary: 'grey' })).toBeNull()
   })
 })
