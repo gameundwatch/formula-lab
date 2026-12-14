@@ -76,6 +76,7 @@
           radius: editing.radius,
           lineWidth: editing.lineWidth,
           shadow: editing.shadow,
+          outline: editing.outline,
           shadowColor: editing.shadowColor,
           onPrimary: editing.onPrimary,
         })
@@ -257,6 +258,19 @@
         >
       {/each}
       <input type="color" bind:value={draft.shadowColor} aria-label="Shadow colour" title="Colour" data-testid="theme-shadow-color" />
+    </div>
+    <div class="theme-editor-row" role="group" aria-label="Outline" title="A line around filled buttons">
+      <span class="theme-editor-label">Outline</span>
+      {#each [true, false] as o (o)}
+        <Button
+          size="xs"
+          variant={draft.outline === o ? 'default' : 'outline'}
+          class={segClass(draft.outline === o)}
+          aria-pressed={draft.outline === o}
+          data-testid="theme-outline-{o ? 'on' : 'off'}"
+          onclick={() => (draft.outline = o)}>{o ? 'On' : 'Off'}</Button
+        >
+      {/each}
     </div>
   </div>
 

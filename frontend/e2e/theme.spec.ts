@@ -179,6 +179,7 @@ test('the pencil opens a user theme for editing, and Delete removes it', async (
           radius: 10,
           lineWidth: 1,
           shadow: 'none',
+          outline: false,
           shadowColor: '#000000',
           onPrimary: 'auto',
         },

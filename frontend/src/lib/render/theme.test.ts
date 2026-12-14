@@ -107,6 +107,11 @@ describe('deriveThemeVars', () => {
     expect(v['--sp-shared']).toBe(deriveThemeVars(ocean)['--sp-shared'])
   })
 
+  it('outlines filled buttons only when the theme says so', () => {
+    expect(deriveThemeVars({ ...ocean, outline: false })['--filled-line']).toBe('transparent')
+    expect(deriveThemeVars({ ...ocean, outline: true })['--filled-line']).toBe(ocean.colors.line)
+  })
+
   it('draws every shadow in the shadow colour', () => {
     const hard = deriveThemeVars({ ...ocean, shadow: 'hard', shadowColor: '#ff3ea5' })
     expect(hard['--shadow-panel']).toBe('4px 4px 0 0 #ff3ea5')

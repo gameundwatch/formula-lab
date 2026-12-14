@@ -56,6 +56,7 @@ export const THEME_BASES: Record<BuiltinThemeId, Omit<ThemeSpec, 'name'>> = {
     radius: 10,
     lineWidth: 1,
     shadow: 'none',
+    outline: false,
     shadowColor: '#000000',
     onPrimary: 'auto',
   },
@@ -73,6 +74,7 @@ export const THEME_BASES: Record<BuiltinThemeId, Omit<ThemeSpec, 'name'>> = {
     radius: 4,
     lineWidth: 1,
     shadow: 'soft',
+    outline: false,
     shadowColor: '#4a3b1f',
     onPrimary: 'auto',
   },
@@ -90,6 +92,7 @@ export const THEME_BASES: Record<BuiltinThemeId, Omit<ThemeSpec, 'name'>> = {
     radius: 8,
     lineWidth: 1,
     shadow: 'raised',
+    outline: false,
     shadowColor: '#000000',
     onPrimary: 'auto',
   },
@@ -107,6 +110,7 @@ export const THEME_BASES: Record<BuiltinThemeId, Omit<ThemeSpec, 'name'>> = {
     radius: 0,
     lineWidth: 2,
     shadow: 'hard',
+    outline: true,
     shadowColor: '#000000',
     onPrimary: 'auto',
   },
@@ -168,6 +172,8 @@ export function parseThemeSpec(o: unknown): ThemeSpec | null {
     radius: Math.round(radius),
     lineWidth: r.lineWidth as number,
     shadow: r.shadow as ThemeShadow,
+    // Absent in themes saved before it existed: no outline.
+    outline: r.outline === true,
     shadowColor: shadowColor.toLowerCase(),
     onPrimary: onPrimary as ThemeOnPrimary,
   }
@@ -224,12 +230,12 @@ export function saveCustomThemes(themes: CustomTheme[]): void {
 }
 
 export function themeToJson(spec: ThemeSpec): string {
-  const { name, colors, tone, radius, lineWidth, shadow, shadowColor, onPrimary } = spec
+  const { name, colors, tone, radius, lineWidth, shadow, outline, shadowColor, onPrimary } = spec
   return JSON.stringify(
     {
       format: THEME_FILE_FORMAT,
       version: THEME_FILE_VERSION,
-      theme: { name, colors, tone, radius, lineWidth, shadow, shadowColor, onPrimary },
+      theme: { name, colors, tone, radius, lineWidth, shadow, outline, shadowColor, onPrimary },
     },
     null,
     2,

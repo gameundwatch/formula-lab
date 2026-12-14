@@ -96,6 +96,8 @@ export function deriveThemeVars(spec: ThemeSpec): Record<string, string> {
     '--popover-bg': mix(c.panel, c.background, 0.3),
     '--shadow-popover': shadow.popover,
     '--line-width': `${spec.lineWidth}px`,
+    // The line around filled buttons: the theme decides whether they have one.
+    '--filled-line': spec.outline ? c.line : 'transparent',
     '--shadow-panel': shadow.panel,
     '--shadow-control': shadow.control,
     '--shadow-menu': shadow.menu,
@@ -148,8 +150,9 @@ export function deriveThemeVars(spec: ThemeSpec): Record<string, string> {
     '--destructive': oklchToHex(spec.tone.lightness * 0.82, spec.tone.chroma, SEMANTIC_HUES.error),
     // Control borders stand out a little more than plain lines (Mute on an open row).
     '--input': mix(c.line, c.text, 0.3),
-    // Secondary buttons (Export): the picked secondary laid thinly over the panel.
-    '--secondary': mix(c.panel, c.secondary, 0.3),
+    // Secondary buttons (Export): mostly the picked secondary, a little of the panel so
+    // the text on it still reads.
+    '--secondary': mix(c.panel, c.secondary, 0.6),
     '--radius': `${spec.radius}px`,
     '--control': panel2,
     '--control-hover': mix(c.panel, c.text, 0.12),

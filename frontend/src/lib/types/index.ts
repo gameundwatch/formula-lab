@@ -45,6 +45,8 @@ export interface ThemeSpec {
   /** px: 1, 2 or 3 */
   lineWidth: number
   shadow: ThemeShadow
+  /** Whether filled buttons (Save, Export, Play, a chip that is on) get a line around them */
+  outline: boolean
   /** `#rrggbb`: the colour of every shadow (soft ones use it translucent) */
   shadowColor: string
   onPrimary: ThemeOnPrimary
