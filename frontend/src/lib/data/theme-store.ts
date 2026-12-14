@@ -21,15 +21,14 @@ export const THEME_SHADOWS: readonly ThemeShadow[] = ['none', 'soft', 'raised', 
 export interface Theme {
   id: BuiltinThemeId
   label: string
-  /** A dark theme puts `.dark` on <html>; the browser's own preference is never read. */
-  scheme: 'light' | 'dark'
 }
 
+/** Each one's colours and `color-scheme` live in app.css; the browser's preference is never read. */
 export const THEMES: readonly Theme[] = [
-  { id: 'default', label: 'Default', scheme: 'dark' },
-  { id: 'manuscript', label: 'Manuscript', scheme: 'light' },
-  { id: 'skeuo', label: 'Skeuo', scheme: 'dark' },
-  { id: 'brutal', label: 'Brutal', scheme: 'light' },
+  { id: 'default', label: 'Default' },
+  { id: 'manuscript', label: 'Manuscript' },
+  { id: 'skeuo', label: 'Skeuo' },
+  { id: 'brutal', label: 'Brutal' },
 ]
 
 export const DEFAULT_THEME: BuiltinThemeId = 'default'

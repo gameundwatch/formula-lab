@@ -9,20 +9,12 @@ const ocean: CustomTheme = { id: 'custom:1', name: 'Ocean', ...THEME_BASES.manus
 describe('applyTheme', () => {
   afterEach(() => {
     delete root.dataset.theme
-    root.classList.remove('dark')
     root.removeAttribute('style')
   })
 
-  it('marks <html> with the id and adds .dark for a dark theme', () => {
+  it('marks <html> with the id and never adds .dark', () => {
     applyTheme('skeuo')
     expect(root.dataset.theme).toBe('skeuo')
-    expect(root.classList.contains('dark')).toBe(true)
-  })
-
-  it('removes .dark for a light theme', () => {
-    root.classList.add('dark')
-    applyTheme('manuscript')
-    expect(root.dataset.theme).toBe('manuscript')
     expect(root.classList.contains('dark')).toBe(false)
   })
 
@@ -30,7 +22,6 @@ describe('applyTheme', () => {
     applyTheme('custom:1', [ocean])
     expect(root.dataset.theme).toBe('custom')
     expect(root.style.getPropertyValue('--bg')).toBe(ocean.colors.background)
-    expect(root.classList.contains('dark')).toBe(false)
     applyTheme('default', [ocean])
     expect(root.dataset.theme).toBe('default')
     expect(root.style.getPropertyValue('--bg')).toBe('')
@@ -65,6 +56,14 @@ describe('deriveThemeVars', () => {
     expect(vars['--radius']).toBe(`${ocean.radius}px`)
     expect(vars['--line-width']).toBe(`${ocean.lineWidth}px`)
     expect(vars['color-scheme']).toBe('light')
+  })
+
+  it('derives the same colours whichever scheme is chosen', () => {
+    const asDark = deriveThemeVars({ ...ocean, scheme: 'dark' })
+    const { 'color-scheme': a, ...restLight } = vars
+    const { 'color-scheme': b, ...restDark } = asDark
+    expect([a, b]).toEqual(['light', 'dark'])
+    expect(restDark).toEqual(restLight)
   })
 
   it('draws hard shadows in the text colour', () => {

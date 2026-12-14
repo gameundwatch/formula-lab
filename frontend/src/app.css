@@ -3,8 +3,6 @@
 @import "shadcn-svelte/tailwind.css";
 @import "@fontsource-variable/geist";
 
-@custom-variant dark (&:is(.dark *));
-
 :root,
 [data-theme="default"] {
     --bg: #0f0e16;
@@ -133,10 +131,15 @@
     --sidebar-accent-foreground: var(--text);
     --sidebar-border: var(--line);
     --sidebar-ring: var(--vio);
+    /* The surface of inputs, selects and outline buttons, and its hover */
+    --control: color-mix(in oklab, var(--input) 30%, transparent);
+    --control-hover: color-mix(in oklab, var(--input) 50%, transparent);
 }
 /* Other themes. Each one sets every palette value (the theme picker draws its
    swatches from them) and overrides what differs from the default. */
 [data-theme="manuscript"] {
+    --control: transparent;
+    --control-hover: var(--inset);
     color-scheme: light;
     --bg: #f3eee2;
     --panel: #faf7ef;
@@ -288,6 +291,8 @@
     --radius: 8px;
 }
 [data-theme="brutal"] {
+    --control: transparent;
+    --control-hover: var(--inset);
     color-scheme: light;
     --bg: #ffde59;
     --panel: #ffffff;

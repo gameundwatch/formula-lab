@@ -8,14 +8,14 @@ const THEME_STORE_KEY = 'formulaLab.theme.v1'
 test('a chosen theme is applied to <html> and survives a reload', async ({ page }) => {
   await page.goto('./')
   const html = page.locator('html')
+  // Colours never switch on light or dark, so nothing puts .dark on the page.
+  await expect(html).not.toHaveClass(/\bdark\b/)
   await expect(html).toHaveAttribute('data-theme', 'default')
-  await expect(html).toHaveClass(/\bdark\b/)
 
   await page.getByTestId('theme-select').click()
   await page.getByTestId('theme-option').filter({ hasText: 'Brutal' }).click()
 
   await expect(html).toHaveAttribute('data-theme', 'brutal')
-  await expect(html).not.toHaveClass(/\bdark\b/)
   expect(await page.evaluate((k) => localStorage.getItem(k), THEME_STORE_KEY)).toBe('brutal')
 
   await page.reload()

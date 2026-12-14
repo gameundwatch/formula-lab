@@ -7,17 +7,19 @@ import { mix, readableOn, withAlpha } from './color'
  * texture. A built-in theme's [data-theme] block in app.css sets the same names.
  */
 export function deriveThemeVars(spec: ThemeSpec): Record<string, string> {
+  // Every colour comes from the nine picked ones: nothing switches on light or dark.
   const { colors: c, scheme } = spec
-  const dark = scheme === 'dark'
   const shared = mix(c.wave, c.primary, 0.5)
-  const inset = dark ? mix(c.background, '#000000', 0.3) : mix(c.background, c.text, 0.05)
+  // The well sits as far past the background as the panel sits before it.
+  const inset = mix(c.panel, c.background, 1.5)
   const panel2 = mix(c.panel, c.text, 0.06)
-  const error = dark ? '#ff7a9a' : '#b3261e'
-  const warn = dark ? '#ffb05c' : '#9a5a00'
+  // Fixed hues, pulled toward the text so they read on that theme's background.
+  const error = mix('#e5484d', c.text, 0.25)
+  const warn = mix('#e8a33c', c.text, 0.25)
   const fn = mix(shared, c.text, 0.3)
   const op = mix(c.accent, c.text, 0.2)
   const konst = mix(c.phase, c.text, 0.2)
-  const shadow = shadows(spec.shadow, c.text, dark)
+  const shadow = shadows(spec.shadow, c.text)
   return {
     'color-scheme': scheme,
     '--bg': c.background,
@@ -90,22 +92,25 @@ export function deriveThemeVars(spec: ThemeSpec): Record<string, string> {
     '--wave-mid': c.primary,
     '--wave-to': shared,
     '--frame-sel': withAlpha(c.text, 0.95),
-    '--frame-sel-glow': withAlpha(c.text, dark ? 0.9 : 0.35),
-    '--frame-fade': dark ? '0.25 0.8' : '0.3 0.85',
-    '--chroma-chord': dark ? '95% 62%' : '70% 40%',
-    '--chroma-other': dark ? '28% 34%' : '25% 74%',
-    '--chord-key-on': dark ? '90% 60%' : '65% 42%',
-    '--chord-key-ring': dark ? '95% 70%' : '70% 32%',
-    '--chord-key-off': dark ? '18% 22%' : '25% 86%',
+    '--frame-sel-glow': withAlpha(c.text, 0.6),
+    '--frame-fade': '0.25 0.8',
+    // Pitch-class colours: mid lightness reads on a light or a dark well.
+    '--chroma-chord': '85% 52%',
+    '--chroma-other': '25% 50%',
+    '--chord-key-on': '85% 55%',
+    '--chord-key-ring': '90% 40%',
+    '--chord-key-off': '15% 45%',
     '--primary-foreground': readableOn(c.primary),
     '--secondary-foreground': c.text,
     '--sidebar-primary-foreground': readableOn(c.primary),
     '--destructive': error,
     '--radius': `${spec.radius}px`,
+    '--control': panel2,
+    '--control-hover': mix(c.panel, c.text, 0.12),
   }
 }
 
-function shadows(kind: ThemeShadow, text: string, dark: boolean) {
+function shadows(kind: ThemeShadow, text: string) {
   const soft = '#000000'
   switch (kind) {
     case 'soft':
@@ -134,7 +139,7 @@ function shadows(kind: ThemeShadow, text: string, dark: boolean) {
         panel: '0 0 #0000',
         control: '0 0 #0000',
         menu: '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
-        popover: dark ? '0 8px 28px #000a' : `0 6px 18px ${withAlpha('#000000', 0.2)}`,
+        popover: '0 8px 28px #0006',
       }
   }
 }
@@ -163,8 +168,8 @@ const SET_KEYS = Object.keys(
 
 /**
  * Puts a theme on <html>. A built-in one is selected by `data-theme`; a user one
- * (or a draft being edited) is written as inline variables. `.dark` turns on
- * shadcn's dark: variants.
+ * (or a draft being edited) is written as inline variables. Colours never switch on
+ * light or dark: `color-scheme` is a theme value only for the browser's own parts.
  */
 export function applyTheme(theme: ThemeId | ThemeSpec, customs: CustomTheme[] = []): void {
   const root = document.documentElement
@@ -174,11 +179,9 @@ export function applyTheme(theme: ThemeId | ThemeSpec, customs: CustomTheme[] = 
     const vars = deriveThemeVars(spec)
     root.dataset.theme = 'custom'
     for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v)
-    root.classList.toggle('dark', spec.scheme === 'dark')
     return
   }
   for (const k of SET_KEYS) root.style.removeProperty(k)
   const builtin = THEMES.find((t) => t.id === theme) ?? THEMES[0]
   root.dataset.theme = builtin.id
-  root.classList.toggle('dark', builtin.scheme === 'dark')
 }

@@ -38,7 +38,7 @@ describe('theme store', () => {
   })
 
   it('offers at least one light theme', () => {
-    expect(THEMES.some((t) => t.scheme === 'light')).toBe(true)
+    expect(THEMES.some((t) => THEME_BASES[t.id].scheme === 'light')).toBe(true)
   })
 
   it('round-trips user themes and drops broken entries', () => {
