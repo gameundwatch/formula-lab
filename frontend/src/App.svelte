@@ -4,6 +4,7 @@
   import Legend from '$lib/components/Legend.svelte'
   import PhaseView from '$lib/components/PhaseView.svelte'
   import SignalCard from '$lib/components/SignalCard.svelte'
+  import ThemeEditor from '$lib/components/ThemeEditor.svelte'
   import ThemeSelect from '$lib/components/ThemeSelect.svelte'
   import SnippetModal from '$lib/components/SnippetModal.svelte'
   import SpectrumView from '$lib/components/SpectrumView.svelte'
@@ -128,7 +129,7 @@
           data-testid="import-preset"
           onchange={onLoadPreset}
         />
-        <Separator orientation="vertical" class="mx-1 h-6" />
+        <Separator orientation="vertical" class="mx-1 h-6 data-vertical:self-center" />
         <Button variant="outline" size="icon" title="Reseed" onclick={() => app.reseed()}><DicesIcon /></Button>
       </div>
     </div>
@@ -161,7 +162,6 @@
       </div>
     </Field>
     {#if player.status}<span class="audio-status">{player.status}</span>{/if}
-    <Separator orientation="vertical" class="h-9 self-end" />
     <Field label="Frames" id="frames" class="ctl">
       <Select.Root
         type="single"
@@ -198,3 +198,6 @@
 </div>
 
 <SnippetModal />
+{#if app.themeEditor}
+  {#key app.themeEditor}<ThemeEditor />{/key}
+{/if}

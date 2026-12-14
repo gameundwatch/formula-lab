@@ -3,104 +3,12 @@
 @import "shadcn-svelte/tailwind.css";
 @import "@fontsource-variable/geist";
 
-@custom-variant dark (&:is(.dark *));
-
-:root,
-[data-theme="default"] {
-    --bg: #0f0e16;
-    --panel: #181624;
-    --panel2: #1d1a2c;
-    --line: #2a2740;
-    --text: #ece9f4;
-    --dim: #8b86a3;
-    --faint: #5b5673;
-    --vio: #7c5cff;
-    --vio-soft: #7c5cff33;
-    --pink: #ff5cd0;
-    --sp-wave: #5cf0a0;
-    --sp-spectrum: #ff8a4c;
-    --sp-phase: #c9a6ff;
-    --sp-shared: #4cc9f0;
-    --inset: #0b0a12; /* inset well / canvas bg */
-    --accent-grad: linear-gradient(
-        135deg,
-        #7c5cff,
-        #a44cf0
-    ); /* primary/active */
-    --title-grad: linear-gradient(90deg, #ff5cd0, #7c5cff, #4cc9f0);
-    /* Status and readouts */
-    --error: #ff7a9a;
-    --error-soft: #ff9db0;
-    --error-note-bg: #3a1620;
-    --warn: #ffb05c;
-    --ok: #7cf0c1;
-    --ok-note-bg: #13321f;
-    --ok-note-line: #2f7d4f;
-    --readout: #ffd9a0;
-    --info: #4cc9f0;
-    /* Rows and popups */
-    --handle: #4a4468;
-    --handle-hover: #7a739c;
-    --row-hover: #100e1a;
-    --line-hover: #3a3355;
-    --hover: #ffffff0c;
-    --popover-bg: #15131f;
-    --shadow-popover: 0 8px 28px #000a;
-    /* Texture: line width and shadows (neo-brutalism and skeuomorphism use these) */
-    --line-width: 1px;
-    --shadow-panel: 0 0 #0000;
-    --shadow-control: 0 0 #0000;
-    --shadow-menu: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-    /* Formula editor */
-    --code-bg: #0d0c15;
-    --code-bg-alt: #13111d;
-    --code-text: #d8f0ff;
-    --code-text-closed: #c6dcea;
-    --code-gutter-text: #453f61;
-    --code-gutter-line: #1c1930;
-    --code-active-line: #ffffff07;
-    --code-guide: #ffffff0d;
-    --caret: #fff;
-    /* Syntax highlighting */
-    --syn-fn: #9ac8ff;
-    --syn-num: #f5f5fa;
-    --syn-num-hover: #ffffff1a;
-    --syn-num-hover-line: #ffffff55;
-    --syn-op: #ffd166;
-    --syn-const: #ff9ad6;
-    --syn-var: var(--ok);
-    --syn-snip: var(--warn);
-    --syn-err: var(--error);
-    --syn-paren-1: #ffd166;
-    --syn-paren-2: #7cf0c1;
-    --syn-paren-3: #ff9ad6;
-    --syn-paren-4: #9ac8ff;
-    --syn-paren-5: #ffae6e;
-    --syn-paren-6: #c4a6ff;
-    --syn-match: #7c5cff55;
-    --syn-match-line: #7c5cffaa;
-    /* Canvas views (read by render/draw.ts) */
-    --canvas-grid: #23203a;
-    --canvas-zero: var(--line);
-    --canvas-label: var(--faint);
-    --wave-from: #ff5cd0;
-    --wave-mid: #7c5cff;
-    --wave-to: #4cc9f0;
-    --frame-sel: rgba(255, 255, 255, 0.95);
-    --frame-sel-glow: rgba(255, 255, 255, 0.9);
-    /* alpha of the first and the last frame in the table view */
-    --frame-fade: 0.25 0.8;
-    /* Pitch-class colours: the hue is data, saturation and lightness are the theme's */
-    --chroma-chord: 95% 62%;
-    --chroma-other: 28% 34%;
-    --chord-key-on: 90% 60%;
-    --chord-key-ring: 95% 70%;
-    --chord-key-off: 18% 22%;
+:root {
+    /* The theme's own values are written on <html> by render/theme.ts (one ThemeSpec
+       per theme, built-in or user). Here only the fonts and the names shadcn reads. */
     --mono: "JetBrains Mono", monospace;
     --body: "Space Grotesk", sans-serif;
     --disp: "Unbounded", sans-serif;
-    /* Default theme (dark): shadcn-svelte tokens pointing at the palette above */
-    color-scheme: dark;
     --background: var(--bg);
     --foreground: var(--text);
     --card: var(--panel);
@@ -108,264 +16,24 @@
     --popover: var(--panel2);
     --popover-foreground: var(--text);
     --primary: var(--vio);
-    --primary-foreground: #fff;
-    --secondary: var(--panel2);
-    --secondary-foreground: #fff;
     --muted: var(--inset);
     --muted-foreground: var(--dim);
     --accent: var(--vio-soft);
     --accent-foreground: var(--text);
-    --destructive: #ff5c7a;
     --border: var(--line);
-    --input: var(--line);
     --ring: var(--vio);
     --chart-1: var(--sp-wave);
     --chart-2: var(--sp-spectrum);
     --chart-3: var(--sp-phase);
     --chart-4: var(--sp-shared);
     --chart-5: var(--pink);
-    --radius: 10px;
     --sidebar: var(--panel);
     --sidebar-foreground: var(--text);
     --sidebar-primary: var(--vio);
-    --sidebar-primary-foreground: #fff;
     --sidebar-accent: var(--vio-soft);
     --sidebar-accent-foreground: var(--text);
     --sidebar-border: var(--line);
     --sidebar-ring: var(--vio);
-}
-/* Other themes. Each one sets every palette value (the theme picker draws its
-   swatches from them) and overrides what differs from the default. */
-[data-theme="manuscript"] {
-    color-scheme: light;
-    --bg: #f3eee2;
-    --panel: #faf7ef;
-    --panel2: #efe8d8;
-    --line: #d5cbb5;
-    --text: #1f1b16;
-    --dim: #6b6253;
-    --faint: #968b76;
-    --vio: #2c4a8a;
-    --vio-soft: #2c4a8a26;
-    --pink: #b8322a;
-    --sp-wave: #115733;
-    --sp-spectrum: #803505;
-    --sp-phase: #52289a;
-    --sp-shared: #115e78;
-    --inset: #ebe4d2;
-    --accent-grad: linear-gradient(135deg, #2c4a8a, #3b5ea8);
-    --title-grad: linear-gradient(90deg, #b8322a, #2c4a8a, #115e78);
-    --error: #a3271f;
-    --error-soft: #a3271f;
-    --error-note-bg: #f6dcd6;
-    --warn: #9a5a00;
-    --ok: #1d6b3e;
-    --ok-note-bg: #dcebdc;
-    --ok-note-line: #7fae8a;
-    --readout: #7a4a00;
-    --info: #115e78;
-    --handle: #c3b89f;
-    --handle-hover: #8a7f69;
-    --row-hover: #f6f1e6;
-    --line-hover: #bfb398;
-    --hover: #1f1b160d;
-    --popover-bg: #fbf8f1;
-    --shadow-popover: 0 6px 18px #4a3b1f33;
-    --shadow-panel: 0 1px 2px #4a3b1f14;
-    --shadow-menu: 0 6px 18px #4a3b1f26;
-    --code-bg: #fbf8f0;
-    --code-bg-alt: #f1ebdd;
-    --code-text: #1f1b16;
-    --code-text-closed: #3d362b;
-    --code-gutter-text: #a89d86;
-    --code-gutter-line: #e3dac6;
-    --code-active-line: #1f1b160a;
-    --code-guide: #1f1b1614;
-    --caret: #1f1b16;
-    --syn-fn: #2c4a8a;
-    --syn-num: #1f1b16;
-    --syn-num-hover: #1f1b1614;
-    --syn-num-hover-line: #1f1b1655;
-    --syn-op: #8a5a00;
-    --syn-const: #9b2c6b;
-    --syn-paren-1: #8a5a00;
-    --syn-paren-2: #1d6b3e;
-    --syn-paren-3: #9b2c6b;
-    --syn-paren-4: #2c4a8a;
-    --syn-paren-5: #a34a12;
-    --syn-paren-6: #5a3aa0;
-    --syn-match: #2c4a8a26;
-    --syn-match-line: #2c4a8a99;
-    --canvas-grid: #e3dac6;
-    --wave-from: #b8322a;
-    --wave-mid: #2c4a8a;
-    --wave-to: #115e78;
-    --frame-sel: rgba(31, 27, 22, 0.95);
-    --frame-sel-glow: rgba(31, 27, 22, 0.35);
-    --frame-fade: 0.3 0.85;
-    --chroma-chord: 70% 40%;
-    --chroma-other: 25% 74%;
-    --chord-key-on: 65% 42%;
-    --chord-key-ring: 70% 32%;
-    --chord-key-off: 25% 86%;
-    --primary-foreground: #faf7ef;
-    --secondary-foreground: var(--text);
-    --sidebar-primary-foreground: #faf7ef;
-    --destructive: #b8322a;
-    --radius: 4px;
-}
-[data-theme="skeuo"] {
-    color-scheme: dark;
-    --bg: #1b1c1f;
-    --panel: #2a2c30;
-    --panel2: #34373c;
-    --line: #4a4e55;
-    --text: #ebe6da;
-    --dim: #a39d90;
-    --faint: #737066;
-    --vio: #e2a23a;
-    --vio-soft: #e2a23a33;
-    --pink: #ff7a52;
-    --sp-wave: #8ff07a;
-    --sp-spectrum: #ff9147;
-    --sp-phase: #b9a0ff;
-    --sp-shared: #5fd3ea;
-    --inset: #0c120f;
-    --accent-grad: linear-gradient(180deg, #f6cf7a, #d18a1f 55%, #a8660f);
-    --title-grad: linear-gradient(90deg, #f6cf7a, #e2a23a, #ff7a52);
-    --error: #ff6b6b;
-    --error-soft: #ff9a8a;
-    --error-note-bg: #3a1c1a;
-    --warn: #ffb347;
-    --ok: #8ff07a;
-    --ok-note-bg: #1b2e1a;
-    --ok-note-line: #3f7a3a;
-    --readout: #ffd27a;
-    --info: #5fd3ea;
-    --handle: #5a5e66;
-    --handle-hover: #8c9099;
-    --row-hover: #2f3236;
-    --line-hover: #5d626a;
-    --hover: #ffffff0f;
-    --popover-bg: #2e3034;
-    --shadow-popover: 0 10px 28px #000c;
-    --shadow-panel: inset 0 1px 0 #ffffff12, 0 2px 0 #0006, 0 6px 16px #0007;
-    --shadow-control: inset 0 1px 0 #ffffff1f, 0 1px 2px #000a;
-    --shadow-menu: 0 10px 28px #000c;
-    --code-bg: #0e1611;
-    --code-bg-alt: #121a15;
-    --code-text: #c8f5c0;
-    --code-text-closed: #a9d8a2;
-    --code-gutter-text: #3f5a45;
-    --code-gutter-line: #1d2a21;
-    --code-active-line: #8ff07a0d;
-    --code-guide: #8ff07a14;
-    --caret: #c8f5c0;
-    --syn-fn: #8fd8ff;
-    --syn-num: #eaffe4;
-    --syn-op: #ffcf6b;
-    --syn-const: #ff9fc2;
-    --syn-paren-1: #ffcf6b;
-    --syn-paren-2: #8ff07a;
-    --syn-paren-3: #ff9fc2;
-    --syn-paren-4: #8fd8ff;
-    --syn-paren-5: #ffa15c;
-    --syn-paren-6: #c6b0ff;
-    --syn-match: #e2a23a55;
-    --syn-match-line: #e2a23aaa;
-    --canvas-grid: #1d2a21;
-    --wave-from: #ffcf6b;
-    --wave-mid: #8ff07a;
-    --wave-to: #5fd3ea;
-    --frame-sel: rgba(234, 255, 228, 0.95);
-    --frame-sel-glow: rgba(143, 240, 122, 0.8);
-    --frame-fade: 0.25 0.8;
-    --chord-key-off: 12% 24%;
-    --primary-foreground: #1b1c1f;
-    --secondary-foreground: var(--text);
-    --sidebar-primary-foreground: #1b1c1f;
-    --destructive: #e5484d;
-    --radius: 8px;
-}
-[data-theme="brutal"] {
-    color-scheme: light;
-    --bg: #ffde59;
-    --panel: #ffffff;
-    --panel2: #8ff5ff;
-    --line: #000000;
-    --text: #000000;
-    --dim: #2b2b2b;
-    --faint: #555555;
-    --vio: #2f5bff;
-    --vio-soft: #2f5bff33;
-    --pink: #ff3ea5;
-    --sp-wave: #00a651;
-    --sp-spectrum: #ff6a00;
-    --sp-phase: #8b3dff;
-    --sp-shared: #00a3d9;
-    --inset: #fff6d6;
-    --accent-grad: linear-gradient(135deg, #ff3ea5, #ff3ea5);
-    --title-grad: linear-gradient(90deg, #ff3ea5, #2f5bff, #00a3d9);
-    --error: #e00000;
-    --error-soft: #c40000;
-    --error-note-bg: #ffc2c2;
-    --warn: #c45a00;
-    --ok: #007a3d;
-    --ok-note-bg: #b8ffcf;
-    --ok-note-line: #000000;
-    --readout: #c4005e;
-    --info: #0066ff;
-    --handle: #555555;
-    --handle-hover: #000000;
-    --row-hover: #fff7cc;
-    --line-hover: #000000;
-    --hover: #0000000f;
-    --popover-bg: #ffffff;
-    --shadow-popover: 4px 4px 0 0 #000;
-    --line-width: 2px;
-    --shadow-panel: 4px 4px 0 0 #000;
-    --shadow-control: 2px 2px 0 0 #000;
-    --shadow-menu: 4px 4px 0 0 #000;
-    --code-bg: #ffffff;
-    --code-bg-alt: #f3f3f3;
-    --code-text: #000000;
-    --code-text-closed: #111111;
-    --code-gutter-text: #777777;
-    --code-gutter-line: #000000;
-    --code-active-line: #ffde5940;
-    --code-guide: #00000014;
-    --caret: #000000;
-    --syn-fn: #0047ff;
-    --syn-num: #000000;
-    --syn-num-hover: #ffde59;
-    --syn-num-hover-line: #000000;
-    --syn-op: #d40078;
-    --syn-const: #8b00ff;
-    --syn-paren-1: #d40078;
-    --syn-paren-2: #008a3e;
-    --syn-paren-3: #8b00ff;
-    --syn-paren-4: #0047ff;
-    --syn-paren-5: #e05a00;
-    --syn-paren-6: #0090b8;
-    --syn-match: #ffde59;
-    --syn-match-line: #000000;
-    --canvas-grid: #e6e6e6;
-    --wave-from: #ff3ea5;
-    --wave-mid: #2f5bff;
-    --wave-to: #00a3d9;
-    --frame-sel: rgba(0, 0, 0, 0.95);
-    --frame-sel-glow: rgba(255, 62, 165, 0.6);
-    --frame-fade: 0.3 0.9;
-    --chroma-chord: 100% 45%;
-    --chroma-other: 60% 82%;
-    --chord-key-on: 100% 50%;
-    --chord-key-ring: 100% 30%;
-    --chord-key-off: 70% 86%;
-    --primary-foreground: #ffffff;
-    --secondary-foreground: var(--text);
-    --sidebar-primary-foreground: #ffffff;
-    --destructive: #ff2d2d;
-    --radius: 0px;
 }
 /* In the base layer so that utility classes (shadcn parts) can set margin/padding. */
 @layer base {
@@ -492,8 +160,6 @@ h1 .grad {
     flex: none;
     margin: 0;
 }
-
-/* Mute: same chip metrics as the Base/Filter/Phase badge on the left */
 
 /* delete: borderless icon button */
 
@@ -745,8 +411,6 @@ h1 .grad {
     border-left: 1px solid var(--code-guide);
 }
 /* shared square button base for all layer-row controls (M + icon buttons) */
-
-/* Mute: red outline on red text <-> white text on red fill */
 
 /* multiplicative factor sub-card nested inside the additive layer */
 /* expand(down)/collapse(up) chevron toggle */
@@ -1100,6 +764,54 @@ canvas {
 	html {
 		@apply font-sans;
     }
+}
+
+/* A theme's palette in the theme select: one cell per colour. */
+.swatch {
+    display: inline-flex;
+    flex-shrink: 0;
+    height: 1.1em;
+    overflow: hidden;
+    border: var(--line-width) solid var(--line);
+    border-radius: calc(var(--radius) * 0.6);
+}
+.swatch > span {
+    width: 0.6em;
+}
+
+.theme-editor-colors {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-top: var(--line-width) solid var(--line);
+    padding-top: 10px;
+}
+.theme-editor-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.theme-editor-label {
+    width: 6.5em;
+    font-family: var(--mono);
+    font-size: var(--text-caption);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--faint);
+}
+.theme-editor-hex {
+    font-family: var(--mono);
+    font-size: var(--text-chip);
+    color: var(--dim);
+}
+.theme-editor-row input[type="color"] {
+    width: 2.2em;
+    height: 1.5em;
+    padding: 0;
+    border: var(--line-width) solid var(--line);
+    border-radius: calc(var(--radius) * 0.4);
+    background: none;
+    cursor: pointer;
 }
 
 /* Line width and shadows come from the theme. The utilities below replace Tailwind's

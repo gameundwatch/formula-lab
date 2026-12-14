@@ -1,7 +1,60 @@
 export type FormulaSpace = 'wave' | 'spectrum' | 'phase'
 
-/** Saved in localStorage; the CSS for each id lives in app.css as [data-theme="<id>"]. */
-export type ThemeId = 'default' | 'manuscript' | 'skeuo' | 'brutal'
+/** The CSS for each built-in theme lives in app.css as [data-theme="<id>"]. */
+export type BuiltinThemeId = 'default' | 'manuscript' | 'skeuo' | 'brutal'
+
+/** Saved in localStorage: a built-in id, or `custom:<n>` for a theme the user made. */
+export type ThemeId = BuiltinThemeId | `custom:${string}`
+
+/** The seven colours a user picks; every other colour of the theme is derived from them. */
+export interface ThemeColors {
+  background: string
+  panel: string
+  line: string
+  text: string
+  primary: string
+  accent: string
+  /** Secondary buttons and the decorations (title, waveform end, Frames) */
+  secondary: string
+}
+
+/**
+ * The tone of the colours that carry a meaning (the spaces, the parts of a formula,
+ * the status messages). Their hues are fixed; a theme only sets how light and how
+ * vivid they are.
+ */
+export interface ThemeTone {
+  /** OKLCH lightness, 0..1 */
+  lightness: number
+  /** OKLCH chroma */
+  chroma: number
+}
+
+export type ThemeShadow = 'none' | 'soft' | 'raised' | 'hard'
+
+/** The text on the primary colour: `auto` picks white or black by how light the primary is. */
+export type ThemeOnPrimary = 'auto' | 'white' | 'black'
+
+/** What a user-made theme holds, and what a theme file carries. */
+export interface ThemeSpec {
+  name: string
+  colors: ThemeColors
+  tone: ThemeTone
+  /** px */
+  radius: number
+  /** px: 1, 2 or 3 */
+  lineWidth: number
+  shadow: ThemeShadow
+  /** Whether filled buttons (Save, Export, Play, a chip that is on) get a line around them */
+  outline: boolean
+  /** `#rrggbb`: the colour of every shadow (soft ones use it translucent) */
+  shadowColor: string
+  onPrimary: ThemeOnPrimary
+}
+
+export interface CustomTheme extends ThemeSpec {
+  id: `custom:${string}`
+}
 
 export interface Stage {
   type: FormulaSpace

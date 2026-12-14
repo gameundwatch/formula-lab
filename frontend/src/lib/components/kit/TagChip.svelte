@@ -14,7 +14,7 @@
   const base =
     'h-auto min-w-0 rounded-full border px-[0.9em] py-[0.27em] font-(family-name:--mono) text-(length:--text-chip) font-normal'
   const off = 'border-(--line) bg-(--inset) text-(--dim) hover:border-(--vio) hover:bg-(--inset) hover:text-(--vio)'
-  const on = 'border-(--vio) bg-(--vio) text-primary-foreground aria-pressed:bg-(--vio) data-[state=on]:bg-(--vio)'
+  const on = 'border-(--filled-line) bg-(--vio) text-primary-foreground aria-pressed:bg-(--vio) data-[state=on]:bg-(--vio)'
 </script>
 
 {#if onPressedChange}
