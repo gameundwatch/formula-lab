@@ -88,9 +88,8 @@
     --wave-to: #4cc9f0;
     --frame-sel: rgba(255, 255, 255, 0.95);
     --frame-sel-glow: rgba(255, 255, 255, 0.9);
-    /* hue sat% light% alpha at the first and the last frame */
-    --frame-ramp-from: 265 80% 45% 0.25;
-    --frame-ramp-to: 205 80% 70% 0.8;
+    /* alpha of the first and the last frame in the table view */
+    --frame-fade: 0.25 0.8;
     /* Pitch-class colours: the hue is data, saturation and lightness are the theme's */
     --chroma-chord: 95% 62%;
     --chroma-other: 28% 34%;
@@ -203,8 +202,7 @@
     --wave-to: #115e78;
     --frame-sel: rgba(31, 27, 22, 0.95);
     --frame-sel-glow: rgba(31, 27, 22, 0.35);
-    --frame-ramp-from: 220 45% 62% 0.3;
-    --frame-ramp-to: 220 70% 30% 0.85;
+    --frame-fade: 0.3 0.85;
     --chroma-chord: 70% 40%;
     --chroma-other: 25% 74%;
     --chord-key-on: 65% 42%;
@@ -281,8 +279,7 @@
     --wave-to: #5fd3ea;
     --frame-sel: rgba(234, 255, 228, 0.95);
     --frame-sel-glow: rgba(143, 240, 122, 0.8);
-    --frame-ramp-from: 120 60% 35% 0.25;
-    --frame-ramp-to: 90 80% 65% 0.8;
+    --frame-fade: 0.25 0.8;
     --chord-key-off: 12% 24%;
     --primary-foreground: #1b1c1f;
     --secondary-foreground: var(--text);
@@ -358,8 +355,7 @@
     --wave-to: #00a3d9;
     --frame-sel: rgba(0, 0, 0, 0.95);
     --frame-sel-glow: rgba(255, 62, 165, 0.6);
-    --frame-ramp-from: 330 100% 62% 0.3;
-    --frame-ramp-to: 225 100% 50% 0.9;
+    --frame-fade: 0.3 0.9;
     --chroma-chord: 100% 45%;
     --chroma-other: 60% 82%;
     --chord-key-on: 100% 50%;

@@ -30,11 +30,12 @@ function themeVar(c: HTMLCanvasElement, name: string): string {
   return getComputedStyle(c).getPropertyValue(name).trim()
 }
 
-/** `--frame-ramp-*` hold "hue sat% light% alpha". */
-function rampStop(c: HTMLCanvasElement, name: string): number[] {
-  return themeVar(c, name)
-    .split(/\s+/)
-    .map((v) => parseFloat(v))
+/** The waveform colours, from +1 to -1 along the gradient's axis. */
+function addWaveStops(c: HTMLCanvasElement, grad: CanvasGradient): CanvasGradient {
+  grad.addColorStop(0, themeVar(c, '--wave-from'))
+  grad.addColorStop(0.5, themeVar(c, '--wave-mid'))
+  grad.addColorStop(1, themeVar(c, '--wave-to'))
+  return grad
 }
 
 function chromaFill(c: HTMLCanvasElement, hue: number, chord: boolean): string {
@@ -65,11 +66,7 @@ export function drawWave(c: HTMLCanvasElement, buf: Float32Array | undefined): s
   const rms = Math.sqrt(sq / N)
   const crest = rms > 1e-9 ? 'Crest ' + ((20 * Math.log10(pk / rms)).toFixed(2) + ' dB') : ''
   // The colour follows the amplitude: --wave-from at +1 (top), --wave-to at -1 (bottom).
-  const grad = g.createLinearGradient(0, 12, 0, H - 12)
-  grad.addColorStop(0, themeVar(c, '--wave-from'))
-  grad.addColorStop(0.5, themeVar(c, '--wave-mid'))
-  grad.addColorStop(1, themeVar(c, '--wave-to'))
-  g.strokeStyle = grad
+  g.strokeStyle = addWaveStops(c, g.createLinearGradient(0, 12, 0, H - 12))
   g.lineWidth = 2
   g.beginPath()
   for (let i = 0; i < W; i++) {
@@ -154,8 +151,10 @@ export function drawTable(
   for (let f = 0; f < total; f++) items.push({ f, t: total > 1 ? f / (total - 1) : 0 })
   items.sort((a, b) => (b.t - 0.5) * cyaw - (a.t - 0.5) * cyaw)
   const STEPS = total > 128 ? 96 : 160
-  const from = rampStop(c, '--frame-ramp-from')
-  const to = rampStop(c, '--frame-ramp-to')
+  // "<alpha of the first frame> <alpha of the last frame>": depth shows as fading.
+  const [fadeFrom, fadeTo] = themeVar(c, '--frame-fade')
+    .split(/\s+/)
+    .map((v) => parseFloat(v))
   for (const { f, t } of items) {
     const buf = table[f]
     if (!buf) continue
@@ -163,10 +162,11 @@ export function drawTable(
       g.strokeStyle = themeVar(c, '--frame-sel')
       g.lineWidth = 2
       g.shadowColor = themeVar(c, '--frame-sel-glow')
+      g.globalAlpha = 1
       g.shadowBlur = 8
     } else {
-      const k = (i: number) => from[i] + t * (to[i] - from[i])
-      g.strokeStyle = `hsla(${k(0)} ${k(1)}% ${k(2)}% / ${k(3)})`
+      g.strokeStyle = frameGradient(g, project, t)
+      g.globalAlpha = fadeFrom + t * (fadeTo - fadeFrom)
       g.lineWidth = 1.2
       g.shadowBlur = 0
     }
@@ -180,6 +180,35 @@ export function drawTable(
     g.stroke()
   }
   g.shadowBlur = 0
+  g.globalAlpha = 1
+
+  /**
+   * Colours a frame by amplitude. The frame's zero line is slanted on screen, so the
+   * gradient's axis is the amplitude direction with its slant along that line removed:
+   * every point at the same amplitude then gets the same colour.
+   */
+  function frameGradient(
+    ctx: CanvasRenderingContext2D,
+    proj: (px: number, pz: number, py: number) => [number, number],
+    t: number,
+  ): CanvasGradient | string {
+    const [mx, my] = proj(0, t, 0)
+    const [ax, ay] = proj(-1, t, 0)
+    const [bx, by] = proj(1, t, 0)
+    const [ux, uy] = proj(0, t, 1)
+    const dx = bx - ax
+    const dy = by - ay
+    let vx = ux - mx
+    let vy = uy - my
+    const len2 = dx * dx + dy * dy
+    if (len2 > 1e-9) {
+      const along = (vx * dx + vy * dy) / len2
+      vx -= along * dx
+      vy -= along * dy
+    }
+    if (vx * vx + vy * vy < 1e-6) return themeVar(c, '--wave-mid')
+    return addWaveStops(c, ctx.createLinearGradient(mx + vx, my + vy, mx - vx, my - vy))
+  }
 }
 
 /** Returns the range info label. */
