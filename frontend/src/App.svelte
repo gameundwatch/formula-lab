@@ -129,7 +129,7 @@
           data-testid="import-preset"
           onchange={onLoadPreset}
         />
-        <Separator orientation="vertical" class="mx-1 h-6" />
+        <Separator orientation="vertical" class="mx-1 h-6 data-vertical:self-center" />
         <Button variant="outline" size="icon" title="Reseed" onclick={() => app.reseed()}><DicesIcon /></Button>
       </div>
     </div>
