@@ -1102,6 +1102,54 @@ canvas {
     }
 }
 
+/* A theme's palette in the theme select: one cell per colour. */
+.swatch {
+    display: inline-flex;
+    flex-shrink: 0;
+    height: 1.1em;
+    overflow: hidden;
+    border: var(--line-width) solid var(--line);
+    border-radius: calc(var(--radius) * 0.6);
+}
+.swatch > span {
+    width: 0.6em;
+}
+
+.theme-editor-colors {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-top: var(--line-width) solid var(--line);
+    padding-top: 10px;
+}
+.theme-editor-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.theme-editor-label {
+    width: 6.5em;
+    font-family: var(--mono);
+    font-size: var(--text-caption);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--faint);
+}
+.theme-editor-hex {
+    font-family: var(--mono);
+    font-size: var(--text-chip);
+    color: var(--dim);
+}
+.theme-editor-row input[type="color"] {
+    width: 2.2em;
+    height: 1.5em;
+    padding: 0;
+    border: var(--line-width) solid var(--line);
+    border-radius: calc(var(--radius) * 0.4);
+    background: none;
+    cursor: pointer;
+}
+
 /* Line width and shadows come from the theme. The utilities below replace Tailwind's
    fixed 1px; placed later in the same layer, they win over the generated rules. */
 @layer utilities {

@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 
 // Spelled out rather than imported, on purpose: changing the key forgets every
@@ -70,4 +71,122 @@ test('the views repaint their background when the theme changes back', async ({ 
     return Array.from(g.getImageData(5, 5, 1, 1).data.slice(0, 3))
   }, shot.toString('base64'))
   expect(corner).toEqual([11, 10, 18]) // --inset of the default theme
+})
+
+// Spelled out rather than imported, for the same reason as THEME_STORE_KEY.
+const CUSTOM_THEMES_KEY = 'formulaLab.customThemes.v1'
+
+test('a user theme is made in the panel, saved, and comes back after a reload', async ({
+  page,
+}) => {
+  await page.goto('./')
+  await page.getByTestId('theme-select').click()
+  await page.getByTestId('theme-create').click()
+
+  const panel = page.getByTestId('theme-editor')
+  await expect(panel).toBeVisible()
+  await page.getByTestId('theme-name').fill('Ocean')
+  await page.getByTestId('theme-color-primary').fill('#00c2a8')
+  // The draft is on the page while the panel is open.
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'custom')
+
+  await page.getByTestId('theme-save').click()
+  await expect(panel).toBeHidden()
+  const saved = await page.evaluate(
+    (k) => JSON.parse(localStorage.getItem(k) ?? '[]'),
+    CUSTOM_THEMES_KEY,
+  )
+  expect(saved).toHaveLength(1)
+  expect(saved[0]).toMatchObject({ id: 'custom:1', name: 'Ocean', colors: { primary: '#00c2a8' } })
+
+  await page.reload()
+  await expect(page.getByTestId('theme-select')).toContainText('Ocean')
+  const primary = await page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue('--vio').trim(),
+  )
+  expect(primary).toBe('#00c2a8')
+})
+
+test('Cancel puts the previous theme back', async ({ page }) => {
+  await page.goto('./')
+  await page.getByTestId('theme-select').click()
+  await page.getByTestId('theme-create').click()
+  await page.getByTestId('theme-color-background').fill('#ffffff')
+  await page.getByTestId('theme-editor').getByRole('button', { name: 'Cancel' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'default')
+  expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--bg'))).toBe(
+    '',
+  )
+})
+
+test('a theme exported from the panel imports back as a new user theme', async ({ page }) => {
+  test.skip(
+    test.info().project.name !== 'chromium',
+    'blob downloads are unreliable in Playwright WebKit',
+  )
+  await page.goto('./')
+  await page.getByTestId('theme-select').click()
+  await page.getByTestId('theme-create').click()
+  await page.getByTestId('theme-name').fill('Ocean')
+  await page.getByTestId('theme-color-accent').fill('#ffb000')
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByTestId('theme-export').click(),
+  ])
+  expect(download.suggestedFilename()).toBe('Ocean.formula-theme.json')
+  const text = await readFile((await download.path()) as string, 'utf8')
+  expect(JSON.parse(text)).toMatchObject({ format: 'formula-lab.theme', version: 1 })
+  await page.getByTestId('theme-editor').getByRole('button', { name: 'Cancel' }).click()
+
+  await page.getByTestId('theme-import-file').setInputFiles({
+    name: 'Ocean.formula-theme.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(text),
+  })
+  await expect(page.getByTestId('theme-select')).toContainText('Ocean')
+  const accent = await page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue('--pink').trim(),
+  )
+  expect(accent).toBe('#ffb000')
+})
+
+test('the pencil opens a user theme for editing, and Delete removes it', async ({ page }) => {
+  await page.goto('./')
+  await page.evaluate(
+    ([k, t]) => localStorage.setItem(k, t),
+    [
+      CUSTOM_THEMES_KEY,
+      JSON.stringify([
+        {
+          id: 'custom:1',
+          name: 'Ocean',
+          scheme: 'dark',
+          colors: {
+            background: '#101820',
+            panel: '#18242f',
+            line: '#2a3a48',
+            text: '#e6f1f5',
+            primary: '#00c2a8',
+            accent: '#ffb000',
+            wave: '#5cf0a0',
+            spectrum: '#ff8a4c',
+            phase: '#c9a6ff',
+          },
+          radius: 10,
+          lineWidth: 1,
+          shadow: 'none',
+        },
+      ]),
+    ],
+  )
+  await page.reload()
+  await page.getByTestId('theme-select').click()
+  await page.getByTestId('theme-edit').click()
+  await expect(page.getByTestId('theme-name')).toHaveValue('Ocean')
+
+  await page.getByTestId('theme-delete').click()
+  await expect(page.getByTestId('theme-editor')).toBeHidden()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'default')
+  expect(await page.evaluate((k) => localStorage.getItem(k), CUSTOM_THEMES_KEY)).toBe('[]')
 })
