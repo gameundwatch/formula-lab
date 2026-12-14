@@ -74,6 +74,20 @@ test('snippets survive an import / export / re-import round trip', async ({ page
   expect(await exportBytes(page)).toBe(text)
 })
 
+test('a failed import is shown as an error, a successful one is not', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('#snippetsBtn').click()
+  const note = page.getByTestId('snippet-import-note')
+
+  await importJson(page, 'not json')
+  await expect(note).toContainText('Import failed')
+  await expect(note).toHaveClass(/\berr\b/)
+
+  await importJson(page, JSON.stringify(V2_FILE))
+  await expect(note).toContainText('Import done')
+  await expect(note).not.toHaveClass(/\berr\b/)
+})
+
 test('a tag chip narrows the list, and Restore defaults asks first', async ({ page }) => {
   await page.goto('./')
   await page.locator('#snippetsBtn').click()

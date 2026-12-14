@@ -29,6 +29,7 @@
   let fInsert = $state('')
   let formErr = $state('')
   let note = $state('')
+  let noteIsError = $state(false)
   let picked = $state<string[]>([])
   let pendingRestore = $state<ImportResult | null>(null)
   let importFile = $state<HTMLInputElement>()
@@ -136,8 +137,9 @@
     persist()
   }
 
-  function flash(msg: string) {
+  function flash(msg: string, isError = false) {
     note = msg
+    noteIsError = isError
     setTimeout(() => (note = ''), 4000)
   }
 
@@ -158,7 +160,7 @@
           `Import done: ${res.added} added / ${res.updated} updated${res.skipped ? ` / ${res.skipped} skipped (invalid)` : ''}`,
         )
       } else {
-        flash('Import failed: ' + res.msg)
+        flash('Import failed: ' + res.msg, true)
       }
     }
     input.value = ''
@@ -192,7 +194,7 @@
       </div>
     </Dialog.Header>
     <div class="modal-body flex flex-col gap-3 overflow-y-auto" id="snippetsBody">
-      {#if note}<div class="snip-import-note">{note}</div>{/if}
+      {#if note}<div class={['snip-import-note', noteIsError && 'err']} data-testid="snippet-import-note">{note}</div>{/if}
 
       {#if editIndex === -2}
         <Button variant="outline" class="snip-add-btn w-full justify-start border-dashed" data-testid="snippet-add" onclick={openAdd}><PlusIcon /> Add</Button>
