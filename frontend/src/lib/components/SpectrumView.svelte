@@ -15,6 +15,7 @@
   }
 
   $effect(() => {
+    void app.theme // canvas colours come from the theme
     void app.wavetable
     void app.pos
     void app.zoom

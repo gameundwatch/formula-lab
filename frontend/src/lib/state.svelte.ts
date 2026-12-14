@@ -1,10 +1,12 @@
 import { saveWorkingState } from '$lib/data/preset'
 import { saveSnippets } from '$lib/data/snippet-store'
+import { saveTheme } from '$lib/data/theme-store'
 import { generate } from '$lib/logic/dsp/generate'
 import { unformatFormula } from '$lib/logic/format'
 import { getFormulaSpace, varsFor } from '$lib/logic/formula/language'
 import { loadInitialState } from '$lib/services/preset'
-import type { EditTarget, FormulaSpace, Snippet, Stage, Wavetable } from '$lib/types'
+import { loadTheme } from '$lib/services/theme'
+import type { EditTarget, FormulaSpace, Snippet, Stage, ThemeId, Wavetable } from '$lib/types'
 
 const SPACE_CYCLE: FormulaSpace[] = ['wave', 'spectrum', 'phase']
 
@@ -29,6 +31,8 @@ class AppState {
   snippets = $state<Snippet[]>([])
   showSnippets = $state(false)
   snippetDraft = $state('')
+  // read before mount so the first paint already uses it
+  theme = $state<ThemeId>(loadTheme())
 
   private result = $derived.by(() => {
     const base = this.base
@@ -128,6 +132,10 @@ class AppState {
 
   persistSnippets(): void {
     saveSnippets(this.snippets)
+  }
+
+  persistTheme(): void {
+    saveTheme(this.theme)
   }
 
   init(): void {

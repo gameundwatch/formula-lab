@@ -4,6 +4,7 @@
   import Legend from '$lib/components/Legend.svelte'
   import PhaseView from '$lib/components/PhaseView.svelte'
   import SignalCard from '$lib/components/SignalCard.svelte'
+  import ThemeSelect from '$lib/components/ThemeSelect.svelte'
   import SnippetModal from '$lib/components/SnippetModal.svelte'
   import SpectrumView from '$lib/components/SpectrumView.svelte'
   import TableView from '$lib/components/TableView.svelte'
@@ -98,9 +99,12 @@
       <div class="header-title">
         <h1>FORMULA <span class="grad">LAB</span></h1>
       </div>
-      <Button variant="outline" id="snippetsBtn" onclick={() => (app.showSnippets = true)}
-        ><BookOpenIcon /> Snippets</Button
-      >
+      <div class="flex items-center gap-3">
+        <ThemeSelect />
+        <Button variant="outline" id="snippetsBtn" onclick={() => (app.showSnippets = true)}
+          ><BookOpenIcon /> Snippets</Button
+        >
+      </div>
     </div>
     <div class="header-bar">
       <Input

@@ -1,6 +1,10 @@
 import { mount } from 'svelte'
 import App from './App.svelte'
 import './app.css'
+import { applyTheme } from '$lib/render/theme'
+import { app as appState } from '$lib/state.svelte'
+
+applyTheme(appState.theme)
 
 const target = document.getElementById('app')
 if (!target) throw new Error('#app root element not found')
