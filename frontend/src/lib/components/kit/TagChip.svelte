@@ -12,7 +12,7 @@
   }: { label: string; pressed?: boolean; onPressedChange?: (pressed: boolean) => void; class?: string } = $props()
 
   const base =
-    'h-auto min-w-0 rounded-full border px-2.5 py-[3px] font-(family-name:--mono) text-[11px] font-normal'
+    'h-auto min-w-0 rounded-full border px-[0.9em] py-[0.27em] font-(family-name:--mono) text-chip font-normal'
   const off = 'border-(--line) bg-(--inset) text-(--dim) hover:border-(--vio) hover:bg-(--inset) hover:text-(--vio)'
   const on = 'border-(--vio) bg-(--vio) text-white aria-pressed:bg-(--vio) data-[state=on]:bg-(--vio)'
 </script>
