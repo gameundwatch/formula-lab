@@ -55,6 +55,7 @@ export function deriveThemeVars(spec: ThemeSpec): Record<string, string> {
   const hl = tl * 0.74
   const toward = (k: number) => bl + (hl - bl) * k
   const hsl = (sv: number, lv: number) => `${Math.round(sv * 100)}% ${Math.round(lv * 100)}%`
+  const destructive = oklchToHex(spec.tone.lightness * 0.82, spec.tone.chroma, SEMANTIC_HUES.error)
   const onPrimary =
     spec.onPrimary === 'white'
       ? '#ffffff'
@@ -147,7 +148,9 @@ export function deriveThemeVars(spec: ThemeSpec): Record<string, string> {
     '--secondary-foreground': c.text,
     '--sidebar-primary-foreground': onPrimary,
     // A little darker than the message red, so the delete buttons do not glare.
-    '--destructive': oklchToHex(spec.tone.lightness * 0.82, spec.tone.chroma, SEMANTIC_HUES.error),
+    '--destructive': destructive,
+    // Text on a filled destructive control (Mute when on).
+    '--destructive-foreground': readableOn(destructive),
     // Control borders stand out a little more than plain lines (Mute on an open row).
     '--input': mix(c.line, c.text, 0.3),
     // Secondary buttons (Export): mostly the picked secondary, a little of the panel so

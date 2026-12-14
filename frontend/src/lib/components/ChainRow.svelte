@@ -76,10 +76,15 @@
     }}
   />
   <div class="chain-ops">
+    <!-- Off: red line and red text. On: filled red, so a muted stage reads at a glance. -->
     <Toggle
       variant="outline"
       size="sm"
-      class="mute"
+      class={[
+        'mute border-(--destructive)/40 text-(--destructive) hover:border-(--destructive) hover:bg-(--destructive)/10 hover:text-(--destructive)',
+        'aria-pressed:border-(--filled-line) aria-pressed:bg-(--destructive) aria-pressed:text-(--destructive-foreground)',
+        'data-[state=on]:border-(--filled-line) data-[state=on]:bg-(--destructive) data-[state=on]:text-(--destructive-foreground)',
+      ].join(' ')}
       pressed={stage.isMuted}
       onPressedChange={() => app.toggleMute(i)}>Mute</Toggle
     >

@@ -161,8 +161,6 @@ h1 .grad {
     margin: 0;
 }
 
-/* Mute: same chip metrics as the Base/Filter/Phase badge on the left */
-
 /* delete: borderless icon button */
 
 /* drag & drop reordering */
@@ -413,8 +411,6 @@ h1 .grad {
     border-left: 1px solid var(--code-guide);
 }
 /* shared square button base for all layer-row controls (M + icon buttons) */
-
-/* Mute: red outline on red text <-> white text on red fill */
 
 /* multiplicative factor sub-card nested inside the additive layer */
 /* expand(down)/collapse(up) chevron toggle */
