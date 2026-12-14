@@ -65,6 +65,8 @@ Naming cautions:
 | 再生ボタン | The round button that toggles preview playback; its name is `Play` or `Stop` | PlayButton | v0.8.0 stage 5; current `#play` |
 | 書き出しボタン | A button that exports the wavetable in one format: an icon for the kind of file and a tag for the extension | ExportButton | v0.8.0 stage 5; current `.export-btns .btn` |
 | 和音キー | One pitch-class key of the chord legend, coloured from its pitch's hue; toggles whether that pitch is a chord tone | ChordKey | v0.8.0 stage 5; current `.legend .key` |
+| テーマ | A named set of the CSS variables for colour, radius, shadow and line width. Each theme fixes its own light or dark; the browser's preference is never read. Text size and layout are not part of it | Theme, ThemeId (`'default' \| 'manuscript' \| 'skeuo' \| 'brutal'`), `[data-theme="<id>"]` in `app.css` | v0.8.0 stage 8 |
+| テーマ選択 | The header select that switches the theme, each option drawn with its palette swatch; the choice is saved and restored on the next visit | ThemeSelect, `formulaLab.theme.v1` | v0.8.0 stage 8 |
 
 ### Retired terms
 

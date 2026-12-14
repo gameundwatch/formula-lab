@@ -1,5 +1,8 @@
 export type FormulaSpace = 'wave' | 'spectrum' | 'phase'
 
+/** Saved in localStorage; the CSS for each id lives in app.css as [data-theme="<id>"]. */
+export type ThemeId = 'default' | 'manuscript' | 'skeuo' | 'brutal'
+
 export interface Stage {
   type: FormulaSpace
   src: string
