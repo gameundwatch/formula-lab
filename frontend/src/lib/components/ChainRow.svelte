@@ -22,6 +22,11 @@
 <script lang="ts">
   import { createSortable } from '@dnd-kit/svelte/sortable'
   import { app } from '$lib/state.svelte'
+  import GripVerticalIcon from '@lucide/svelte/icons/grip-vertical'
+  import XIcon from '@lucide/svelte/icons/x'
+  import { Button } from '$lib/components/ui/button'
+  import { Toggle } from '$lib/components/ui/toggle'
+  import SpaceBadge from '$lib/components/kit/SpaceBadge.svelte'
   import Editor from './Editor.svelte'
 
   let { stage, i, isOpen }: { stage: Stage; i: number; isOpen: boolean } = $props()
@@ -49,13 +54,16 @@
       class="drag-handle"
       role="button"
       tabindex="0"
-      {@attach sortable.attachHandle}><i class="fa-solid fa-grip-vertical"></i></span>
-    <button
-      class="summary-badge space-{stage.type}"
+      {@attach sortable.attachHandle}><GripVerticalIcon class="size-3.5" /></span>
+    <SpaceBadge
+      space={stage.type}
+      label={SPACE_LABEL[stage.type]}
+      class="summary-badge"
       onclick={(e) => {
         e.stopPropagation()
         app.cycleStageSpace(i)
-      }}>{SPACE_LABEL[stage.type]}</button>
+      }}
+    />
   </span>
   <Editor
     value={stage.src}
@@ -68,19 +76,21 @@
     }}
   />
   <div class="chain-ops">
-    <button
-      class="adv-btn adv-op mute"
-      class:on-mute={stage.isMuted}
-      onclick={(e) => {
-        e.stopPropagation()
-        app.toggleMute(i)
-      }}>Mute</button>
-    <button
-      class="adv-btn adv-del"
+    <Toggle
+      variant="outline"
+      size="sm"
+      class="mute"
+      pressed={stage.isMuted}
+      onPressedChange={() => app.toggleMute(i)}>Mute</Toggle
+    >
+    <Button
+      variant="destructive"
+      size="icon-sm"
       title="Delete"
-      onclick={(e) => {
+      onclick={(e: MouseEvent) => {
         e.stopPropagation()
         app.removeStage(i)
-      }}><i class="fa-solid fa-xmark"></i></button>
+      }}><XIcon /></Button
+    >
   </div>
 </div>

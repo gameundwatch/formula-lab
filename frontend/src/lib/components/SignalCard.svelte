@@ -4,6 +4,12 @@
   import type { DragEndEvent, DragOverEvent, DragStartEvent } from '@dnd-kit/dom'
   import type { ComponentProps } from 'svelte'
   import { app } from '$lib/state.svelte'
+  import ArrowDownIcon from '@lucide/svelte/icons/arrow-down'
+  import PlusIcon from '@lucide/svelte/icons/plus'
+  import { Button } from '$lib/components/ui/button'
+  import * as Card from '$lib/components/ui/card'
+  import { Separator } from '$lib/components/ui/separator'
+  import SpaceBadge from '$lib/components/kit/SpaceBadge.svelte'
   import Editor from './Editor.svelte'
   import ChainRow, { SPACE_LABEL, stageId } from './ChainRow.svelte'
 
@@ -67,14 +73,12 @@
   const charCount = $derived(app.canonicalBase.trim().length)
 </script>
 
-<div class="formula-card signal-card">
-  <div class="switch-bar">
-    <span class="section-title">Base — f(x) / A(q)</span>
-  </div>
+<Card.Root class="signal-card mt-3.5 gap-0 p-3.5">
+  <span class="section-title">Base</span>
 
   <div class="summary-row" class:open={isBaseOpen}>
     <span class="row-lead">
-      <span class="summary-badge space-{app.baseSpace}">Base</span>
+      <SpaceBadge space={app.baseSpace} label="Base" class="summary-badge" />
     </span>
     <Editor
       value={app.base}
@@ -91,32 +95,29 @@
       style={charCount > 100 ? 'color:#ffb05c' : ''}>{charCount} chars</span>
   </div>
 
-  <div class="card-sep"></div>
+  <Separator class="my-3" />
 
-  <div class="switch-bar">
-    <span class="section-title">Chain</span>
-  </div>
+  <span class="section-title">Chain</span>
 
   <div id="chainList" class="chain-list" role="list">
     {#if !app.chain.length}
-      <div class="chain-empty">No stages</div>
+      <div class="chain-empty">Empty</div>
     {:else}
-      <div class="chain-conn"><i class="fa-solid fa-arrow-down"></i><span class="chain-conn-label">Base</span></div>
+      <div class="chain-conn"><ArrowDownIcon class="size-3" /><span class="chain-conn-label">Base</span></div>
       <DragDropProvider {plugins} {onDragStart} {onDragOver} {onDragEnd}>
         {#each app.chain as stage, i (stage)}
           <ChainRow {stage} {i} isOpen={isStageOpen(i)} />
-          <div class="chain-conn"><i class="fa-solid fa-arrow-down"></i>{#if i === app.chain.length - 1}<span class="chain-conn-label">Out</span>{/if}</div>
+          <div class="chain-conn"><ArrowDownIcon class="size-3" />{#if i === app.chain.length - 1}<span class="chain-conn-label">Out</span>{/if}</div>
         {/each}
       </DragDropProvider>
     {/if}
   </div>
 
-  <button class="ghost-row" onclick={() => app.addStage()}>
-    <span class="summary-badge ghost">+ Stage</span>
-    <span class="ghost-field"></span>
-  </button>
+  <Button variant="outline" class="ghost-row mt-2 w-full justify-start border-dashed" onclick={() => app.addStage()}
+    ><PlusIcon /> Add</Button
+  >
 
   <div style="display:flex;gap:12px;align-items:baseline;margin-top:10px">
     <div id="err" style="flex:1;color:#ff7a9a;font-family:var(--mono);font-size:12px">{app.error}</div>
   </div>
-</div>
+</Card.Root>

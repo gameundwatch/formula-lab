@@ -7,7 +7,9 @@ describe('PlayButton', () => {
     const { getByRole, rerender } = render(PlayButton, { isPlaying: false, onclick: () => {} })
     expect(getByRole('button', { name: 'Play' }).getAttribute('title')).toBe('Play')
     rerender({ isPlaying: true, onclick: () => {} })
-    expect(getByRole('button', { name: 'Stop' }).querySelector('i')?.className).toContain('fa-stop')
+    expect(
+      getByRole('button', { name: 'Stop' }).querySelector('svg')?.getAttribute('class'),
+    ).toContain('lucide-square')
   })
 
   it('passes extra attributes through and calls onclick', async () => {

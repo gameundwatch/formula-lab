@@ -56,13 +56,13 @@ test('exports a Serum Image .png of 2048x256', async ({ page }) => {
   expect(bytes.readUInt32BE(20)).toBe(256)
 })
 
-// v0.7.0 turned both buttons into icons; the accessible name is what still says
-// which file each one writes.
+// The Export field labels both buttons; each button's accessible name is just the
+// format it writes.
 test('icon-only export buttons are reachable by role and name', async ({ page }) => {
   await page.goto('./')
   for (const [name, file] of [
-    ['Export .wav', 'formulalab-wavetable.wav'],
-    ['Export .png', 'formulalab-wavetable.png'],
+    ['Wav', 'formulalab-wavetable.wav'],
+    ['Png', 'formulalab-wavetable.png'],
   ]) {
     const button = page.getByRole('button', { name })
     await expect(button).toBeVisible()

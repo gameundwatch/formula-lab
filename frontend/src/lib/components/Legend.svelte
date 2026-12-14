@@ -1,6 +1,7 @@
 <script lang="ts">
   import { app } from '$lib/state.svelte'
   import { CHORD_ENABLED, hueOf, NOTE_NAMES, PC_TARGETS } from '$lib/logic/dsp/chroma'
+  import ChordKey from '$lib/components/kit/ChordKey.svelte'
 
   let enabled = $state(new Set(CHORD_ENABLED))
 
@@ -11,22 +12,17 @@
     app.chordVersion++
   }
 
-  function keyStyle(pc: number, on: boolean): string {
-    const hue = hueOf(PC_TARGETS[pc])
-    return on
-      ? `background:hsl(${hue} 90% 60%);color:#0b0a12;box-shadow:0 0 0 1px hsl(${hue} 95% 70%)`
-      : `background:hsl(${hue} 18% 22%);color:#7a7593;box-shadow:none`
-  }
 </script>
 
 <div class="legend" id="legend">
   {#each NOTE_NAMES as name, pc (pc)}
-    <button
+    <ChordKey
       class="key"
-      type="button"
       data-pc={pc}
-      style={keyStyle(pc, enabled.has(pc))}
-      title={name}
-      onclick={() => toggle(pc)}>{name}</button>
+      {name}
+      hue={hueOf(PC_TARGETS[pc])}
+      pressed={enabled.has(pc)}
+      onPressedChange={() => toggle(pc)}
+    />
   {/each}
 </div>

@@ -9,6 +9,18 @@
     restoreDefaultSnippets,
   } from '$lib/services/snippet'
   import type { Snippet } from '$lib/types'
+  import PenIcon from '@lucide/svelte/icons/pen'
+  import PlusIcon from '@lucide/svelte/icons/plus'
+  import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw'
+  import DownloadIcon from '@lucide/svelte/icons/download'
+  import UploadIcon from '@lucide/svelte/icons/upload'
+  import XIcon from '@lucide/svelte/icons/x'
+  import * as AlertDialog from '$lib/components/ui/alert-dialog'
+  import { Button } from '$lib/components/ui/button'
+  import * as Dialog from '$lib/components/ui/dialog'
+  import { Input } from '$lib/components/ui/input'
+  import Field from '$lib/components/kit/Field.svelte'
+  import TagChip from '$lib/components/kit/TagChip.svelte'
 
   // -2 = form hidden (show "add new" button); -1 = adding new; >=0 = editing
   let editIndex = $state(-2)
@@ -166,114 +178,98 @@
     persist()
     flash(`Defaults restored: ${res.added} added / ${res.updated} overwritten`)
   }
-
-  function onKeydown(e: KeyboardEvent) {
-    if (e.key === 'Escape') close()
-  }
 </script>
 
-<svelte:window onkeydown={onKeydown} />
+<Dialog.Root open={app.showSnippets} onOpenChange={(open) => !open && close()}>
+  <Dialog.Content class="modal flex max-h-[85vh] flex-col gap-3 sm:max-w-[720px]">
+    <Dialog.Header class="modal-head flex-row items-center gap-2 pr-10">
+      <Dialog.Title id="snipModalTitle">Snippets</Dialog.Title>
+      <div class="modal-head-actions ml-auto flex gap-2">
+        <Button variant="outline" size="sm" data-testid="snippet-restore" onclick={askRestore}><RotateCcwIcon /> Restore</Button>
+        <Button variant="outline" size="sm" data-testid="snippet-export" onclick={doExport}><DownloadIcon /> Export</Button>
+        <Button variant="outline" size="sm" onclick={() => importFile?.click()}><UploadIcon /> Import</Button>
+        <input bind:this={importFile} data-testid="snippet-import" type="file" accept="application/json,.json" style="display:none" onchange={onImport} />
+      </div>
+    </Dialog.Header>
+    <div class="modal-body flex flex-col gap-3 overflow-y-auto" id="snippetsBody">
+      {#if note}<div class="snip-import-note">{note}</div>{/if}
 
-{#if app.showSnippets}
-  <div
-    class="modal-overlay"
-    style="display:flex"
-    role="presentation"
-    onmousedown={(e) => e.target === e.currentTarget && close()}
-  >
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="snipModalTitle">
-      <div class="modal-head">
-        <span class="section-title" id="snipModalTitle">Snippet Dictionary</span>
-        <div class="modal-head-actions">
-          <button class="btn" data-testid="snippet-restore" onclick={askRestore}><i class="fa-solid fa-rotate-left"></i> Restore defaults</button>
-          <button class="btn" data-testid="snippet-export" onclick={doExport}><i class="fa-solid fa-download"></i> Export</button>
-          <button class="btn" onclick={() => importFile?.click()}><i class="fa-solid fa-upload"></i> Import</button>
-          <input bind:this={importFile} data-testid="snippet-import" type="file" accept="application/json,.json" style="display:none" onchange={onImport} />
-          <button class="modal-close" title="Close" onclick={close}><i class="fa-solid fa-xmark"></i></button>
+      {#if editIndex === -2}
+        <Button variant="outline" class="snip-add-btn w-full justify-start border-dashed" data-testid="snippet-add" onclick={openAdd}><PlusIcon /> Add</Button>
+      {:else}
+        <div class="snip-form grid grid-cols-2 gap-3">
+          <Field label="Name" id="snipName" density="form">
+            <Input id="snipName" data-testid="snippet-name" type="text" placeholder="mytilt" bind:value={fName} />
+          </Field>
+          <Field label="Tags" id="snipTags" density="form">
+            <Input id="snipTags" data-testid="snippet-tags" type="text" spellcheck="false" placeholder="filter motion" bind:value={fTags} />
+          </Field>
+          <Field label="Formula" id="snipInsert" density="form" class="col-span-2">
+            <Input id="snipInsert" data-testid="snippet-formula" type="text" spellcheck="false" placeholder="min(1,8/q)^.5" bind:value={fInsert} />
+          </Field>
+          {#if formTags.length || allTags.length}
+            <div class="snip-chips col-span-2 flex flex-wrap gap-1.5">
+              {#each formTags as t (t)}<TagChip label={t} class="snip-chip" />{/each}
+              {#each allTags.filter((t) => !formTags.includes(t)) as t (t)}
+                <TagChip label={`+ ${t}`} pressed={false} onPressedChange={() => toggleFormTag(t)} class="snip-chip" />
+              {/each}
+            </div>
+          {/if}
+          <div class="snip-form-actions col-span-2 flex justify-end gap-2">
+            <Button variant="outline" onclick={cancelForm}>Cancel</Button>
+            <Button data-testid="snippet-save" onclick={save}>{editIndex >= 0 ? 'Update' : 'Add'}</Button>
+          </div>
+          {#if formErr}<div class="snip-form-err col-span-2">{formErr}</div>{/if}
         </div>
-      </div>
-      <div class="modal-body" id="snippetsBody">
-        {#if note}<div class="snip-import-note">{note}</div>{/if}
+      {/if}
 
-        {#if pendingRestore}
-          <div class="snip-confirm" data-testid="snippet-restore-confirm">
-            <span>
-              Restore defaults: {pendingRestore.added} added, {pendingRestore.updated} overwritten.
-              Your own edits to those names are lost.
-            </span>
-            <div class="snip-confirm-actions">
-              <button class="btn" onclick={() => (pendingRestore = null)}>Cancel</button>
-              <button class="btn primary" data-testid="snippet-restore-apply" onclick={applyRestore}>Restore</button>
-            </div>
-          </div>
-        {/if}
+      {#if allTags.length}
+        <div class="snip-chips snip-filter flex flex-wrap gap-1.5">
+          {#each allTags as t (t)}
+            <TagChip label={t} pressed={picked.includes(t)} onPressedChange={() => toggleFilter(t)} class="snip-chip" />
+          {/each}
+        </div>
+      {/if}
 
-        {#if editIndex === -2}
-          <button class="btn snip-add-btn" data-testid="snippet-add" onclick={openAdd}><i class="fa-solid fa-plus"></i> Add a new snippet</button>
-        {:else}
-          <div class="snip-form">
-            <div class="snip-field">
-              <label for="snipName">Name</label>
-              <input id="snipName" data-testid="snippet-name" type="text" placeholder="e.g. mytilt" bind:value={fName} />
-            </div>
-            <div class="snip-field">
-              <label for="snipTags">Tags</label>
-              <input id="snipTags" data-testid="snippet-tags" type="text" spellcheck="false" placeholder="e.g. filter motion" bind:value={fTags} />
-            </div>
-            <div class="snip-field snip-field-wide">
-              <label for="snipInsert">Formula</label>
-              <input id="snipInsert" data-testid="snippet-formula" type="text" spellcheck="false" placeholder="e.g. min(1,8/q)^.5" bind:value={fInsert} />
-            </div>
-            {#if formTags.length || allTags.length}
-              <div class="snip-field snip-field-wide">
-                <div class="snip-chips">
-                  {#each formTags as t (t)}<span class="snip-chip on">{t}</span>{/each}
-                  {#each allTags.filter((t) => !formTags.includes(t)) as t (t)}
-                    <button class="snip-chip" onclick={() => toggleFormTag(t)}>+ {t}</button>
-                  {/each}
-                </div>
+      {#if !shown.length}
+        <div class="modal-empty">Empty</div>
+      {:else}
+        <!-- Rows edit and delete only: the dictionary never inserts a formula.
+             Keyed by label, not index — filtering makes the indices jump. -->
+        <div class="snip-list">
+          {#each shown as i (app.snippets[i].label)}
+            <div class="snip-row" class:editing={i === editIndex}>
+              <div class="snip-meta">
+                <span class="snip-name">{app.snippets[i].label}</span>
+                {#if app.snippets[i].tags?.length}
+                  <span class="snip-row-tags">{app.snippets[i].tags?.join(' ')}</span>
+                {/if}
               </div>
-            {/if}
-            <div class="snip-form-actions">
-              <button class="btn" onclick={cancelForm}>Cancel</button>
-              <button class="btn primary" data-testid="snippet-save" onclick={save}>{editIndex >= 0 ? 'Update' : 'Add'}</button>
-            </div>
-            {#if formErr}<div class="snip-form-err">{formErr}</div>{/if}
-          </div>
-        {/if}
-
-        {#if allTags.length}
-          <div class="snip-chips snip-filter">
-            {#each allTags as t (t)}
-              <button class="snip-chip" class:on={picked.includes(t)} onclick={() => toggleFilter(t)}>{t}</button>
-            {/each}
-          </div>
-        {/if}
-
-        {#if !shown.length}
-          <div class="modal-empty">{app.snippets.length ? 'No snippet matches those tags' : 'No snippets'}</div>
-        {:else}
-          <!-- Rows edit and delete only: the dictionary never inserts a formula.
-               Keyed by label, not index — filtering makes the indices jump. -->
-          <div class="snip-list">
-            {#each shown as i (app.snippets[i].label)}
-              <div class="snip-row" class:editing={i === editIndex}>
-                <div class="snip-meta">
-                  <span class="snip-name">{app.snippets[i].label}</span>
-                  {#if app.snippets[i].tags?.length}
-                    <span class="snip-row-tags">{app.snippets[i].tags?.join(' ')}</span>
-                  {/if}
-                </div>
-                <code class="snip-code">{app.snippets[i].insert}</code>
-                <div class="snip-row-actions">
-                  <button class="adv-btn snip-edit" title="Edit" onclick={() => openEdit(i)}><i class="fa-solid fa-pen"></i></button>
-                  <button class="adv-btn adv-del snip-del" title="Delete" onclick={() => del(i)}><i class="fa-solid fa-xmark"></i></button>
-                </div>
+              <code class="snip-code">{app.snippets[i].insert}</code>
+              <div class="snip-row-actions flex gap-1">
+                <Button variant="outline" size="icon-sm" class="snip-edit" title="Edit" onclick={() => openEdit(i)}><PenIcon /></Button>
+                <Button variant="destructive" size="icon-sm" class="snip-del" title="Delete" onclick={() => del(i)}><XIcon /></Button>
               </div>
-            {/each}
-          </div>
-        {/if}
-      </div>
+            </div>
+          {/each}
+        </div>
+      {/if}
     </div>
-  </div>
-{/if}
+  </Dialog.Content>
+</Dialog.Root>
+
+<AlertDialog.Root open={pendingRestore !== null} onOpenChange={(open) => !open && (pendingRestore = null)}>
+  <AlertDialog.Content data-testid="snippet-restore-confirm">
+    <AlertDialog.Header>
+      <AlertDialog.Title>Restore</AlertDialog.Title>
+      <AlertDialog.Description>
+        Restore defaults: {pendingRestore?.added ?? 0} added, {pendingRestore?.updated ?? 0} overwritten.
+        Your own edits to those names are lost.
+      </AlertDialog.Description>
+    </AlertDialog.Header>
+    <AlertDialog.Footer>
+      <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+      <AlertDialog.Action data-testid="snippet-restore-apply" onclick={applyRestore}>Restore</AlertDialog.Action>
+    </AlertDialog.Footer>
+  </AlertDialog.Content>
+</AlertDialog.Root>
