@@ -9,7 +9,8 @@ describe('ChordKey', () => {
     const key = getByRole('button', { name: 'R' })
     expect(key.getAttribute('aria-pressed')).toBe('true')
     expect(key.getAttribute('title')).toBe('R')
-    expect(key.style.background).toBe('rgb(61, 245, 61)') // hsl(120 90% 60%)
+    // The hue comes from the prop; saturation and lightness come from the theme.
+    expect(key.getAttribute('style')).toContain('hsl(120 var(--chord-key-on))')
     await fireEvent.click(key)
     expect(onPressedChange).toHaveBeenCalledWith(false)
   })

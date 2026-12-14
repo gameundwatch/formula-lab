@@ -180,11 +180,11 @@
   <SignalCard />
 
   <div class="view-grid">
-    <Card.Root class="panel gap-0">
+    <Card.Root class="panel min-w-0 gap-0 p-3.5">
       <WaveView />
       <TableView />
     </Card.Root>
-    <Card.Root class="panel gap-0">
+    <Card.Root class="panel min-w-0 gap-0 p-3.5">
       <SpectrumView />
       <PhaseView />
       <Legend />

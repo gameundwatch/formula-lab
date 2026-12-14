@@ -248,7 +248,7 @@
                 {/if}
               </div>
               <code class="snip-code">{app.snippets[i].insert}</code>
-              <div class="snip-row-actions flex gap-1">
+              <div class="snip-row-actions flex shrink-0 gap-1">
                 <Button variant="outline" size="icon-sm" class="snip-edit" title="Edit" onclick={() => openEdit(i)}><PenIcon /></Button>
                 <Button variant="destructive" size="icon-sm" class="snip-del" title="Delete" onclick={() => del(i)}><XIcon /></Button>
               </div>

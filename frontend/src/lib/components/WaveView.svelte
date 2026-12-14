@@ -24,6 +24,6 @@
 
 <h2 style="display:flex;justify-content:space-between">
   Waveform
-  <span id="crest" style="font-family:var(--mono);font-size:11px;color:#ffd9a0;text-transform:none;letter-spacing:0">{crest}</span>
+  <span id="crest" style="font-family:var(--mono);font-size:11px;color:var(--readout);text-transform:none;letter-spacing:0">{crest}</span>
 </h2>
 <canvas bind:this={canvas} id="wave" height="220"></canvas>
