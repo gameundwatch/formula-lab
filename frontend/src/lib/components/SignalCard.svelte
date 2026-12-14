@@ -92,7 +92,7 @@
     />
     <span
       class="charcount-overlay"
-      style={charCount > 100 ? 'color:#ffb05c' : ''}>{charCount} chars</span>
+      style={charCount > 100 ? 'color:var(--warn)' : ''}>{charCount} chars</span>
   </div>
 
   <Separator class="my-3" />
@@ -118,6 +118,6 @@
   >
 
   <div style="display:flex;gap:12px;align-items:baseline;margin-top:10px">
-    <div id="err" style="flex:1;color:#ff7a9a;font-family:var(--mono);font-size:12px">{app.error}</div>
+    <div id="err" style="flex:1;color:var(--error);font-family:var(--mono);font-size:12px">{app.error}</div>
   </div>
 </Card.Root>

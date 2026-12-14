@@ -22,13 +22,32 @@ export function logicalH(c: HTMLCanvasElement): number {
   return parseInt(c.dataset.h, 10)
 }
 
+/**
+ * Canvas colours come from the theme's CSS variables on the canvas, so a theme
+ * change reaches the views without touching this file.
+ */
+function themeVar(c: HTMLCanvasElement, name: string): string {
+  return getComputedStyle(c).getPropertyValue(name).trim()
+}
+
+/** `--frame-ramp-*` hold "hue sat% light% alpha". */
+function rampStop(c: HTMLCanvasElement, name: string): number[] {
+  return themeVar(c, name)
+    .split(/\s+/)
+    .map((v) => parseFloat(v))
+}
+
+function chromaFill(c: HTMLCanvasElement, hue: number, chord: boolean): string {
+  return `hsl(${hue} ${themeVar(c, chord ? '--chroma-chord' : '--chroma-other')})`
+}
+
 /** Returns the crest-factor label. */
 export function drawWave(c: HTMLCanvasElement, buf: Float32Array | undefined): string {
   const g = fitCanvas(c)
   const W = c.getBoundingClientRect().width
   const H = logicalH(c)
   g.clearRect(0, 0, W, H)
-  g.strokeStyle = '#23203a'
+  g.strokeStyle = themeVar(c, '--canvas-grid')
   g.beginPath()
   g.moveTo(0, H / 2)
   g.lineTo(W, H / 2)
@@ -44,9 +63,9 @@ export function drawWave(c: HTMLCanvasElement, buf: Float32Array | undefined): s
   const rms = Math.sqrt(sq / N)
   const crest = rms > 1e-9 ? 'Crest ' + ((20 * Math.log10(pk / rms)).toFixed(2) + ' dB') : ''
   const grad = g.createLinearGradient(0, 0, W, 0)
-  grad.addColorStop(0, '#ff5cd0')
-  grad.addColorStop(0.5, '#7c5cff')
-  grad.addColorStop(1, '#4cc9f0')
+  grad.addColorStop(0, themeVar(c, '--wave-from'))
+  grad.addColorStop(0.5, themeVar(c, '--wave-mid'))
+  grad.addColorStop(1, themeVar(c, '--wave-to'))
   g.strokeStyle = grad
   g.lineWidth = 2
   g.beginPath()
@@ -69,6 +88,7 @@ export function drawSpec(
   const H = logicalH(c)
   g.clearRect(0, 0, W, H)
   if (!mag) return
+  const label = themeVar(c, '--canvas-label')
   const SHOW = showBins
   let mx = 0
   for (let q = 1; q <= SHOW; q++) mx = Math.max(mx, Math.abs(mag[q]))
@@ -81,10 +101,10 @@ export function drawSpec(
     const hue = hueOf(pc)
     const chord = isChordTone(pc)
     const h = v ** 0.7 * (H - 18)
-    g.fillStyle = chord ? `hsl(${hue} 95% 62%)` : `hsl(${hue} 28% 34%)`
+    g.fillStyle = chromaFill(c, hue, chord)
     g.fillRect((q - 1) * bw + (bw > 2 ? 1 : 0), H - 14 - h, Math.max(1, bw - (bw > 2 ? 2 : 0)), h)
     if (q === 1 || q % lblStep === 0) {
-      g.fillStyle = '#5b5673'
+      g.fillStyle = label
       g.font = '9px JetBrains Mono'
       g.textAlign = 'center'
       g.fillText(String(q), (q - 0.5) * bw, H - 3)
@@ -131,16 +151,19 @@ export function drawTable(
   for (let f = 0; f < total; f++) items.push({ f, t: total > 1 ? f / (total - 1) : 0 })
   items.sort((a, b) => (b.t - 0.5) * cyaw - (a.t - 0.5) * cyaw)
   const STEPS = total > 128 ? 96 : 160
+  const from = rampStop(c, '--frame-ramp-from')
+  const to = rampStop(c, '--frame-ramp-to')
   for (const { f, t } of items) {
     const buf = table[f]
     if (!buf) continue
     if (f === sel) {
-      g.strokeStyle = 'rgba(255,255,255,.95)'
+      g.strokeStyle = themeVar(c, '--frame-sel')
       g.lineWidth = 2
-      g.shadowColor = 'rgba(255,255,255,.9)'
+      g.shadowColor = themeVar(c, '--frame-sel-glow')
       g.shadowBlur = 8
     } else {
-      g.strokeStyle = `hsla(${265 - t * 60} 80% ${45 + t * 25}% / ${0.25 + t * 0.55})`
+      const k = (i: number) => from[i] + t * (to[i] - from[i])
+      g.strokeStyle = `hsla(${k(0)} ${k(1)}% ${k(2)}% / ${k(3)})`
       g.lineWidth = 1.2
       g.shadowBlur = 0
     }
@@ -166,8 +189,9 @@ export function drawPhase(
   const W = c.getBoundingClientRect().width
   const H = logicalH(c)
   g.clearRect(0, 0, W, H)
+  const label = themeVar(c, '--canvas-label')
   if (!phaseArr) {
-    g.fillStyle = '#5b5673'
+    g.fillStyle = label
     g.font = '11px JetBrains Mono'
     g.textAlign = 'center'
     g.fillText('— No Phase stage —', W / 2, H / 2)
@@ -188,14 +212,14 @@ export function drawPhase(
   const span = Math.max(hi - lo, 1e-9)
   const yZero = H - 14 - ((0 - lo) / span) * (H - 22)
   if (yZero > 2 && yZero < H - 2) {
-    g.strokeStyle = '#2a2740'
+    g.strokeStyle = themeVar(c, '--canvas-zero')
     g.setLineDash([3, 3])
     g.beginPath()
     g.moveTo(0, yZero)
     g.lineTo(W, yZero)
     g.stroke()
     g.setLineDash([])
-    g.fillStyle = '#5b5673'
+    g.fillStyle = label
     g.font = '9px JetBrains Mono'
     g.textAlign = 'left'
     g.fillText('0', 2, yZero - 2)
@@ -210,7 +234,7 @@ export function drawPhase(
     const pc = chromaOf(q)
     const hue = hueOf(pc)
     const chord = isChordTone(pc)
-    g.fillStyle = chord ? `hsl(${hue} 95% 62%)` : `hsl(${hue} 28% 34%)`
+    g.fillStyle = chromaFill(c, hue, chord)
     g.fillRect(
       (q - 1) * bw + (bw > 2 ? 1 : 0),
       yBar,
@@ -218,13 +242,13 @@ export function drawPhase(
       Math.max(1, barH),
     )
     if (q === 1 || q % lblStep === 0) {
-      g.fillStyle = '#5b5673'
+      g.fillStyle = label
       g.font = '9px JetBrains Mono'
       g.textAlign = 'center'
       g.fillText(String(q), (q - 0.5) * bw, H - 3)
     }
   }
-  g.fillStyle = '#5b5673'
+  g.fillStyle = label
   g.font = '9px JetBrains Mono'
   g.textAlign = 'right'
   g.fillText(hi.toFixed(2) + ' cyc', W - 3, 11)

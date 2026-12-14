@@ -21,8 +21,8 @@
 
   const style = $derived(
     pressed
-      ? `background:hsl(${hue} 90% 60%);color:var(--inset);box-shadow:0 0 0 1px hsl(${hue} 95% 70%)`
-      : `background:hsl(${hue} 18% 22%);color:var(--dim);box-shadow:none`,
+      ? `background:hsl(${hue} var(--chord-key-on));color:var(--inset);box-shadow:0 0 0 1px hsl(${hue} var(--chord-key-ring))`
+      : `background:hsl(${hue} var(--chord-key-off));color:var(--dim);box-shadow:none`,
   )
 </script>
 
