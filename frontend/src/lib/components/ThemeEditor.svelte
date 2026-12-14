@@ -58,7 +58,6 @@
     editing
       ? structuredClone({
           name: editing.name,
-          scheme: editing.scheme,
           colors: { ...editing.colors },
           radius: editing.radius,
           lineWidth: editing.lineWidth,
@@ -151,18 +150,6 @@
   </div>
 
   <div class="theme-editor-colors">
-    <div class="theme-editor-row" role="group" aria-label="Scheme">
-      <span class="theme-editor-label">Scheme</span>
-      {#each ['dark', 'light'] as const as s (s)}
-        <Button
-          size="xs"
-          variant={draft.scheme === s ? 'default' : 'outline'}
-          class={segClass(draft.scheme === s)}
-          aria-pressed={draft.scheme === s}
-          onclick={() => (draft.scheme = s)}>{s === 'dark' ? 'Dark' : 'Light'}</Button
-        >
-      {/each}
-    </div>
     <div class="theme-editor-row">
       <span class="theme-editor-label" id="theme-radius-label">Radius</span>
       <Slider

@@ -8,7 +8,7 @@ import { mix, readableOn, withAlpha } from './color'
  */
 export function deriveThemeVars(spec: ThemeSpec): Record<string, string> {
   // Every colour comes from the nine picked ones: nothing switches on light or dark.
-  const { colors: c, scheme } = spec
+  const { colors: c } = spec
   const shared = mix(c.wave, c.primary, 0.5)
   // The well sits as far past the background as the panel sits before it.
   const inset = mix(c.panel, c.background, 1.5)
@@ -21,7 +21,6 @@ export function deriveThemeVars(spec: ThemeSpec): Record<string, string> {
   const konst = mix(c.phase, c.text, 0.2)
   const shadow = shadows(spec.shadow, c.text)
   return {
-    'color-scheme': scheme,
     '--bg': c.background,
     '--panel': c.panel,
     '--panel2': panel2,
@@ -148,7 +147,6 @@ function shadows(kind: ThemeShadow, text: string) {
 const SET_KEYS = Object.keys(
   deriveThemeVars({
     name: '',
-    scheme: 'dark',
     colors: {
       background: '#000000',
       panel: '#000000',
@@ -168,8 +166,8 @@ const SET_KEYS = Object.keys(
 
 /**
  * Puts a theme on <html>. A built-in one is selected by `data-theme`; a user one
- * (or a draft being edited) is written as inline variables. Colours never switch on
- * light or dark: `color-scheme` is a theme value only for the browser's own parts.
+ * (or a draft being edited) is written as inline variables. Nothing switches on light
+ * or dark.
  */
 export function applyTheme(theme: ThemeId | ThemeSpec, customs: CustomTheme[] = []): void {
   const root = document.documentElement

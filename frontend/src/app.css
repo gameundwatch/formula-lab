@@ -98,7 +98,6 @@
     --body: "Space Grotesk", sans-serif;
     --disp: "Unbounded", sans-serif;
     /* Default theme (dark): shadcn-svelte tokens pointing at the palette above */
-    color-scheme: dark;
     --background: var(--bg);
     --foreground: var(--text);
     --card: var(--panel);
@@ -140,7 +139,6 @@
 [data-theme="manuscript"] {
     --control: transparent;
     --control-hover: var(--inset);
-    color-scheme: light;
     --bg: #f3eee2;
     --panel: #faf7ef;
     --panel2: #efe8d8;
@@ -218,7 +216,6 @@
     --radius: 4px;
 }
 [data-theme="skeuo"] {
-    color-scheme: dark;
     --bg: #1b1c1f;
     --panel: #2a2c30;
     --panel2: #34373c;
@@ -293,7 +290,6 @@
 [data-theme="brutal"] {
     --control: transparent;
     --control-hover: var(--inset);
-    color-scheme: light;
     --bg: #ffde59;
     --panel: #ffffff;
     --panel2: #8ff5ff;

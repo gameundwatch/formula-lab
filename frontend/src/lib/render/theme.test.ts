@@ -18,6 +18,11 @@ describe('applyTheme', () => {
     expect(root.classList.contains('dark')).toBe(false)
   })
 
+  it('never sets color-scheme, so the browser parts do not switch either', () => {
+    applyTheme('custom:1', [ocean])
+    expect(root.style.getPropertyValue('color-scheme')).toBe('')
+  })
+
   it('writes a user theme inline and clears it again for a built-in', () => {
     applyTheme('custom:1', [ocean])
     expect(root.dataset.theme).toBe('custom')
@@ -55,15 +60,6 @@ describe('deriveThemeVars', () => {
     expect(vars['--pink']).toBe(ocean.colors.accent)
     expect(vars['--radius']).toBe(`${ocean.radius}px`)
     expect(vars['--line-width']).toBe(`${ocean.lineWidth}px`)
-    expect(vars['color-scheme']).toBe('light')
-  })
-
-  it('derives the same colours whichever scheme is chosen', () => {
-    const asDark = deriveThemeVars({ ...ocean, scheme: 'dark' })
-    const { 'color-scheme': a, ...restLight } = vars
-    const { 'color-scheme': b, ...restDark } = asDark
-    expect([a, b]).toEqual(['light', 'dark'])
-    expect(restDark).toEqual(restLight)
   })
 
   it('draws hard shadows in the text colour', () => {

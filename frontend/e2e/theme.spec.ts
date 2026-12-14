@@ -161,7 +161,6 @@ test('the pencil opens a user theme for editing, and Delete removes it', async (
         {
           id: 'custom:1',
           name: 'Ocean',
-          scheme: 'dark',
           colors: {
             background: '#101820',
             panel: '#18242f',

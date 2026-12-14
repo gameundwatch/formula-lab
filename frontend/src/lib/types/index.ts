@@ -24,7 +24,6 @@ export type ThemeShadow = 'none' | 'soft' | 'raised' | 'hard'
 /** What a user-made theme holds, and what a theme file carries. */
 export interface ThemeSpec {
   name: string
-  scheme: 'light' | 'dark'
   colors: ThemeColors
   /** px */
   radius: number

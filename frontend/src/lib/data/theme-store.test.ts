@@ -38,7 +38,13 @@ describe('theme store', () => {
   })
 
   it('offers at least one light theme', () => {
-    expect(THEMES.some((t) => THEME_BASES[t.id].scheme === 'light')).toBe(true)
+    // light = a background lighter than its text
+    const lum = (hex: string) => parseInt(hex.slice(1), 16)
+    expect(
+      THEMES.some(
+        (t) => lum(THEME_BASES[t.id].colors.background) > lum(THEME_BASES[t.id].colors.text),
+      ),
+    ).toBe(true)
   })
 
   it('round-trips user themes and drops broken entries', () => {

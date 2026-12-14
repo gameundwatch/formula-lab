@@ -23,7 +23,7 @@ export interface Theme {
   label: string
 }
 
-/** Each one's colours and `color-scheme` live in app.css; the browser's preference is never read. */
+/** Each one's colours live in app.css; the browser's light/dark preference is never read. */
 export const THEMES: readonly Theme[] = [
   { id: 'default', label: 'Default' },
   { id: 'manuscript', label: 'Manuscript' },
@@ -39,7 +39,6 @@ export const DEFAULT_THEME: BuiltinThemeId = 'default'
  */
 export const THEME_BASES: Record<BuiltinThemeId, Omit<ThemeSpec, 'name'>> = {
   default: {
-    scheme: 'dark',
     colors: {
       background: '#0f0e16',
       panel: '#181624',
@@ -56,7 +55,6 @@ export const THEME_BASES: Record<BuiltinThemeId, Omit<ThemeSpec, 'name'>> = {
     shadow: 'none',
   },
   manuscript: {
-    scheme: 'light',
     colors: {
       background: '#f3eee2',
       panel: '#faf7ef',
@@ -73,7 +71,6 @@ export const THEME_BASES: Record<BuiltinThemeId, Omit<ThemeSpec, 'name'>> = {
     shadow: 'soft',
   },
   skeuo: {
-    scheme: 'dark',
     colors: {
       background: '#1b1c1f',
       panel: '#2a2c30',
@@ -90,7 +87,6 @@ export const THEME_BASES: Record<BuiltinThemeId, Omit<ThemeSpec, 'name'>> = {
     shadow: 'raised',
   },
   brutal: {
-    scheme: 'light',
     colors: {
       background: '#ffde59',
       panel: '#ffffff',
@@ -135,7 +131,6 @@ export function parseThemeSpec(o: unknown): ThemeSpec | null {
   const r = o as Record<string, unknown>
   const name = typeof r.name === 'string' ? r.name.trim().slice(0, THEME_NAME_MAX) : ''
   if (!name) return null
-  if (r.scheme !== 'light' && r.scheme !== 'dark') return null
   const c = r.colors as Record<string, unknown> | undefined
   if (!c || typeof c !== 'object') return null
   const colors = {} as ThemeColors
@@ -151,7 +146,6 @@ export function parseThemeSpec(o: unknown): ThemeSpec | null {
   if (!THEME_SHADOWS.includes(r.shadow as ThemeShadow)) return null
   return {
     name,
-    scheme: r.scheme,
     colors,
     radius: Math.round(radius),
     lineWidth: r.lineWidth as number,
@@ -210,12 +204,12 @@ export function saveCustomThemes(themes: CustomTheme[]): void {
 }
 
 export function themeToJson(spec: ThemeSpec): string {
-  const { name, scheme, colors, radius, lineWidth, shadow } = spec
+  const { name, colors, radius, lineWidth, shadow } = spec
   return JSON.stringify(
     {
       format: THEME_FILE_FORMAT,
       version: THEME_FILE_VERSION,
-      theme: { name, scheme, colors, radius, lineWidth, shadow },
+      theme: { name, colors, radius, lineWidth, shadow },
     },
     null,
     2,
