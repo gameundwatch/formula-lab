@@ -64,7 +64,8 @@ export function drawWave(c: HTMLCanvasElement, buf: Float32Array | undefined): s
   }
   const rms = Math.sqrt(sq / N)
   const crest = rms > 1e-9 ? 'Crest ' + ((20 * Math.log10(pk / rms)).toFixed(2) + ' dB') : ''
-  const grad = g.createLinearGradient(0, 0, W, 0)
+  // The colour follows the amplitude: --wave-from at +1 (top), --wave-to at -1 (bottom).
+  const grad = g.createLinearGradient(0, 12, 0, H - 12)
   grad.addColorStop(0, themeVar(c, '--wave-from'))
   grad.addColorStop(0.5, themeVar(c, '--wave-mid'))
   grad.addColorStop(1, themeVar(c, '--wave-to'))
