@@ -26,6 +26,7 @@
         #7c5cff,
         #a44cf0
     ); /* primary/active */
+    --title-grad: linear-gradient(90deg, #ff5cd0, #7c5cff, #4cc9f0);
     --mono: "JetBrains Mono", monospace;
     --body: "Space Grotesk", sans-serif;
     --disp: "Unbounded", sans-serif;
@@ -108,7 +109,7 @@ h1 {
     letter-spacing: 0.02em;
 }
 h1 .grad {
-    background: linear-gradient(90deg, #ff5cd0, #7c5cff, #4cc9f0);
+    background: var(--title-grad);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
