@@ -38,6 +38,22 @@ function addWaveStops(c: HTMLCanvasElement, grad: CanvasGradient): CanvasGradien
   return grad
 }
 
+/**
+ * Clears the canvas to the theme's well colour. The colour is painted into the
+ * canvas rather than left to the CSS background: Chromium keeps showing a canvas's
+ * old CSS background after a theme switch even though the computed value changed.
+ */
+function clearToInset(
+  c: HTMLCanvasElement,
+  g: CanvasRenderingContext2D,
+  W: number,
+  H: number,
+): void {
+  g.clearRect(0, 0, W, H)
+  g.fillStyle = themeVar(c, '--inset')
+  g.fillRect(0, 0, W, H)
+}
+
 function chromaFill(c: HTMLCanvasElement, hue: number, chord: boolean): string {
   return `hsl(${hue} ${themeVar(c, chord ? '--chroma-chord' : '--chroma-other')})`
 }
@@ -47,7 +63,7 @@ export function drawWave(c: HTMLCanvasElement, buf: Float32Array | undefined): s
   const g = fitCanvas(c)
   const W = c.getBoundingClientRect().width
   const H = logicalH(c)
-  g.clearRect(0, 0, W, H)
+  clearToInset(c, g, W, H)
   g.strokeStyle = themeVar(c, '--canvas-grid')
   // The context keeps the waveform's width from the last draw; the grid is always 1px.
   g.lineWidth = 1
@@ -86,7 +102,7 @@ export function drawSpec(
   const g = fitCanvas(c)
   const W = c.getBoundingClientRect().width
   const H = logicalH(c)
-  g.clearRect(0, 0, W, H)
+  clearToInset(c, g, W, H)
   if (!mag) return
   const label = themeVar(c, '--canvas-label')
   const SHOW = showBins
@@ -126,7 +142,7 @@ export function drawTable(
   const g = fitCanvas(c)
   const W = c.getBoundingClientRect().width
   const H = logicalH(c)
-  g.clearRect(0, 0, W, H)
+  clearToInset(c, g, W, H)
   if (!table.length) return
   const total = table.length
   const sel = Math.max(0, Math.min(total - 1, selFrame || 0))
@@ -220,7 +236,7 @@ export function drawPhase(
   const g = fitCanvas(c)
   const W = c.getBoundingClientRect().width
   const H = logicalH(c)
-  g.clearRect(0, 0, W, H)
+  clearToInset(c, g, W, H)
   const label = themeVar(c, '--canvas-label')
   if (!phaseArr) {
     g.fillStyle = label

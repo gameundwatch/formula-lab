@@ -43,3 +43,31 @@ for (const theme of ['default', 'manuscript']) {
     expect(shots[0].equals(shots[1])).toBe(true)
   })
 }
+
+// Chromium kept painting a canvas's first CSS background after later switches, so
+// the views now paint the well colour themselves. Check what is on screen, not the
+// computed style, after going light and back to dark.
+test('the views repaint their background when the theme changes back', async ({ page }) => {
+  // The waveform has to be on screen already: scrolling to it would repaint it anyway.
+  await page.setViewportSize({ width: 1400, height: 1000 })
+  await page.goto('./')
+  for (const name of ['Brutal', 'Default']) {
+    await page.getByTestId('theme-select').click()
+    await page.getByTestId('theme-option').filter({ hasText: name }).click()
+    await page.keyboard.press('Escape')
+  }
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'default')
+  const shot = await page.locator('#wave').screenshot()
+  const corner = await page.evaluate(async (png) => {
+    const img = new Image()
+    await new Promise((resolve) => {
+      img.onload = resolve
+      img.src = `data:image/png;base64,${png}`
+    })
+    const canvas = new OffscreenCanvas(img.width, img.height)
+    const g = canvas.getContext('2d') as OffscreenCanvasRenderingContext2D
+    g.drawImage(img, 0, 0)
+    return Array.from(g.getImageData(5, 5, 1, 1).data.slice(0, 3))
+  }, shot.toString('base64'))
+  expect(corner).toEqual([11, 10, 18]) // --inset of the default theme
+})
