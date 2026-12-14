@@ -162,7 +162,6 @@
       </div>
     </Field>
     {#if player.status}<span class="audio-status">{player.status}</span>{/if}
-    <Separator orientation="vertical" class="h-9 self-end" />
     <Field label="Frames" id="frames" class="ctl">
       <Select.Root
         type="single"
