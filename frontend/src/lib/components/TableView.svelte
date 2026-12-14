@@ -67,7 +67,7 @@
   })
 </script>
 
-<h2 style="margin-top:12px">Table overview — all frames</h2>
+<h2 style="margin-top:12px">Table</h2>
 <canvas
   bind:this={canvas}
   id="table3d"

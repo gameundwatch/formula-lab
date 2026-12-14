@@ -23,7 +23,7 @@
 </script>
 
 <h2 style="display:flex;justify-content:space-between">
-  Waveform — current frame
+  Waveform
   <span id="crest" style="font-family:var(--mono);font-size:11px;color:#ffd9a0;text-transform:none;letter-spacing:0">{crest}</span>
 </h2>
 <canvas bind:this={canvas} id="wave" height="220"></canvas>

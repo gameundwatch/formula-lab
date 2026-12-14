@@ -24,7 +24,7 @@
 </script>
 
 <h2 style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
-  Phase — chroma view
+  Phase
   <span id="phaseinfo" style="font-family:var(--mono);font-size:10.5px;color:#ffd9a0;text-transform:none;letter-spacing:0">{info}</span>
 </h2>
 <canvas bind:this={canvas} id="phasec" height="150"></canvas>

@@ -1,6 +1,9 @@
 <script lang="ts">
   import { app } from '$lib/state.svelte'
   import { drawSpec } from '$lib/render/draw'
+  import * as Select from '$lib/components/ui/select'
+
+  const ZOOMS = [64, 128, 256, 512]
 
   let canvas: HTMLCanvasElement
 
@@ -23,12 +26,12 @@
 </script>
 
 <h2 style="display:flex;justify-content:space-between;align-items:center">
-  Spectrum — chroma view
-  <select id="zoom" style="font-size:11px;padding:3px 7px" bind:value={app.zoom}>
-    <option value={64}>~64</option>
-    <option value={128}>~128</option>
-    <option value={256}>~256</option>
-    <option value={512}>~512</option>
-  </select>
+  Spectrum
+  <Select.Root type="single" bind:value={() => String(app.zoom), (v) => (app.zoom = Number(v))}>
+    <Select.Trigger id="zoom" size="sm" aria-label="Zoom">~{app.zoom}</Select.Trigger>
+    <Select.Content>
+      {#each ZOOMS as z (z)}<Select.Item value={String(z)} label={`~${z}`} />{/each}
+    </Select.Content>
+  </Select.Root>
 </h2>
 <canvas bind:this={canvas} id="spec" height="220"></canvas>
