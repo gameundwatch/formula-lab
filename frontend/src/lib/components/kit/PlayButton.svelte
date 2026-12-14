@@ -20,7 +20,7 @@
   title={name}
   {onclick}
   class={cn(
-    'size-[2.9em] rounded-full border-none bg-(image:--accent-grad) p-0 text-(length:--text-glyph) text-primary-foreground hover:brightness-115 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--pink)',
+    'size-[2.9em] rounded-full border-none bg-(image:--accent-grad) p-0 text-(length:--text-glyph) text-(color:--text) hover:brightness-115 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--pink)',
     className,
   )}
   >{#if isPlaying}<StopIcon class="size-[1em] fill-current" />{:else}<PlayIcon class="size-[1em] fill-current" />{/if}</Button
