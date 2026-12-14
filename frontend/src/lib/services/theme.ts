@@ -8,8 +8,6 @@ export {
   loadCustomThemes,
   loadTheme,
   nextCustomThemeId,
-  SPACE_CHROMA,
-  SPACE_LIGHTNESS,
   THEME_BASES,
   THEME_LINE_WIDTHS,
   THEME_NAME_MAX,
@@ -17,6 +15,8 @@ export {
   THEME_RADIUS_MAX,
   THEME_SHADOWS,
   THEMES,
+  TONE_CHROMA,
+  TONE_LIGHTNESS,
 } from '$lib/data/theme-store'
 
 export function exportTheme(spec: ThemeSpec): void {

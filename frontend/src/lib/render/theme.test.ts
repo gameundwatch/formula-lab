@@ -23,13 +23,17 @@ describe('applyTheme', () => {
     expect(root.style.getPropertyValue('color-scheme')).toBe('')
   })
 
-  it('writes a user theme inline and clears it again for a built-in', () => {
+  it('writes built-in and user themes the same way, from their spec', () => {
     applyTheme('custom:1', [ocean])
     expect(root.dataset.theme).toBe('custom')
     expect(root.style.getPropertyValue('--bg')).toBe(ocean.colors.background)
-    applyTheme('default', [ocean])
-    expect(root.dataset.theme).toBe('default')
-    expect(root.style.getPropertyValue('--bg')).toBe('')
+    applyTheme('manuscript', [ocean])
+    expect(root.dataset.theme).toBe('manuscript')
+    // ocean was made from the Manuscript base, so the two give the same variables.
+    expect(root.style.getPropertyValue('--bg')).toBe(THEME_BASES.manuscript.colors.background)
+    for (const [k, v] of Object.entries(deriveThemeVars(ocean))) {
+      expect(root.style.getPropertyValue(k)).toBe(v)
+    }
   })
 
   it('falls back to the default for a user theme that is gone', () => {
@@ -73,17 +77,34 @@ describe('deriveThemeVars', () => {
     expect(deriveThemeVars({ ...ocean, onPrimary: 'auto' })['--primary-foreground']).toBe('#ffffff')
   })
 
-  it('keeps the space hues and takes only their tone from the theme', () => {
-    const vivid = deriveThemeVars({ ...ocean, spaceTone: { lightness: 0.84, chroma: 0.15 } })
-    const muted = deriveThemeVars({ ...ocean, spaceTone: { lightness: 0.42, chroma: 0.11 } })
-    expect(vivid['--sp-wave']).not.toBe(muted['--sp-wave'])
-    expect(vivid['--sp-l']).toBe('0.84')
-    expect(muted['--sp-c']).toBe('0.11')
+  it('keeps the meaning hues and takes only their tone from the theme', () => {
+    const vivid = deriveThemeVars({ ...ocean, tone: { lightness: 0.84, chroma: 0.15 } })
+    const muted = deriveThemeVars({ ...ocean, tone: { lightness: 0.42, chroma: 0.11 } })
+    for (const k of ['--sp-wave', '--syn-op', '--syn-const', '--syn-fn', '--error']) {
+      expect(vivid[k]).not.toBe(muted[k])
+    }
     // Wave stays green, Spectrum orange: the larger channel is the same either way.
     const green = (hex: string) => parseInt(hex.slice(3, 5), 16) > parseInt(hex.slice(1, 3), 16)
     expect(green(vivid['--sp-wave'])).toBe(true)
     expect(green(muted['--sp-wave'])).toBe(true)
     expect(green(muted['--sp-spectrum'])).toBe(false)
+  })
+
+  it('gives the default theme its operator yellow and function blue', () => {
+    const d = deriveThemeVars({ name: 'Default', ...THEME_BASES.default })
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(d['--syn-op'].slice(i, i + 2), 16))
+    expect(r > b && g > b).toBe(true)
+    const [fr, , fb] = [1, 3, 5].map((i) => parseInt(d['--syn-fn'].slice(i, i + 2), 16))
+    expect(fb > fr).toBe(true)
+  })
+
+  it('decorates with the picked secondary and keeps shared for y, z and in only', () => {
+    const v = deriveThemeVars({ ...ocean, colors: { ...ocean.colors, secondary: '#ff00aa' } })
+    expect(v['--info']).toBe('#ff00aa')
+    expect(v['--wave-to']).toBe('#ff00aa')
+    expect(v['--title-grad']).toContain('#ff00aa')
+    // the shared space colour does not follow the secondary
+    expect(v['--sp-shared']).toBe(deriveThemeVars(ocean)['--sp-shared'])
   })
 
   it('draws every shadow in the shadow colour', () => {

@@ -18,8 +18,8 @@ export const THEME_NAME_MAX = 40
 export const THEME_RADIUS_MAX = 24
 export const THEME_LINE_WIDTHS = [1, 2, 3] as const
 export const THEME_SHADOWS: readonly ThemeShadow[] = ['none', 'soft', 'raised', 'hard']
-export const SPACE_LIGHTNESS = { min: 0.3, max: 0.9 } as const
-export const SPACE_CHROMA = { min: 0.04, max: 0.25 } as const
+export const TONE_LIGHTNESS = { min: 0.3, max: 0.9 } as const
+export const TONE_CHROMA = { min: 0.04, max: 0.25 } as const
 export const THEME_ON_PRIMARY: readonly ThemeOnPrimary[] = ['auto', 'white', 'black']
 
 export interface Theme {
@@ -50,8 +50,9 @@ export const THEME_BASES: Record<BuiltinThemeId, Omit<ThemeSpec, 'name'>> = {
       text: '#ece9f4',
       primary: '#7c5cff',
       accent: '#ff5cd0',
+      secondary: '#4cc9f0',
     },
-    spaceTone: { lightness: 0.84, chroma: 0.15 },
+    tone: { lightness: 0.84, chroma: 0.15 },
     radius: 10,
     lineWidth: 1,
     shadow: 'none',
@@ -66,8 +67,9 @@ export const THEME_BASES: Record<BuiltinThemeId, Omit<ThemeSpec, 'name'>> = {
       text: '#1f1b16',
       primary: '#2c4a8a',
       accent: '#b8322a',
+      secondary: '#115e78',
     },
-    spaceTone: { lightness: 0.42, chroma: 0.11 },
+    tone: { lightness: 0.42, chroma: 0.11 },
     radius: 4,
     lineWidth: 1,
     shadow: 'soft',
@@ -82,8 +84,9 @@ export const THEME_BASES: Record<BuiltinThemeId, Omit<ThemeSpec, 'name'>> = {
       text: '#ebe6da',
       primary: '#e2a23a',
       accent: '#ff7a52',
+      secondary: '#5fd3ea',
     },
-    spaceTone: { lightness: 0.82, chroma: 0.16 },
+    tone: { lightness: 0.82, chroma: 0.16 },
     radius: 8,
     lineWidth: 1,
     shadow: 'raised',
@@ -98,8 +101,9 @@ export const THEME_BASES: Record<BuiltinThemeId, Omit<ThemeSpec, 'name'>> = {
       text: '#000000',
       primary: '#2f5bff',
       accent: '#ff3ea5',
+      secondary: '#00a3d9',
     },
-    spaceTone: { lightness: 0.55, chroma: 0.2 },
+    tone: { lightness: 0.55, chroma: 0.2 },
     radius: 0,
     lineWidth: 2,
     shadow: 'hard',
@@ -115,6 +119,7 @@ const COLOR_KEYS: (keyof ThemeColors)[] = [
   'text',
   'primary',
   'accent',
+  'secondary',
 ]
 const HEX_RE = /^#[0-9a-f]{6}$/i
 
@@ -136,7 +141,8 @@ export function parseThemeSpec(o: unknown): ThemeSpec | null {
   if (!c || typeof c !== 'object') return null
   const colors = {} as ThemeColors
   for (const k of COLOR_KEYS) {
-    const v = c[k]
+    // Absent in themes saved before it existed: the default theme's secondary.
+    const v = k === 'secondary' ? (c[k] ?? THEME_BASES.default.colors.secondary) : c[k]
     if (typeof v !== 'string' || !HEX_RE.test(v)) return null
     colors[k] = v.toLowerCase()
   }
@@ -146,10 +152,10 @@ export function parseThemeSpec(o: unknown): ThemeSpec | null {
   if (!THEME_LINE_WIDTHS.includes(r.lineWidth as 1 | 2 | 3)) return null
   if (!THEME_SHADOWS.includes(r.shadow as ThemeShadow)) return null
   // Absent in themes saved before it existed: the default tone.
-  const tone = (r.spaceTone ?? { lightness: 0.84, chroma: 0.15 }) as Record<string, unknown>
+  const tone = (r.tone ?? { lightness: 0.84, chroma: 0.15 }) as Record<string, unknown>
   const inRange = (v: unknown, b: { min: number; max: number }) =>
     typeof v === 'number' && Number.isFinite(v) && v >= b.min && v <= b.max
-  if (!inRange(tone.lightness, SPACE_LIGHTNESS) || !inRange(tone.chroma, SPACE_CHROMA)) return null
+  if (!inRange(tone.lightness, TONE_LIGHTNESS) || !inRange(tone.chroma, TONE_CHROMA)) return null
   // Absent in themes saved before they existed: black shadows, text picked automatically.
   const shadowColor = r.shadowColor ?? '#000000'
   if (typeof shadowColor !== 'string' || !HEX_RE.test(shadowColor)) return null
@@ -158,7 +164,7 @@ export function parseThemeSpec(o: unknown): ThemeSpec | null {
   return {
     name,
     colors,
-    spaceTone: { lightness: tone.lightness as number, chroma: tone.chroma as number },
+    tone: { lightness: tone.lightness as number, chroma: tone.chroma as number },
     radius: Math.round(radius),
     lineWidth: r.lineWidth as number,
     shadow: r.shadow as ThemeShadow,
@@ -218,12 +224,12 @@ export function saveCustomThemes(themes: CustomTheme[]): void {
 }
 
 export function themeToJson(spec: ThemeSpec): string {
-  const { name, colors, spaceTone, radius, lineWidth, shadow, shadowColor, onPrimary } = spec
+  const { name, colors, tone, radius, lineWidth, shadow, shadowColor, onPrimary } = spec
   return JSON.stringify(
     {
       format: THEME_FILE_FORMAT,
       version: THEME_FILE_VERSION,
-      theme: { name, colors, spaceTone, radius, lineWidth, shadow, shadowColor, onPrimary },
+      theme: { name, colors, tone, radius, lineWidth, shadow, shadowColor, onPrimary },
     },
     null,
     2,

@@ -70,7 +70,11 @@ test('the views repaint their background when the theme changes back', async ({ 
     g.drawImage(img, 0, 0)
     return Array.from(g.getImageData(5, 5, 1, 1).data.slice(0, 3))
   }, shot.toString('base64'))
-  expect(corner).toEqual([11, 10, 18]) // --inset of the default theme
+  const inset = await page.evaluate(() => {
+    const hex = getComputedStyle(document.documentElement).getPropertyValue('--inset').trim()
+    return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+  })
+  expect(corner).toEqual(inset) // the default theme's well colour, not the light one
 })
 
 // Spelled out rather than imported, for the same reason as THEME_STORE_KEY.
@@ -114,8 +118,9 @@ test('Cancel puts the previous theme back', async ({ page }) => {
   await page.getByTestId('theme-color-background').fill('#ffffff')
   await page.getByTestId('theme-editor').getByRole('button', { name: 'Cancel' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'default')
+  // the default theme's background again, not the draft's white
   expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--bg'))).toBe(
-    '',
+    '#0f0e16',
   )
 })
 
@@ -168,8 +173,9 @@ test('the pencil opens a user theme for editing, and Delete removes it', async (
             text: '#e6f1f5',
             primary: '#00c2a8',
             accent: '#ffb000',
+            secondary: '#4cc9f0',
           },
-          spaceTone: { lightness: 0.84, chroma: 0.15 },
+          tone: { lightness: 0.84, chroma: 0.15 },
           radius: 10,
           lineWidth: 1,
           shadow: 'none',

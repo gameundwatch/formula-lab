@@ -6,7 +6,7 @@ export type BuiltinThemeId = 'default' | 'manuscript' | 'skeuo' | 'brutal'
 /** Saved in localStorage: a built-in id, or `custom:<n>` for a theme the user made. */
 export type ThemeId = BuiltinThemeId | `custom:${string}`
 
-/** The six colours a user picks; every other colour of the theme is derived from them. */
+/** The seven colours a user picks; every other colour of the theme is derived from them. */
 export interface ThemeColors {
   background: string
   panel: string
@@ -14,13 +14,16 @@ export interface ThemeColors {
   text: string
   primary: string
   accent: string
+  /** Secondary buttons and the decorations (title, waveform end, Frames) */
+  secondary: string
 }
 
 /**
- * The tone of the space colours (Wave, Spectrum, Phase, shared). Their hues are fixed,
- * because each one names a space; a theme only sets how light and how vivid they are.
+ * The tone of the colours that carry a meaning (the spaces, the parts of a formula,
+ * the status messages). Their hues are fixed; a theme only sets how light and how
+ * vivid they are.
  */
-export interface SpaceTone {
+export interface ThemeTone {
   /** OKLCH lightness, 0..1 */
   lightness: number
   /** OKLCH chroma */
@@ -36,7 +39,7 @@ export type ThemeOnPrimary = 'auto' | 'white' | 'black'
 export interface ThemeSpec {
   name: string
   colors: ThemeColors
-  spaceTone: SpaceTone
+  tone: ThemeTone
   /** px */
   radius: number
   /** px: 1, 2 or 3 */

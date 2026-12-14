@@ -5,12 +5,11 @@
   import { Label } from '$lib/components/ui/label'
   import * as Select from '$lib/components/ui/select'
   import { applyTheme, deriveThemeVars } from '$lib/render/theme'
-  import { importThemeFromFile, THEMES } from '$lib/services/theme'
+  import { importThemeFromFile, THEME_BASES, THEMES } from '$lib/services/theme'
   import { app } from '$lib/state.svelte'
-  import type { BuiltinThemeId, CustomTheme, ThemeId } from '$lib/types'
+  import type { BuiltinThemeId, CustomTheme, ThemeId, ThemeSpec } from '$lib/types'
 
-  // The palette a swatch shows. A built-in swatch carries data-theme and reads that
-  // theme's CSS block; a user theme's swatch gets the same variables inline.
+  // The palette a swatch shows, worked out from the theme's spec like the page itself.
   const SWATCH = ['--bg', '--panel2', '--vio', '--pink', '--sp-wave', '--sp-spectrum', '--sp-phase']
   const CREATE = '__create'
   const IMPORT = '__import'
@@ -21,7 +20,7 @@
   const custom = $derived(app.customThemes.find((t) => t.id === app.theme))
   const builtin = $derived(THEMES.find((t) => t.id === app.theme) ?? THEMES[0])
 
-  function swatchStyle(t: CustomTheme): string {
+  function swatchStyle(t: ThemeSpec): string {
     const vars = deriveThemeVars(t)
     return SWATCH.map((v) => `${v}:${vars[v]}`).join(';')
   }
@@ -68,7 +67,7 @@
 </script>
 
 {#snippet builtinSwatch(id: BuiltinThemeId)}
-  <span data-theme={id} data-testid="theme-swatch" class="swatch" aria-hidden="true">
+  <span style={swatchStyle({ name: id, ...THEME_BASES[id] })} data-testid="theme-swatch" class="swatch" aria-hidden="true">
     {#each SWATCH as v (v)}<span style="background:var({v})"></span>{/each}
   </span>
 {/snippet}

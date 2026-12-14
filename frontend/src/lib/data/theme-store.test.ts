@@ -96,9 +96,13 @@ describe('theme files', () => {
     const { onPrimary: _o, shadowColor: _s, ...older } = ocean
     expect(parseThemeSpec(older)).toMatchObject({ onPrimary: 'auto', shadowColor: '#000000' })
     expect(parseThemeSpec({ ...ocean, shadowColor: 'black' })).toBeNull()
-    expect(parseThemeSpec({ ...ocean, spaceTone: { lightness: 2, chroma: 0.1 } })).toBeNull()
-    const { spaceTone: _t, ...noTone } = ocean
-    expect(parseThemeSpec(noTone)?.spaceTone).toEqual({ lightness: 0.84, chroma: 0.15 })
+    expect(parseThemeSpec({ ...ocean, tone: { lightness: 2, chroma: 0.1 } })).toBeNull()
+    const { secondary: _c, ...noSecondary } = ocean.colors
+    expect(parseThemeSpec({ ...ocean, colors: noSecondary })?.colors.secondary).toBe(
+      THEME_BASES.default.colors.secondary,
+    )
+    const { tone: _t, ...noTone } = ocean
+    expect(parseThemeSpec(noTone)?.tone).toEqual({ lightness: 0.84, chroma: 0.15 })
     expect(parseThemeSpec({ ...ocean, onPrimary: 'grey' })).toBeNull()
   })
 })
