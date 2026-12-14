@@ -14,13 +14,19 @@ importers:
       '@dnd-kit/svelte':
         specifier: ^0.5.0
         version: 0.5.0(svelte@5.56.7)
+      '@fontsource-variable/jetbrains-mono':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/space-grotesk':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/unbounded':
+        specifier: ^5.3.1
+        version: 5.3.1
     devDependencies:
       '@biomejs/biome':
         specifier: ^2.5.5
         version: 2.5.5
-      '@fontsource-variable/geist':
-        specifier: ^5.3.1
-        version: 5.3.1
       '@internationalized/date':
         specifier: ^3.12.4
         version: 3.12.4
@@ -255,8 +261,14 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@fontsource-variable/geist@5.3.1':
-    resolution: {integrity: sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w==}
+  '@fontsource-variable/jetbrains-mono@5.3.1':
+    resolution: {integrity: sha512-vMT6GZLekHGSS+WxmiIcIiA7rStudDPKVMNezDVonS/8cVB12vyF0bhGAHWWBJuTq4c8VYf36/N+eMLhlPsQBg==}
+
+  '@fontsource-variable/space-grotesk@5.3.1':
+    resolution: {integrity: sha512-GhwnT6YFaclGwj/9pICM7l1TIXxlV1SH4m2hc0dFkkrmonervA/Hl88sMblYVYMFxfDVLaUQ7Hr4xw8lqM4+Dg==}
+
+  '@fontsource-variable/unbounded@5.3.1':
+    resolution: {integrity: sha512-05+bMKGnxFdMNZwlXijz5sETGkd5/pWTGkNPS9FVLzzFmFA/88J8wMBt+vQTT7Ta6dcnXwm7m0h1cWeSVN0/Pw==}
 
   '@internationalized/date@3.12.4':
     resolution: {integrity: sha512-M1dEn4c1U1HsSlaVR8upZtSqvXrTkHDfv18H01uCSJyjVLDxnBR38v/fMxecmlwXKR4i9HeZcmgQAPE6A+aGJQ==}
@@ -1412,7 +1424,11 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@fontsource-variable/geist@5.3.1': {}
+  '@fontsource-variable/jetbrains-mono@5.3.1': {}
+
+  '@fontsource-variable/space-grotesk@5.3.1': {}
+
+  '@fontsource-variable/unbounded@5.3.1': {}
 
   '@internationalized/date@3.12.4':
     dependencies:

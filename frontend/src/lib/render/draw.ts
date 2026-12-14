@@ -54,6 +54,11 @@ function clearToInset(
   g.fillRect(0, 0, W, H)
 }
 
+/** The app's monospace font (`--mono`) at a pixel size, for canvas labels. */
+function monoFont(c: HTMLCanvasElement, px: number): string {
+  return `${px}px ${themeVar(c, '--mono') || 'monospace'}`
+}
+
 function chromaFill(c: HTMLCanvasElement, hue: number, chord: boolean): string {
   return `hsl(${hue} ${themeVar(c, chord ? '--chroma-chord' : '--chroma-other')})`
 }
@@ -121,7 +126,7 @@ export function drawSpec(
     g.fillRect((q - 1) * bw + (bw > 2 ? 1 : 0), H - 14 - h, Math.max(1, bw - (bw > 2 ? 2 : 0)), h)
     if (q === 1 || q % lblStep === 0) {
       g.fillStyle = label
-      g.font = '9px JetBrains Mono'
+      g.font = monoFont(c, 9)
       g.textAlign = 'center'
       g.fillText(String(q), (q - 0.5) * bw, H - 3)
     }
@@ -240,7 +245,7 @@ export function drawPhase(
   const label = themeVar(c, '--canvas-label')
   if (!phaseArr) {
     g.fillStyle = label
-    g.font = '11px JetBrains Mono'
+    g.font = monoFont(c, 11)
     g.textAlign = 'center'
     g.fillText('— No Phase stage —', W / 2, H / 2)
     return ''
@@ -268,7 +273,7 @@ export function drawPhase(
     g.stroke()
     g.setLineDash([])
     g.fillStyle = label
-    g.font = '9px JetBrains Mono'
+    g.font = monoFont(c, 9)
     g.textAlign = 'left'
     g.fillText('0', 2, yZero - 2)
   }
@@ -291,13 +296,13 @@ export function drawPhase(
     )
     if (q === 1 || q % lblStep === 0) {
       g.fillStyle = label
-      g.font = '9px JetBrains Mono'
+      g.font = monoFont(c, 9)
       g.textAlign = 'center'
       g.fillText(String(q), (q - 0.5) * bw, H - 3)
     }
   }
   g.fillStyle = label
-  g.font = '9px JetBrains Mono'
+  g.font = monoFont(c, 9)
   g.textAlign = 'right'
   g.fillText(hi.toFixed(2) + ' cyc', W - 3, 11)
   g.fillText(lo.toFixed(2), W - 3, H - 16)

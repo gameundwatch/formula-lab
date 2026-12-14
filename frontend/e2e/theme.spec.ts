@@ -31,13 +31,12 @@ for (const theme of ['default', 'manuscript']) {
     const shots: Buffer[] = []
     for (const colorScheme of ['light', 'dark'] as const) {
       const context = await browser.newContext({ colorScheme })
-      // The CDN fonts arrive at a different moment in each context and change the text,
-      // not the colours; without them both shots use the same fallback font.
-      await context.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort())
       await context.addInitScript(([k, v]) => localStorage.setItem(k, v), [THEME_STORE_KEY, theme])
       const page = await context.newPage()
       await page.goto('./')
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+      // The fonts are served with the app; wait until they are in so both shots use them.
+      await page.evaluate(() => document.fonts.ready)
       shots.push(await page.locator('.controls').screenshot({ animations: 'disabled' }))
       await context.close()
     }
