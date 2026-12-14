@@ -21,8 +21,8 @@
 
   const style = $derived(
     pressed
-      ? `background:hsl(${hue} 90% 60%);color:#0b0a12;box-shadow:0 0 0 1px hsl(${hue} 95% 70%)`
-      : `background:hsl(${hue} 18% 22%);color:#7a7593;box-shadow:none`,
+      ? `background:hsl(${hue} 90% 60%);color:var(--inset);box-shadow:0 0 0 1px hsl(${hue} 95% 70%)`
+      : `background:hsl(${hue} 18% 22%);color:var(--dim);box-shadow:none`,
   )
 </script>
 
@@ -33,7 +33,7 @@
   title={name}
   {style}
   class={cn(
-    'h-[22px] w-7 min-w-0 cursor-pointer rounded-[5px] border-none p-0 font-(family-name:--mono) text-[10px] font-semibold transition-[transform,box-shadow,background] duration-150',
+    'h-[2.2em] w-[2.8em] min-w-0 cursor-pointer rounded-sm border-none p-0 font-(family-name:--mono) text-caption font-semibold transition-[transform,box-shadow,background] duration-150',
     className,
   )}>{name}</Toggle
 >
