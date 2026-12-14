@@ -113,7 +113,7 @@
     {/if}
   </div>
 
-  <Button variant="outline" class="ghost-row mt-2 w-full justify-start border-dashed" onclick={() => app.addStage()}
+  <Button variant="outline" class="ghost-row mt-2 w-full justify-start" onclick={() => app.addStage()}
     ><PlusIcon /> Add</Button
   >
 

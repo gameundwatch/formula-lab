@@ -197,7 +197,7 @@
       {#if note}<div class={['snip-import-note', noteIsError && 'err']} data-testid="snippet-import-note">{note}</div>{/if}
 
       {#if editIndex === -2}
-        <Button variant="outline" class="snip-add-btn w-full justify-start border-dashed" data-testid="snippet-add" onclick={openAdd}><PlusIcon /> Add</Button>
+        <Button variant="outline" class="snip-add-btn w-full justify-start" data-testid="snippet-add" onclick={openAdd}><PlusIcon /> Add</Button>
       {:else}
         <div class="snip-form grid grid-cols-2 gap-3">
           <Field label="Name" id="snipName" density="form">
