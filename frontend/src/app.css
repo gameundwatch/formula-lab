@@ -191,6 +191,11 @@ h1 .grad {
 /* one badge colour per variable space */
 
 
+/* picked up from the keyboard: the arrow keys move this row */
+.summary-row.lifted {
+    outline: 2px solid var(--vio);
+    outline-offset: 2px;
+}
 .summary-row.muted .struct-pre {
     opacity: 0.4;
 }
