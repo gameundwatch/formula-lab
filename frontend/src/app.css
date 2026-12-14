@@ -5,7 +5,8 @@
 
 @custom-variant dark (&:is(.dark *));
 
-:root {
+:root,
+[data-theme="default"] {
     --bg: #0f0e16;
     --panel: #181624;
     --panel2: #1d1a2c;
@@ -45,6 +46,11 @@
     --hover: #ffffff0c;
     --popover-bg: #15131f;
     --shadow-popover: 0 8px 28px #000a;
+    /* Texture: line width and shadows (neo-brutalism and skeuomorphism use these) */
+    --line-width: 1px;
+    --shadow-panel: 0 0 #0000;
+    --shadow-control: 0 0 #0000;
+    --shadow-menu: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
     /* Formula editor */
     --code-bg: #0d0c15;
     --code-bg-alt: #13111d;
@@ -129,6 +135,242 @@
     --sidebar-border: var(--line);
     --sidebar-ring: var(--vio);
 }
+/* Other themes. Each one sets every palette value (the theme picker draws its
+   swatches from them) and overrides what differs from the default. */
+[data-theme="manuscript"] {
+    color-scheme: light;
+    --bg: #f3eee2;
+    --panel: #faf7ef;
+    --panel2: #efe8d8;
+    --line: #d5cbb5;
+    --text: #1f1b16;
+    --dim: #6b6253;
+    --faint: #968b76;
+    --vio: #2c4a8a;
+    --vio-soft: #2c4a8a26;
+    --pink: #b8322a;
+    --sp-wave: #115733;
+    --sp-spectrum: #803505;
+    --sp-phase: #52289a;
+    --sp-shared: #115e78;
+    --inset: #ebe4d2;
+    --accent-grad: linear-gradient(135deg, #2c4a8a, #3b5ea8);
+    --title-grad: linear-gradient(90deg, #b8322a, #2c4a8a, #115e78);
+    --error: #a3271f;
+    --error-soft: #a3271f;
+    --error-note-bg: #f6dcd6;
+    --warn: #9a5a00;
+    --ok: #1d6b3e;
+    --ok-note-bg: #dcebdc;
+    --ok-note-line: #7fae8a;
+    --readout: #7a4a00;
+    --info: #115e78;
+    --handle: #c3b89f;
+    --handle-hover: #8a7f69;
+    --row-hover: #f6f1e6;
+    --line-hover: #bfb398;
+    --hover: #1f1b160d;
+    --popover-bg: #fbf8f1;
+    --shadow-popover: 0 6px 18px #4a3b1f33;
+    --shadow-panel: 0 1px 2px #4a3b1f14;
+    --shadow-menu: 0 6px 18px #4a3b1f26;
+    --code-bg: #fbf8f0;
+    --code-bg-alt: #f1ebdd;
+    --code-text: #1f1b16;
+    --code-text-closed: #3d362b;
+    --code-gutter-text: #a89d86;
+    --code-gutter-line: #e3dac6;
+    --code-active-line: #1f1b160a;
+    --code-guide: #1f1b1614;
+    --caret: #1f1b16;
+    --syn-fn: #2c4a8a;
+    --syn-num: #1f1b16;
+    --syn-num-hover: #1f1b1614;
+    --syn-num-hover-line: #1f1b1655;
+    --syn-op: #8a5a00;
+    --syn-const: #9b2c6b;
+    --syn-paren-1: #8a5a00;
+    --syn-paren-2: #1d6b3e;
+    --syn-paren-3: #9b2c6b;
+    --syn-paren-4: #2c4a8a;
+    --syn-paren-5: #a34a12;
+    --syn-paren-6: #5a3aa0;
+    --syn-match: #2c4a8a26;
+    --syn-match-line: #2c4a8a99;
+    --canvas-grid: #e3dac6;
+    --wave-from: #b8322a;
+    --wave-mid: #2c4a8a;
+    --wave-to: #115e78;
+    --frame-sel: rgba(31, 27, 22, 0.95);
+    --frame-sel-glow: rgba(31, 27, 22, 0.35);
+    --frame-ramp-from: 220 45% 62% 0.3;
+    --frame-ramp-to: 220 70% 30% 0.85;
+    --chroma-chord: 70% 40%;
+    --chroma-other: 25% 74%;
+    --chord-key-on: 65% 42%;
+    --chord-key-ring: 70% 32%;
+    --chord-key-off: 25% 86%;
+    --primary-foreground: #faf7ef;
+    --secondary-foreground: var(--text);
+    --sidebar-primary-foreground: #faf7ef;
+    --destructive: #b8322a;
+    --radius: 4px;
+}
+[data-theme="skeuo"] {
+    color-scheme: dark;
+    --bg: #1b1c1f;
+    --panel: #2a2c30;
+    --panel2: #34373c;
+    --line: #4a4e55;
+    --text: #ebe6da;
+    --dim: #a39d90;
+    --faint: #737066;
+    --vio: #e2a23a;
+    --vio-soft: #e2a23a33;
+    --pink: #ff7a52;
+    --sp-wave: #8ff07a;
+    --sp-spectrum: #ff9147;
+    --sp-phase: #b9a0ff;
+    --sp-shared: #5fd3ea;
+    --inset: #0c120f;
+    --accent-grad: linear-gradient(180deg, #f6cf7a, #d18a1f 55%, #a8660f);
+    --title-grad: linear-gradient(90deg, #f6cf7a, #e2a23a, #ff7a52);
+    --error: #ff6b6b;
+    --error-soft: #ff9a8a;
+    --error-note-bg: #3a1c1a;
+    --warn: #ffb347;
+    --ok: #8ff07a;
+    --ok-note-bg: #1b2e1a;
+    --ok-note-line: #3f7a3a;
+    --readout: #ffd27a;
+    --info: #5fd3ea;
+    --handle: #5a5e66;
+    --handle-hover: #8c9099;
+    --row-hover: #2f3236;
+    --line-hover: #5d626a;
+    --hover: #ffffff0f;
+    --popover-bg: #2e3034;
+    --shadow-popover: 0 10px 28px #000c;
+    --shadow-panel: inset 0 1px 0 #ffffff12, 0 2px 0 #0006, 0 6px 16px #0007;
+    --shadow-control: inset 0 1px 0 #ffffff1f, 0 1px 2px #000a;
+    --shadow-menu: 0 10px 28px #000c;
+    --code-bg: #0e1611;
+    --code-bg-alt: #121a15;
+    --code-text: #c8f5c0;
+    --code-text-closed: #a9d8a2;
+    --code-gutter-text: #3f5a45;
+    --code-gutter-line: #1d2a21;
+    --code-active-line: #8ff07a0d;
+    --code-guide: #8ff07a14;
+    --caret: #c8f5c0;
+    --syn-fn: #8fd8ff;
+    --syn-num: #eaffe4;
+    --syn-op: #ffcf6b;
+    --syn-const: #ff9fc2;
+    --syn-paren-1: #ffcf6b;
+    --syn-paren-2: #8ff07a;
+    --syn-paren-3: #ff9fc2;
+    --syn-paren-4: #8fd8ff;
+    --syn-paren-5: #ffa15c;
+    --syn-paren-6: #c6b0ff;
+    --syn-match: #e2a23a55;
+    --syn-match-line: #e2a23aaa;
+    --canvas-grid: #1d2a21;
+    --wave-from: #ffcf6b;
+    --wave-mid: #8ff07a;
+    --wave-to: #5fd3ea;
+    --frame-sel: rgba(234, 255, 228, 0.95);
+    --frame-sel-glow: rgba(143, 240, 122, 0.8);
+    --frame-ramp-from: 120 60% 35% 0.25;
+    --frame-ramp-to: 90 80% 65% 0.8;
+    --chord-key-off: 12% 24%;
+    --primary-foreground: #1b1c1f;
+    --secondary-foreground: var(--text);
+    --sidebar-primary-foreground: #1b1c1f;
+    --destructive: #e5484d;
+    --radius: 8px;
+}
+[data-theme="brutal"] {
+    color-scheme: light;
+    --bg: #ffde59;
+    --panel: #ffffff;
+    --panel2: #8ff5ff;
+    --line: #000000;
+    --text: #000000;
+    --dim: #2b2b2b;
+    --faint: #555555;
+    --vio: #2f5bff;
+    --vio-soft: #2f5bff33;
+    --pink: #ff3ea5;
+    --sp-wave: #00a651;
+    --sp-spectrum: #ff6a00;
+    --sp-phase: #8b3dff;
+    --sp-shared: #00a3d9;
+    --inset: #fff6d6;
+    --accent-grad: linear-gradient(135deg, #ff3ea5, #ff3ea5);
+    --title-grad: linear-gradient(90deg, #ff3ea5, #2f5bff, #00a3d9);
+    --error: #e00000;
+    --error-soft: #c40000;
+    --error-note-bg: #ffc2c2;
+    --warn: #c45a00;
+    --ok: #007a3d;
+    --ok-note-bg: #b8ffcf;
+    --ok-note-line: #000000;
+    --readout: #c4005e;
+    --info: #0066ff;
+    --handle: #555555;
+    --handle-hover: #000000;
+    --row-hover: #fff7cc;
+    --line-hover: #000000;
+    --hover: #0000000f;
+    --popover-bg: #ffffff;
+    --shadow-popover: 4px 4px 0 0 #000;
+    --line-width: 2px;
+    --shadow-panel: 4px 4px 0 0 #000;
+    --shadow-control: 2px 2px 0 0 #000;
+    --shadow-menu: 4px 4px 0 0 #000;
+    --code-bg: #ffffff;
+    --code-bg-alt: #f3f3f3;
+    --code-text: #000000;
+    --code-text-closed: #111111;
+    --code-gutter-text: #777777;
+    --code-gutter-line: #000000;
+    --code-active-line: #ffde5940;
+    --code-guide: #00000014;
+    --caret: #000000;
+    --syn-fn: #0047ff;
+    --syn-num: #000000;
+    --syn-num-hover: #ffde59;
+    --syn-num-hover-line: #000000;
+    --syn-op: #d40078;
+    --syn-const: #8b00ff;
+    --syn-paren-1: #d40078;
+    --syn-paren-2: #008a3e;
+    --syn-paren-3: #8b00ff;
+    --syn-paren-4: #0047ff;
+    --syn-paren-5: #e05a00;
+    --syn-paren-6: #0090b8;
+    --syn-match: #ffde59;
+    --syn-match-line: #000000;
+    --canvas-grid: #e6e6e6;
+    --wave-from: #ff3ea5;
+    --wave-mid: #2f5bff;
+    --wave-to: #00a3d9;
+    --frame-sel: rgba(0, 0, 0, 0.95);
+    --frame-sel-glow: rgba(255, 62, 165, 0.6);
+    --frame-ramp-from: 330 100% 62% 0.3;
+    --frame-ramp-to: 225 100% 50% 0.9;
+    --chroma-chord: 100% 45%;
+    --chroma-other: 60% 82%;
+    --chord-key-on: 100% 50%;
+    --chord-key-ring: 100% 30%;
+    --chord-key-off: 70% 86%;
+    --primary-foreground: #ffffff;
+    --secondary-foreground: var(--text);
+    --sidebar-primary-foreground: #ffffff;
+    --destructive: #ff2d2d;
+    --radius: 0px;
+}
 /* In the base layer so that utility classes (shadcn parts) can set margin/padding. */
 @layer base {
     * {
@@ -209,7 +451,7 @@ h1 .grad {
     color: var(--faint);
     background: color-mix(in srgb, var(--inset) 80%, transparent);
     padding: 1px 6px;
-    border-radius: 5px;
+    border-radius: calc(var(--radius) * 0.5);
     pointer-events: none;
     z-index: 6;
 }
@@ -223,8 +465,8 @@ h1 .grad {
     align-items: center;
     gap: 8px;
     background: var(--inset);
-    border: 1px solid var(--line);
-    border-radius: 9px;
+    border: var(--line-width) solid var(--line);
+    border-radius: calc(var(--radius) * 0.9);
     padding: 7px 10px;
     transition:
         border-color 0.13s,
@@ -350,8 +592,8 @@ h1 .grad {
 /* open: the full editor box */
 .fx-field.open .struct-editor {
     background: var(--code-bg);
-    border: 1px solid var(--line);
-    border-radius: 9px;
+    border: var(--line-width) solid var(--line);
+    border-radius: calc(var(--radius) * 0.9);
     overflow: auto;
     max-height: 360px;
 }
@@ -455,7 +697,7 @@ h1 .grad {
     color: var(--syn-num);
     pointer-events: auto;
     cursor: ns-resize;
-    border-radius: 3px;
+    border-radius: calc(var(--radius) * 0.3);
 }
 .struct-pre .tk-num:hover {
     background: var(--syn-num-hover);
@@ -493,7 +735,7 @@ h1 .grad {
 .struct-pre .mp {
     background: var(--syn-match);
     outline: 1px solid var(--syn-match-line);
-    border-radius: 3px;
+    border-radius: calc(var(--radius) * 0.3);
 }
 .struct-pre .ig {
     position: relative;
@@ -519,8 +761,8 @@ h1 .grad {
     position: fixed;
     z-index: 1000;
     background: var(--popover-bg);
-    border: 1px solid var(--line);
-    border-radius: 9px;
+    border: var(--line-width) solid var(--line);
+    border-radius: calc(var(--radius) * 0.9);
     box-shadow: var(--shadow-popover);
     padding: 4px;
     max-height: 260px;
@@ -533,7 +775,7 @@ h1 .grad {
     align-items: baseline;
     gap: 8px;
     padding: 6px 9px;
-    border-radius: 6px;
+    border-radius: calc(var(--radius) * 0.6);
     cursor: pointer;
     font-size: 12.5px;
 }
@@ -553,7 +795,7 @@ h1 .grad {
     letter-spacing: 0.08em;
     text-transform: uppercase;
     padding: 1px 6px;
-    border-radius: 99px;
+    border-radius: calc(var(--radius) * 9.9);
     flex: none;
 }
 .ac-kind.fn {
@@ -611,7 +853,7 @@ canvas {
     width: 100%;
     max-width: 100%;
     display: block;
-    border-radius: 8px;
+    border-radius: calc(var(--radius) * 0.8);
     background: var(--inset);
 }
 /* legend */
@@ -633,14 +875,15 @@ canvas {
 /* controls: one row — play / note / position | frames / export */
 .controls {
     --ctl-h: 36px;
+    box-shadow: var(--shadow-panel);
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
     gap: 18px;
     margin-top: 14px;
     background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 14px;
+    border: var(--line-width) solid var(--line);
+    border-radius: calc(var(--radius) * 1.4);
     padding: 14px;
 }
 .ctl select,
@@ -710,8 +953,8 @@ canvas {
 /* snippet dictionary */
 .snip-form {
     background: var(--inset);
-    border: 1px solid var(--line);
-    border-radius: 10px;
+    border: var(--line-width) solid var(--line);
+    border-radius: var(--radius);
     padding: 12px;
     margin-bottom: 16px;
     display: grid;
@@ -741,8 +984,8 @@ canvas {
     align-items: center;
     gap: 12px;
     background: var(--inset);
-    border: 1px solid var(--line);
-    border-radius: 9px;
+    border: var(--line-width) solid var(--line);
+    border-radius: calc(var(--radius) * 0.9);
     padding: 9px 12px;
 }
 .snip-row.editing {
@@ -770,7 +1013,7 @@ canvas {
 .snip-filter {
     margin-bottom: 12px;
     padding-bottom: 12px;
-    border-bottom: 1px solid var(--line);
+    border-bottom: var(--line-width) solid var(--line);
 }
 
 .snip-code {
@@ -779,7 +1022,7 @@ canvas {
     font-size: 12px;
     color: var(--code-text);
     background: var(--code-bg-alt);
-    border-radius: 6px;
+    border-radius: calc(var(--radius) * 0.6);
     padding: 5px 8px;
     overflow-x: auto;
     white-space: nowrap;
@@ -789,7 +1032,7 @@ canvas {
     border: 1px solid var(--ok-note-line);
     color: var(--ok);
     font-size: 12px;
-    border-radius: 8px;
+    border-radius: calc(var(--radius) * 0.8);
     padding: 9px 12px;
     margin-bottom: 12px;
 }
@@ -821,6 +1064,7 @@ canvas {
 }
 
 @theme inline {
+    --shadow-md: var(--shadow-menu);
     --font-sans: var(--body);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
@@ -871,5 +1115,35 @@ canvas {
     }
 	html {
 		@apply font-sans;
+    }
+}
+
+/* Line width and shadows come from the theme. The utilities below replace Tailwind's
+   fixed 1px; placed later in the same layer, they win over the generated rules. */
+@layer utilities {
+    .border {
+        border-width: var(--line-width);
+    }
+    .ring-1 {
+        --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0
+            calc(var(--line-width) + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    }
+}
+/* Panels and controls carry the theme's shadow through --tw-shadow, so a focus ring
+   (a utility) still composes with it. */
+@layer components {
+    [data-slot="card"],
+    [data-slot="dialog-content"],
+    [data-slot="alert-dialog-content"] {
+        --tw-shadow: var(--shadow-panel);
+        box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow),
+            var(--tw-ring-shadow), var(--tw-shadow);
+    }
+    [data-slot="button"]:not([data-variant="ghost"], [data-variant="link"]),
+    [data-slot="select-trigger"],
+    [data-slot="input"] {
+        --tw-shadow: var(--shadow-control);
+        box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow),
+            var(--tw-ring-shadow), var(--tw-shadow);
     }
 }
