@@ -46,3 +46,22 @@ export function luminance(hex: string): number {
 export function readableOn(hex: string): string {
   return luminance(hex) > 0.4 ? '#000000' : '#ffffff'
 }
+
+/** `#rrggbb` for an OKLCH colour, clipped into sRGB. `hue` in degrees. */
+export function oklchToHex(lightness: number, chroma: number, hue: number): string {
+  const a = chroma * Math.cos((hue * Math.PI) / 180)
+  const b = chroma * Math.sin((hue * Math.PI) / 180)
+  const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3
+  const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3
+  const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3
+  const lin = [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ]
+  const gamma = (x: number) => {
+    const c = Math.min(1, Math.max(0, x))
+    return 255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055)
+  }
+  return toHex(lin.map(gamma))
+}

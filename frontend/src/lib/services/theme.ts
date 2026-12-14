@@ -8,6 +8,8 @@ export {
   loadCustomThemes,
   loadTheme,
   nextCustomThemeId,
+  SPACE_CHROMA,
+  SPACE_LIGHTNESS,
   THEME_BASES,
   THEME_LINE_WIDTHS,
   THEME_NAME_MAX,

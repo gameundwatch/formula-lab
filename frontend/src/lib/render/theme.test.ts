@@ -73,6 +73,19 @@ describe('deriveThemeVars', () => {
     expect(deriveThemeVars({ ...ocean, onPrimary: 'auto' })['--primary-foreground']).toBe('#ffffff')
   })
 
+  it('keeps the space hues and takes only their tone from the theme', () => {
+    const vivid = deriveThemeVars({ ...ocean, spaceTone: { lightness: 0.84, chroma: 0.15 } })
+    const muted = deriveThemeVars({ ...ocean, spaceTone: { lightness: 0.42, chroma: 0.11 } })
+    expect(vivid['--sp-wave']).not.toBe(muted['--sp-wave'])
+    expect(vivid['--sp-l']).toBe('0.84')
+    expect(muted['--sp-c']).toBe('0.11')
+    // Wave stays green, Spectrum orange: the larger channel is the same either way.
+    const green = (hex: string) => parseInt(hex.slice(3, 5), 16) > parseInt(hex.slice(1, 3), 16)
+    expect(green(vivid['--sp-wave'])).toBe(true)
+    expect(green(muted['--sp-wave'])).toBe(true)
+    expect(green(muted['--sp-spectrum'])).toBe(false)
+  })
+
   it('draws every shadow in the shadow colour', () => {
     const hard = deriveThemeVars({ ...ocean, shadow: 'hard', shadowColor: '#ff3ea5' })
     expect(hard['--shadow-panel']).toBe('4px 4px 0 0 #ff3ea5')

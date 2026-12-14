@@ -15,10 +15,9 @@
     --vio: #7c5cff;
     --vio-soft: #7c5cff33;
     --pink: #ff5cd0;
-    --sp-wave: #5cf0a0;
-    --sp-spectrum: #ff8a4c;
-    --sp-phase: #c9a6ff;
-    --sp-shared: #4cc9f0;
+    /* Space colours: the hue is fixed (it names the space); a theme sets only their tone */
+    --sp-l: 0.84;
+    --sp-c: 0.15;
     --inset: #0b0a12; /* inset well / canvas bg */
     --accent-grad: linear-gradient(
         135deg,
@@ -149,10 +148,6 @@
     --vio: #2c4a8a;
     --vio-soft: #2c4a8a26;
     --pink: #b8322a;
-    --sp-wave: #115733;
-    --sp-spectrum: #803505;
-    --sp-phase: #52289a;
-    --sp-shared: #115e78;
     --inset: #ebe4d2;
     --accent-grad: linear-gradient(135deg, #2c4a8a, #3b5ea8);
     --title-grad: linear-gradient(90deg, #b8322a, #2c4a8a, #115e78);
@@ -214,6 +209,8 @@
     --sidebar-primary-foreground: #faf7ef;
     --destructive: #b8322a;
     --radius: 4px;
+    --sp-l: 0.42;
+    --sp-c: 0.11;
 }
 [data-theme="skeuo"] {
     --bg: #1b1c1f;
@@ -226,10 +223,6 @@
     --vio: #e2a23a;
     --vio-soft: #e2a23a33;
     --pink: #ff7a52;
-    --sp-wave: #8ff07a;
-    --sp-spectrum: #ff9147;
-    --sp-phase: #b9a0ff;
-    --sp-shared: #5fd3ea;
     --inset: #0c120f;
     --accent-grad: linear-gradient(180deg, #f6cf7a, #d18a1f 55%, #a8660f);
     --title-grad: linear-gradient(90deg, #f6cf7a, #e2a23a, #ff7a52);
@@ -286,6 +279,8 @@
     --sidebar-primary-foreground: #1b1c1f;
     --destructive: #e5484d;
     --radius: 8px;
+    --sp-l: 0.82;
+    --sp-c: 0.16;
 }
 [data-theme="brutal"] {
     --control: transparent;
@@ -300,10 +295,6 @@
     --vio: #2f5bff;
     --vio-soft: #2f5bff33;
     --pink: #ff3ea5;
-    --sp-wave: #00a651;
-    --sp-spectrum: #ff6a00;
-    --sp-phase: #8b3dff;
-    --sp-shared: #00a3d9;
     --inset: #fff6d6;
     --accent-grad: linear-gradient(135deg, #ff3ea5, #ff3ea5);
     --title-grad: linear-gradient(90deg, #ff3ea5, #2f5bff, #00a3d9);
@@ -367,6 +358,17 @@
     --sidebar-primary-foreground: #ffffff;
     --destructive: #ff2d2d;
     --radius: 0px;
+    --sp-l: 0.55;
+    --sp-c: 0.2;
+}
+/* Every theme element (the page, and each swatch in the theme select) works its
+   space colours out from its own tone. */
+:root,
+[data-theme] {
+    --sp-wave: oklch(var(--sp-l) var(--sp-c) 156.2);
+    --sp-spectrum: oklch(var(--sp-l) var(--sp-c) 46.8);
+    --sp-phase: oklch(var(--sp-l) var(--sp-c) 301.6);
+    --sp-shared: oklch(var(--sp-l) var(--sp-c) 222.5);
 }
 /* In the base layer so that utility classes (shadcn parts) can set margin/padding. */
 @layer base {

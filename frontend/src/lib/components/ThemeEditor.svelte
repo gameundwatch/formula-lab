@@ -8,9 +8,12 @@
   import { Input } from '$lib/components/ui/input'
   import * as Select from '$lib/components/ui/select'
   import { Slider } from '$lib/components/ui/slider'
-  import { applyTheme } from '$lib/render/theme'
+  import { oklchToHex } from '$lib/render/color'
+  import { applyTheme, SPACE_HUES } from '$lib/render/theme'
   import {
     exportTheme,
+    SPACE_CHROMA,
+    SPACE_LIGHTNESS,
     nextCustomThemeId,
     THEME_BASES,
     THEME_LINE_WIDTHS,
@@ -39,9 +42,6 @@
     { key: 'text', label: 'Text' },
     { key: 'primary', label: 'Primary' },
     { key: 'accent', label: 'Accent' },
-    { key: 'wave', label: 'Wave' },
-    { key: 'spectrum', label: 'Spectrum' },
-    { key: 'phase', label: 'Phase' },
   ]
   const ON_PRIMARY_LABELS: Record<ThemeOnPrimary, string> = {
     auto: 'Auto',
@@ -72,6 +72,7 @@
       ? structuredClone({
           name: editing.name,
           colors: { ...editing.colors },
+          spaceTone: { ...editing.spaceTone },
           radius: editing.radius,
           lineWidth: editing.lineWidth,
           shadow: editing.shadow,
@@ -128,6 +129,11 @@
   }
 
   const segClass = (on: boolean) => (on ? '' : 'text-(--dim)')
+
+  // The space colours this tone gives, shown next to the sliders.
+  const spacePreview = $derived(
+    Object.values(SPACE_HUES).map((h) => oklchToHex(draft.spaceTone.lightness, draft.spaceTone.chroma, h)),
+  )
 </script>
 
 <Card.Root
@@ -174,6 +180,41 @@
           onclick={() => (draft.onPrimary = o)}>{ON_PRIMARY_LABELS[o]}</Button
         >
       {/each}
+    </div>
+  </div>
+
+  <div class="theme-editor-colors">
+    <div class="theme-editor-row" title="Wave, Spectrum, Phase and shared keep their hues; this sets their tone">
+      <span class="theme-editor-label">Spaces</span>
+      <span class="swatch" aria-hidden="true" data-testid="theme-space-preview">
+        {#each spacePreview as c, i (i)}<span style="background:{c}"></span>{/each}
+      </span>
+    </div>
+    <div class="theme-editor-row">
+      <span class="theme-editor-label" id="theme-lightness-label">Lightness</span>
+      <Slider
+        type="single"
+        min={SPACE_LIGHTNESS.min}
+        max={SPACE_LIGHTNESS.max}
+        step={0.01}
+        bind:value={draft.spaceTone.lightness}
+        aria-labelledby="theme-lightness-label"
+        class="flex-1"
+      />
+      <span class="theme-editor-hex">{draft.spaceTone.lightness.toFixed(2)}</span>
+    </div>
+    <div class="theme-editor-row">
+      <span class="theme-editor-label" id="theme-chroma-label">Chroma</span>
+      <Slider
+        type="single"
+        min={SPACE_CHROMA.min}
+        max={SPACE_CHROMA.max}
+        step={0.01}
+        bind:value={draft.spaceTone.chroma}
+        aria-labelledby="theme-chroma-label"
+        class="flex-1"
+      />
+      <span class="theme-editor-hex">{draft.spaceTone.chroma.toFixed(2)}</span>
     </div>
   </div>
 

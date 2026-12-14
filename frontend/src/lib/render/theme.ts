@@ -1,15 +1,22 @@
 import { THEMES } from '$lib/services/theme'
 import type { CustomTheme, ThemeId, ThemeShadow, ThemeSpec } from '$lib/types'
-import { mix, readableOn, withAlpha } from './color'
+import { mix, oklchToHex, readableOn, withAlpha } from './color'
+
+/** The fixed hue of each space colour (OKLCH degrees); the same numbers are in app.css. */
+export const SPACE_HUES = { wave: 156.2, spectrum: 46.8, phase: 301.6, shared: 222.5 } as const
 
 /**
- * Every CSS variable a user theme sets on <html>, derived from its nine colours and
- * texture. A built-in theme's [data-theme] block in app.css sets the same names.
+ * Every CSS variable a user theme sets on <html>, derived from its six colours, the
+ * tone of the space colours and its texture. A built-in theme's [data-theme] block in app.css sets the same names.
  */
 export function deriveThemeVars(spec: ThemeSpec): Record<string, string> {
-  // Every colour comes from the nine picked ones: nothing switches on light or dark.
+  // Every colour comes from the picked ones: nothing switches on light or dark.
   const { colors: c } = spec
-  const shared = mix(c.wave, c.primary, 0.5)
+  const { lightness: sl, chroma: sc } = spec.spaceTone
+  const wave = oklchToHex(sl, sc, SPACE_HUES.wave)
+  const spectrum = oklchToHex(sl, sc, SPACE_HUES.spectrum)
+  const phase = oklchToHex(sl, sc, SPACE_HUES.phase)
+  const shared = oklchToHex(sl, sc, SPACE_HUES.shared)
   // The well sits as far past the background as the panel sits before it.
   const inset = mix(c.panel, c.background, 1.5)
   const panel2 = mix(c.panel, c.text, 0.06)
@@ -18,7 +25,7 @@ export function deriveThemeVars(spec: ThemeSpec): Record<string, string> {
   const warn = mix('#e8a33c', c.text, 0.25)
   const fn = mix(shared, c.text, 0.3)
   const op = mix(c.accent, c.text, 0.2)
-  const konst = mix(c.phase, c.text, 0.2)
+  const konst = mix(phase, c.text, 0.2)
   const shadow = shadows(spec.shadow, spec.shadowColor)
   const onPrimary =
     spec.onPrimary === 'white'
@@ -37,9 +44,11 @@ export function deriveThemeVars(spec: ThemeSpec): Record<string, string> {
     '--vio': c.primary,
     '--vio-soft': withAlpha(c.primary, 0.2),
     '--pink': c.accent,
-    '--sp-wave': c.wave,
-    '--sp-spectrum': c.spectrum,
-    '--sp-phase': c.phase,
+    '--sp-l': String(sl),
+    '--sp-c': String(sc),
+    '--sp-wave': wave,
+    '--sp-spectrum': spectrum,
+    '--sp-phase': phase,
     '--sp-shared': shared,
     '--inset': inset,
     '--accent-grad': `linear-gradient(135deg, ${c.primary}, ${mix(c.primary, c.accent, 0.35)})`,
@@ -48,9 +57,9 @@ export function deriveThemeVars(spec: ThemeSpec): Record<string, string> {
     '--error-soft': mix(error, c.text, 0.25),
     '--error-note-bg': mix(error, c.background, 0.85),
     '--warn': warn,
-    '--ok': c.wave,
-    '--ok-note-bg': mix(c.wave, c.background, 0.85),
-    '--ok-note-line': mix(c.wave, c.background, 0.5),
+    '--ok': wave,
+    '--ok-note-bg': mix(wave, c.background, 0.85),
+    '--ok-note-line': mix(wave, c.background, 0.5),
     '--readout': mix(c.accent, c.text, 0.4),
     '--info': shared,
     '--handle': mix(c.line, c.text, 0.25),
@@ -79,15 +88,15 @@ export function deriveThemeVars(spec: ThemeSpec): Record<string, string> {
     '--syn-num-hover-line': withAlpha(c.text, 0.33),
     '--syn-op': op,
     '--syn-const': konst,
-    '--syn-var': c.wave,
+    '--syn-var': wave,
     '--syn-snip': warn,
     '--syn-err': error,
     '--syn-paren-1': op,
-    '--syn-paren-2': c.wave,
+    '--syn-paren-2': wave,
     '--syn-paren-3': konst,
     '--syn-paren-4': fn,
-    '--syn-paren-5': c.spectrum,
-    '--syn-paren-6': c.phase,
+    '--syn-paren-5': spectrum,
+    '--syn-paren-6': phase,
     '--syn-match': withAlpha(c.primary, 0.33),
     '--syn-match-line': withAlpha(c.primary, 0.67),
     '--canvas-grid': mix(c.line, inset, 0.5),
@@ -161,10 +170,8 @@ const SET_KEYS = Object.keys(
       text: '#000000',
       primary: '#000000',
       accent: '#000000',
-      wave: '#000000',
-      spectrum: '#000000',
-      phase: '#000000',
     },
+    spaceTone: { lightness: 0.5, chroma: 0.1 },
     radius: 0,
     lineWidth: 1,
     shadow: 'none',

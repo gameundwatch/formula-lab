@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mix, readableOn, withAlpha } from './color'
+import { mix, oklchToHex, readableOn, withAlpha } from './color'
 
 describe('color', () => {
   it('mixes in sRGB', () => {
@@ -15,5 +15,12 @@ describe('color', () => {
   it('picks black or white text', () => {
     expect(readableOn('#ffde59')).toBe('#000000')
     expect(readableOn('#2c4a8a')).toBe('#ffffff')
+  })
+
+  it('converts OKLCH to sRGB hex', () => {
+    expect(oklchToHex(1, 0, 0)).toBe('#ffffff')
+    expect(oklchToHex(0, 0, 0)).toBe('#000000')
+    // the default theme's Wave colour, as measured from its old hex value
+    expect(oklchToHex(0.856, 0.17, 156.2)).toBe('#5cf0a0')
   })
 })
