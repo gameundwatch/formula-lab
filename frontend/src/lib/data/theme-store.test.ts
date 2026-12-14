@@ -1,5 +1,21 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { loadTheme, saveTheme, THEME_STORE_KEY, THEMES } from './theme-store'
+import type { CustomTheme } from '$lib/types'
+import {
+  CUSTOM_THEMES_KEY,
+  importTheme,
+  loadCustomThemes,
+  loadTheme,
+  nextCustomThemeId,
+  parseThemeSpec,
+  saveCustomThemes,
+  saveTheme,
+  THEME_BASES,
+  THEME_STORE_KEY,
+  THEMES,
+  themeToJson,
+} from './theme-store'
+
+const ocean: CustomTheme = { id: 'custom:1', name: 'Ocean', ...THEME_BASES.default }
 
 describe('theme store', () => {
   beforeEach(() => localStorage.clear())
@@ -8,10 +24,12 @@ describe('theme store', () => {
     expect(loadTheme()).toBe('default')
   })
 
-  it('round-trips a saved theme', () => {
+  it('round-trips a saved built-in or user theme id', () => {
     saveTheme('brutal')
     expect(localStorage.getItem(THEME_STORE_KEY)).toBe('brutal')
     expect(loadTheme()).toBe('brutal')
+    saveTheme('custom:3')
+    expect(loadTheme()).toBe('custom:3')
   })
 
   it('ignores an unknown id', () => {
@@ -21,5 +39,53 @@ describe('theme store', () => {
 
   it('offers at least one light theme', () => {
     expect(THEMES.some((t) => t.scheme === 'light')).toBe(true)
+  })
+
+  it('round-trips user themes and drops broken entries', () => {
+    saveCustomThemes([ocean])
+    expect(loadCustomThemes()).toEqual([ocean])
+    localStorage.setItem(
+      CUSTOM_THEMES_KEY,
+      JSON.stringify([
+        ocean,
+        { ...ocean, id: 'custom:2', colors: { ...ocean.colors, text: 'red' } },
+      ]),
+    )
+    expect(loadCustomThemes()).toEqual([ocean])
+  })
+
+  it('hands out the next free id', () => {
+    expect(nextCustomThemeId([])).toBe('custom:1')
+    expect(nextCustomThemeId([ocean, { ...ocean, id: 'custom:7' }])).toBe('custom:8')
+  })
+})
+
+describe('theme files', () => {
+  it('exports without the id and imports as a new user theme', () => {
+    const json = themeToJson(ocean)
+    const o = JSON.parse(json)
+    expect(o.format).toBe('formula-lab.theme')
+    expect(o.version).toBe(1)
+    expect(o.theme.id).toBeUndefined()
+    const res = importTheme(json, [ocean])
+    expect(res).toEqual({ ok: true, theme: { ...ocean, id: 'custom:2' } })
+  })
+
+  it('refuses what is not a valid theme file', () => {
+    expect(importTheme('nope', []).ok).toBe(false)
+    expect(importTheme(JSON.stringify({ format: 'formula-lab.snippets' }), []).ok).toBe(false)
+    const bad = JSON.parse(themeToJson(ocean))
+    bad.theme.lineWidth = 5
+    expect(importTheme(JSON.stringify(bad), [])).toEqual({
+      ok: false,
+      msg: 'The theme has a missing or invalid value',
+    })
+  })
+
+  it('needs a name and in-range texture', () => {
+    expect(parseThemeSpec({ ...ocean, name: '  ' })).toBeNull()
+    expect(parseThemeSpec({ ...ocean, radius: 99 })).toBeNull()
+    expect(parseThemeSpec({ ...ocean, shadow: 'glow' })).toBeNull()
+    expect(parseThemeSpec({ ...ocean, name: ' Ocean ' })?.name).toBe('Ocean')
   })
 })

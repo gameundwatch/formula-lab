@@ -1,9 +1,25 @@
-import type { ThemeId } from '$lib/types'
+import type {
+  BuiltinThemeId,
+  CustomTheme,
+  ThemeColors,
+  ThemeId,
+  ThemeShadow,
+  ThemeSpec,
+} from '$lib/types'
 
 export const THEME_STORE_KEY = 'formulaLab.theme.v1'
+// Bumping this to .v2 would strand every theme a user made.
+export const CUSTOM_THEMES_KEY = 'formulaLab.customThemes.v1'
+
+export const THEME_FILE_FORMAT = 'formula-lab.theme'
+export const THEME_FILE_VERSION = 1
+export const THEME_NAME_MAX = 40
+export const THEME_RADIUS_MAX = 24
+export const THEME_LINE_WIDTHS = [1, 2, 3] as const
+export const THEME_SHADOWS: readonly ThemeShadow[] = ['none', 'soft', 'raised', 'hard']
 
 export interface Theme {
-  id: ThemeId
+  id: BuiltinThemeId
   label: string
   /** A dark theme puts `.dark` on <html>; the browser's own preference is never read. */
   scheme: 'light' | 'dark'
@@ -16,16 +32,144 @@ export const THEMES: readonly Theme[] = [
   { id: 'brutal', label: 'Brutal', scheme: 'light' },
 ]
 
-export const DEFAULT_THEME: ThemeId = 'default'
+export const DEFAULT_THEME: BuiltinThemeId = 'default'
 
-export function isThemeId(v: unknown): v is ThemeId {
+/**
+ * The built-in themes as a starting point for a new one ("Base"). The values are
+ * the same as the [data-theme] blocks in app.css.
+ */
+export const THEME_BASES: Record<BuiltinThemeId, Omit<ThemeSpec, 'name'>> = {
+  default: {
+    scheme: 'dark',
+    colors: {
+      background: '#0f0e16',
+      panel: '#181624',
+      line: '#2a2740',
+      text: '#ece9f4',
+      primary: '#7c5cff',
+      accent: '#ff5cd0',
+      wave: '#5cf0a0',
+      spectrum: '#ff8a4c',
+      phase: '#c9a6ff',
+    },
+    radius: 10,
+    lineWidth: 1,
+    shadow: 'none',
+  },
+  manuscript: {
+    scheme: 'light',
+    colors: {
+      background: '#f3eee2',
+      panel: '#faf7ef',
+      line: '#d5cbb5',
+      text: '#1f1b16',
+      primary: '#2c4a8a',
+      accent: '#b8322a',
+      wave: '#115733',
+      spectrum: '#803505',
+      phase: '#52289a',
+    },
+    radius: 4,
+    lineWidth: 1,
+    shadow: 'soft',
+  },
+  skeuo: {
+    scheme: 'dark',
+    colors: {
+      background: '#1b1c1f',
+      panel: '#2a2c30',
+      line: '#4a4e55',
+      text: '#ebe6da',
+      primary: '#e2a23a',
+      accent: '#ff7a52',
+      wave: '#8ff07a',
+      spectrum: '#ff9147',
+      phase: '#b9a0ff',
+    },
+    radius: 8,
+    lineWidth: 1,
+    shadow: 'raised',
+  },
+  brutal: {
+    scheme: 'light',
+    colors: {
+      background: '#ffde59',
+      panel: '#ffffff',
+      line: '#000000',
+      text: '#000000',
+      primary: '#2f5bff',
+      accent: '#ff3ea5',
+      wave: '#00a651',
+      spectrum: '#ff6a00',
+      phase: '#8b3dff',
+    },
+    radius: 0,
+    lineWidth: 2,
+    shadow: 'hard',
+  },
+}
+
+const COLOR_KEYS: (keyof ThemeColors)[] = [
+  'background',
+  'panel',
+  'line',
+  'text',
+  'primary',
+  'accent',
+  'wave',
+  'spectrum',
+  'phase',
+]
+const HEX_RE = /^#[0-9a-f]{6}$/i
+
+export function isBuiltinThemeId(v: unknown): v is BuiltinThemeId {
   return THEMES.some((t) => t.id === v)
+}
+
+export function isCustomThemeId(v: unknown): v is `custom:${string}` {
+  return typeof v === 'string' && /^custom:\d+$/.test(v)
+}
+
+/** Returns the spec when every field is present and in range, null otherwise. */
+export function parseThemeSpec(o: unknown): ThemeSpec | null {
+  if (!o || typeof o !== 'object') return null
+  const r = o as Record<string, unknown>
+  const name = typeof r.name === 'string' ? r.name.trim().slice(0, THEME_NAME_MAX) : ''
+  if (!name) return null
+  if (r.scheme !== 'light' && r.scheme !== 'dark') return null
+  const c = r.colors as Record<string, unknown> | undefined
+  if (!c || typeof c !== 'object') return null
+  const colors = {} as ThemeColors
+  for (const k of COLOR_KEYS) {
+    const v = c[k]
+    if (typeof v !== 'string' || !HEX_RE.test(v)) return null
+    colors[k] = v.toLowerCase()
+  }
+  const radius = r.radius
+  if (typeof radius !== 'number' || !Number.isFinite(radius)) return null
+  if (radius < 0 || radius > THEME_RADIUS_MAX) return null
+  if (!THEME_LINE_WIDTHS.includes(r.lineWidth as 1 | 2 | 3)) return null
+  if (!THEME_SHADOWS.includes(r.shadow as ThemeShadow)) return null
+  return {
+    name,
+    scheme: r.scheme,
+    colors,
+    radius: Math.round(radius),
+    lineWidth: r.lineWidth as number,
+    shadow: r.shadow as ThemeShadow,
+  }
+}
+
+/** The next free `custom:<n>`; ids are never reused while the theme exists. */
+export function nextCustomThemeId(existing: CustomTheme[]): `custom:${string}` {
+  const used = existing.map((t) => Number(t.id.slice('custom:'.length)))
+  return `custom:${used.length ? Math.max(...used) + 1 : 1}`
 }
 
 export function loadTheme(): ThemeId {
   try {
     const raw = localStorage.getItem(THEME_STORE_KEY)
-    if (isThemeId(raw)) return raw
+    if (isBuiltinThemeId(raw) || isCustomThemeId(raw)) return raw
   } catch {
     /* storage unavailable */
   }
@@ -38,4 +182,62 @@ export function saveTheme(id: ThemeId): void {
   } catch {
     /* storage unavailable: session-only */
   }
+}
+
+export function loadCustomThemes(): CustomTheme[] {
+  try {
+    const raw = localStorage.getItem(CUSTOM_THEMES_KEY)
+    if (!raw) return []
+    const arr = JSON.parse(raw) as unknown
+    if (!Array.isArray(arr)) return []
+    const out: CustomTheme[] = []
+    for (const o of arr) {
+      const id = (o as { id?: unknown })?.id
+      const spec = parseThemeSpec(o)
+      if (spec && isCustomThemeId(id) && !out.some((t) => t.id === id)) out.push({ id, ...spec })
+    }
+    return out
+  } catch {
+    return []
+  }
+}
+
+export function saveCustomThemes(themes: CustomTheme[]): void {
+  try {
+    localStorage.setItem(CUSTOM_THEMES_KEY, JSON.stringify(themes))
+  } catch {
+    /* storage unavailable: session-only */
+  }
+}
+
+export function themeToJson(spec: ThemeSpec): string {
+  const { name, scheme, colors, radius, lineWidth, shadow } = spec
+  return JSON.stringify(
+    {
+      format: THEME_FILE_FORMAT,
+      version: THEME_FILE_VERSION,
+      theme: { name, scheme, colors, radius, lineWidth, shadow },
+    },
+    null,
+    2,
+  )
+}
+
+export type ThemeImportResult = { ok: true; theme: CustomTheme } | { ok: false; msg: string }
+
+/** Reads a theme file and returns it as a new user theme with a fresh id. */
+export function importTheme(text: string, existing: CustomTheme[]): ThemeImportResult {
+  let o: unknown
+  try {
+    o = JSON.parse(text)
+  } catch {
+    return { ok: false, msg: 'Could not parse the file as JSON' }
+  }
+  const r = o as Record<string, unknown>
+  if (!r || r.format !== THEME_FILE_FORMAT) return { ok: false, msg: 'Not a theme file' }
+  if (r.version !== THEME_FILE_VERSION)
+    return { ok: false, msg: `Unsupported version: ${String(r.version)}` }
+  const spec = parseThemeSpec(r.theme)
+  if (!spec) return { ok: false, msg: 'The theme has a missing or invalid value' }
+  return { ok: true, theme: { id: nextCustomThemeId(existing), ...spec } }
 }

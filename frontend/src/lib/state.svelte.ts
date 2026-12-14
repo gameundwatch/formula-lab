@@ -1,12 +1,20 @@
 import { saveWorkingState } from '$lib/data/preset'
 import { saveSnippets } from '$lib/data/snippet-store'
-import { saveTheme } from '$lib/data/theme-store'
+import { saveCustomThemes, saveTheme } from '$lib/data/theme-store'
 import { generate } from '$lib/logic/dsp/generate'
 import { unformatFormula } from '$lib/logic/format'
 import { getFormulaSpace, varsFor } from '$lib/logic/formula/language'
 import { loadInitialState } from '$lib/services/preset'
-import { loadTheme } from '$lib/services/theme'
-import type { EditTarget, FormulaSpace, Snippet, Stage, ThemeId, Wavetable } from '$lib/types'
+import { isCustomThemeId, loadCustomThemes, loadTheme } from '$lib/services/theme'
+import type {
+  CustomTheme,
+  EditTarget,
+  FormulaSpace,
+  Snippet,
+  Stage,
+  ThemeId,
+  Wavetable,
+} from '$lib/types'
 
 const SPACE_CYCLE: FormulaSpace[] = ['wave', 'spectrum', 'phase']
 
@@ -32,7 +40,12 @@ class AppState {
   showSnippets = $state(false)
   snippetDraft = $state('')
   // read before mount so the first paint already uses it
-  theme = $state<ThemeId>(loadTheme())
+  customThemes = $state<CustomTheme[]>(loadCustomThemes())
+  theme = $state<ThemeId>(resolveTheme(loadTheme(), this.customThemes))
+  /** Bumped whenever <html> gets new theme colours, so the canvas views redraw. */
+  themeVersion = $state(0)
+  /** The theme panel: a new theme, or the user theme being edited. */
+  themeEditor = $state<{ mode: 'new' } | { mode: 'edit'; id: CustomTheme['id'] } | null>(null)
 
   private result = $derived.by(() => {
     const base = this.base
@@ -138,6 +151,10 @@ class AppState {
     saveTheme(this.theme)
   }
 
+  persistCustomThemes(): void {
+    saveCustomThemes(this.customThemes)
+  }
+
   init(): void {
     const initial = loadInitialState()
     this.snippets = initial.snippets
@@ -148,6 +165,12 @@ class AppState {
     if (restored.name) this.presetName = restored.name
     if (initial.fromShareLink) this.persist()
   }
+}
+
+/** A saved user theme that no longer exists falls back to the default. */
+function resolveTheme(id: ThemeId, customs: CustomTheme[]): ThemeId {
+  if (isCustomThemeId(id) && !customs.some((t) => t.id === id)) return 'default'
+  return id
 }
 
 export const app = new AppState()

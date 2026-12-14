@@ -1,7 +1,41 @@
 export type FormulaSpace = 'wave' | 'spectrum' | 'phase'
 
-/** Saved in localStorage; the CSS for each id lives in app.css as [data-theme="<id>"]. */
-export type ThemeId = 'default' | 'manuscript' | 'skeuo' | 'brutal'
+/** The CSS for each built-in theme lives in app.css as [data-theme="<id>"]. */
+export type BuiltinThemeId = 'default' | 'manuscript' | 'skeuo' | 'brutal'
+
+/** Saved in localStorage: a built-in id, or `custom:<n>` for a theme the user made. */
+export type ThemeId = BuiltinThemeId | `custom:${string}`
+
+/** The nine colours a user picks; every other colour of the theme is derived from them. */
+export interface ThemeColors {
+  background: string
+  panel: string
+  line: string
+  text: string
+  primary: string
+  accent: string
+  wave: string
+  spectrum: string
+  phase: string
+}
+
+export type ThemeShadow = 'none' | 'soft' | 'raised' | 'hard'
+
+/** What a user-made theme holds, and what a theme file carries. */
+export interface ThemeSpec {
+  name: string
+  scheme: 'light' | 'dark'
+  colors: ThemeColors
+  /** px */
+  radius: number
+  /** px: 1, 2 or 3 */
+  lineWidth: number
+  shadow: ThemeShadow
+}
+
+export interface CustomTheme extends ThemeSpec {
+  id: `custom:${string}`
+}
 
 export interface Stage {
   type: FormulaSpace
