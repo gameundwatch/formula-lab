@@ -48,6 +48,8 @@ export function drawWave(c: HTMLCanvasElement, buf: Float32Array | undefined): s
   const H = logicalH(c)
   g.clearRect(0, 0, W, H)
   g.strokeStyle = themeVar(c, '--canvas-grid')
+  // The context keeps the waveform's width from the last draw; the grid is always 1px.
+  g.lineWidth = 1
   g.beginPath()
   g.moveTo(0, H / 2)
   g.lineTo(W, H / 2)
