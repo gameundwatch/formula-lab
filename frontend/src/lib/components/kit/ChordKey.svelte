@@ -33,7 +33,7 @@
   title={name}
   {style}
   class={cn(
-    'h-[2.2em] w-[2.8em] min-w-0 cursor-pointer rounded-sm border-none p-0 font-(family-name:--mono) text-(length:--text-caption) font-semibold transition-[transform,box-shadow,background] duration-150',
+    'h-[2.2em] w-[2.8em] min-w-0 cursor-pointer rounded-sm border-none p-0 font-(family-name:--mono) text-(length:--text-caption) font-semibold transition-[transform,box-shadow,background] duration-150 hover:-translate-y-px',
     className,
   )}>{name}</Toggle
 >
