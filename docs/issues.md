@@ -102,7 +102,12 @@
 
 ### ISSUE-005 — CDN(フォント/アイコン)のセルフホスト
 - Google Fonts / Font Awesome を CDN 取得。オフライン/プライバシー/可用性の観点でセルフホスト検討余地。
-- **status**: deferred
+- **解決(v0.8.0)**: アイコンは段6で Font Awesome をやめて lucide(バンドル)にした。フォントは
+  `@fontsource-variable` の3書体(Unbounded・Space Grotesk・JetBrains Mono)をアプリと一緒に配り、
+  Google Fonts の CDN をやめた。「処理が重くない方」を測って決めた: 通信量はほぼ同じ(CDN 114KB /
+  セルフホスト 111KB)、150ms の遅延をかけた読み込み完了は CDN 855ms / セルフホスト 828ms(中央値)、
+  最初の描画は同じ。外部への接続(googleapis・gstatic)がなくなる。使っていなかった Geist も外した。
+- **status**: done(v0.8.0)
 
 ### ISSUE-006 — import バリデーションの Zod 化
 - 現状は手書きバリデータで十分。import/信頼境界が増えたら Zod 導入を検討。
