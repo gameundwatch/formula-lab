@@ -7,7 +7,7 @@
 | WHAT | Serum 2 の Formula 入力を拡張する数式ウェーブテーブル・エディタ |
 | WHY | Serum 内蔵 Formula 欄の入力体験(文字数上限・ハイライト/補完/可視化/試聴/段積みなし)を補う |
 | WHO | Serum 2 ユーザー(倍音・加算合成・FFT・位相に抵抗のない層)。ロールは単一 |
-| WHEN | v0.6.0 リリース済み → v0.7.0(Preview & Export)実装済み(PR #14)|
+| WHEN | v0.7.0 リリース済み → v0.8.0(Style update)実装済み(PR #25〜#36)|
 | WHERE | ブラウザ(CSR/SPA・静的ホスティング)。backend なし |
 | HOW | Svelte 5 + Vite + TypeScript。式 → 自作パーサ/DSP → Serum 形式(clm 付き `.wav` / `.png`)で書き出す |
 
@@ -87,7 +87,7 @@ frontend/src/
 | 版 | 変わる場所 | 出典 |
 |---|---|---|
 | v0.7.0 | ✅ `App.svelte` の Preview / Export を1行に統合しヘッダー直下へ、Refresh 撤去、E2E 1本 | `docs/milestones/v0.7.0.md` |
-| v0.8.0 | `components/` を shadcn-svelte で再構成、フォント/アイコンのセルフホスト、UI 文言を `RULES.md` に揃える | `docs/milestones/v0.8.0.md` |
+| v0.8.0 | ✅ `components/` を shadcn-svelte と kit で再構成、組み込みの4テーマとユーザー定義のテーマ(配色の経路は1つ)、フォント/アイコンのセルフホスト、UI 文言を `RULES.md` に揃える、ポインタ/キーボードの並べ替えとビジュアル回帰の E2E | `docs/milestones/v0.8.0.md` |
 | v0.9.0 | `logic/dsp/generate.ts` / `logic/formula/` / `constants.ts`(Serum parity) | `docs/milestones/v0.9.0.md` |
 
 ## Confirmed Decisions
@@ -118,7 +118,7 @@ frontend/src/
 | v0.5.0 / v0.5.1 | UI の英語化 / Playwright 基盤 | ✅ |
 | v0.6.0 | スニペットの分類を enum からタグへ | ✅ |
 | v0.7.0 | Preview & Export update | ✅ 実装済み(PR #14)。レイアウトは後続で詰める |
-| v0.8.0 | Style update | 計画済 |
+| v0.8.0 | Style update | ✅ 実装済み(PR #25〜#36) |
 | v0.9.0 | Serum parity | 計画済(項目ごとに議論) |
 | — | 説明書 + Reference ドック / README 英語化 ほか | `docs/milestones/unassigned.md` |
 
@@ -135,7 +135,7 @@ frontend/src/
 | U-7 | モードの判定 | v0.9.0 §4。p/q の優先、大文字、`min` → `in` の誤検出 |
 | U-8 | q の範囲 | v0.9.0 §5。1..512 か 1..1024 か。実機確認が前提 |
 | U-9 | CSP の `unsafe-eval` | ISSUE-003(deferred) |
-| U-10 | CDN のセルフホスト | ISSUE-005(deferred、v0.8.0 で扱う) |
+| U-10 | CDN のセルフホスト | ✅ ISSUE-005 は v0.8.0 で done(PR #34) |
 | U-11 | import 検証の Zod 化 | ISSUE-006(deferred) |
 | U-12 | レスポンシブ / モバイル | ISSUE-007(deferred) |
 | U-13 | 補完がスニペットを変数空間で絞らない | ISSUE-009(deferred) |
