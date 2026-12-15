@@ -10,6 +10,8 @@ import type {
   CustomTheme,
   EditTarget,
   FormulaSpace,
+  OutputMode,
+  SignalOutputs,
   Snippet,
   Stage,
   ThemeId,
@@ -26,6 +28,8 @@ class AppState {
   base = $state(DEFAULT_BASE)
   chain = $state<Stage[]>([])
   presetName = $state('')
+  /** The Base's and the final Out's output modes (v0.9.0 §6); absent = default */
+  output = $state<SignalOutputs>({})
   // runtime
   seed = $state(0xc0ffee)
   // ui-local
@@ -52,7 +56,11 @@ class AppState {
     if (!base?.trim()) return { wt: null as Wavetable | null, err: 'Enter a Base formula' }
     try {
       return {
-        wt: generate(base, this.chain, { seed: this.seed, frameCount: this.frameCount }),
+        wt: generate(base, this.chain, {
+          seed: this.seed,
+          frameCount: this.frameCount,
+          output: this.output,
+        }),
         err: '',
       }
     } catch (e) {
@@ -142,6 +150,18 @@ class AppState {
     this.persist()
   }
 
+  setStageOutput(i: number, mode: OutputMode): void {
+    if (this.chain[i]) {
+      this.chain[i].output = mode
+      this.persist()
+    }
+  }
+
+  setOutput(which: keyof SignalOutputs, mode: OutputMode): void {
+    this.output = { ...this.output, [which]: mode }
+    this.persist()
+  }
+
   toggleMute(i: number): void {
     if (this.chain[i]) {
       this.chain[i].isMuted = !this.chain[i].isMuted
@@ -150,7 +170,7 @@ class AppState {
   }
 
   persist(): void {
-    saveWorkingState(this.canonicalBase, this.chain)
+    saveWorkingState(this.canonicalBase, this.chain, this.output)
   }
 
   persistSnippets(): void {
@@ -172,6 +192,7 @@ class AppState {
     if (!restored) return
     this.base = restored.base
     this.chain = restored.chain
+    this.output = restored.output ?? {}
     if (restored.name) this.presetName = restored.name
     if (initial.fromShareLink) this.persist()
   }

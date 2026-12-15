@@ -75,3 +75,35 @@ describe('share-link (hash round-trip)', () => {
     expect(parsePresetFromHash('#foo=1')).toBeNull()
   })
 })
+
+describe('output modes in a preset (v0.9.0 §6)', () => {
+  it('round-trips the stages’, Base’s and Out’s modes', () => {
+    const preset = buildPreset(
+      'n',
+      'q==1',
+      [{ type: 'wave', src: 'in', isMuted: false, output: 'clamp' }],
+      { base: 'raw', out: 'clamp' },
+    )
+    const back = parsePreset(presetToJson(preset))
+    expect(back?.chain[0].output).toBe('clamp')
+    expect(back?.output).toEqual({ base: 'raw', out: 'clamp' })
+  })
+
+  it('reads a preset without modes as the defaults (no field)', () => {
+    const back = parsePreset(JSON.stringify({ base: 'q==1', chain: [{ type: 'wave', src: 'in' }] }))
+    expect(back?.chain[0].output).toBeUndefined()
+    expect(back?.output).toBeUndefined()
+  })
+
+  it('drops an unknown mode', () => {
+    const back = parsePreset(
+      JSON.stringify({
+        base: 'q==1',
+        chain: [{ type: 'wave', src: 'in', output: 'loud' }],
+        output: { out: 'x' },
+      }),
+    )
+    expect(back?.chain[0].output).toBeUndefined()
+    expect(back?.output).toBeUndefined()
+  })
+})
