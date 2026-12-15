@@ -24,6 +24,17 @@ const SPACE_LABEL: Record<FormulaSpace, string> = {
   phase: 'Phase',
 }
 
+/**
+ * The frame variables, as Serum 2 fills them (v0.9.0 §1): z runs 0..1 and y runs -1..1
+ * across the frames. Serum builds 256 frames and divides by 255 in Wave and Phase mode and
+ * by 256 in Spectrum mode; here 256 is the table's frame count F, so F = 256 matches Serum.
+ */
+export function frameVars(space: FormulaSpace, f: number, F: number): { y: number; z: number } {
+  if (space === 'spectrum') return { z: f / F, y: (2 * f) / F - 1 }
+  const z = F > 1 ? f / (F - 1) : 0
+  return { z, y: 2 * z - 1 }
+}
+
 export function generate(src: string, chain: Stage[], opts: GenerateOptions): Wavetable {
   const { seed, frameCount } = opts
   let fn: CompiledFn
@@ -52,8 +63,7 @@ export function generate(src: string, chain: Stage[], opts: GenerateOptions): Wa
   const specs: Float32Array[] = []
   const phs: (Float32Array | null)[] = []
   for (let f = 0; f < F; f++) {
-    const y = F > 1 ? f / (F - 1) : 0
-    const z = y * 2 - 1
+    const { y, z } = frameVars(baseSpace, f, F)
     R.frame = f
     let buf = new Float32Array(N)
     const mag = new Float32Array(BINS + 1)
@@ -91,6 +101,8 @@ export function generate(src: string, chain: Stage[], opts: GenerateOptions): Wa
         rand: (s: number) => R.rand(s + 512 * (st.si + 1)),
         rrnd: (s: number) => R.rrnd(s + 512 * (st.si + 1)),
       }
+      // each stage gets the frame variables of its own space
+      const { y: sy, z: sz } = frameVars(st.type, f, F)
       if (st.type === 'spectrum') {
         // in = the bin's existing magnitude; the output replaces it, phase is
         // preserved, and a negative output flips the bin 180°.
@@ -101,7 +113,7 @@ export function generate(src: string, chain: Stage[], opts: GenerateOptions): Wa
           R.idx = q
           const M = Math.hypot(re[q], im[q])
           const inVal = (2 * M) / N // display-scale magnitude
-          let v = st.fn(0, 0, y, z, q, RS, VF, inVal)
+          let v = st.fn(0, 0, sy, sz, q, RS, VF, inVal)
           if (!Number.isFinite(v)) v = 0
           if (M > 1e-12) {
             const k = (v * N) / 2 / M // rescale, keep phase
@@ -125,7 +137,7 @@ export function generate(src: string, chain: Stage[], opts: GenerateOptions): Wa
           const w = n / N
           const x = -1 + 2 * w
           R.idx = n
-          let v = st.fn(x, w, y, z, 0, RS, VF, buf[n])
+          let v = st.fn(x, w, sy, sz, 0, RS, VF, buf[n])
           if (!Number.isFinite(v)) v = 0
           out[n] = v
         }
@@ -144,7 +156,7 @@ export function generate(src: string, chain: Stage[], opts: GenerateOptions): Wa
             inCyc = (thRaw + Math.PI / 2) / (2 * Math.PI) // raw -> sin-basis cycles
             inCyc -= Math.floor(inCyc) // normalise to [0,1)
           }
-          let phi = st.fn(0, 0, y, z, q, RS, VF, inCyc)
+          let phi = st.fn(0, 0, sy, sz, q, RS, VF, inCyc)
           if (!Number.isFinite(phi)) phi = 0
           if (phf) phf[q] += phi
           const th = thRaw + 2 * Math.PI * phi

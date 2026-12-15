@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import type { Stage } from '$lib/types'
 import { generate } from './generate'
 
-// Values sampled from the origin DSP core (.h2p/source/refactored/formula_lab.html).
+// Values sampled from the origin DSP core (.h2p/source/refactored/formula_lab.html), then
+// updated on purpose where Formula Lab was aligned with Serum 2 (docs/milestones/v0.9.0.md).
 const DEF =
   '(q==1)+(q==2)*.7+((q%5==0)*(5/q)^.4+(q%6==0)*(6/q)^.4)*1.3*(.4+.6*(.5+.5*sin(2*pi*y+q*3))^2)'
 
@@ -30,13 +31,15 @@ function probe(src: string, chain: Stage[], seed: number, frameCount: number) {
 }
 
 describe('generate — parity with origin', () => {
+  // v0.9.0 §1: y and z swapped, and Spectrum divides by F (Serum's 256), so a base that
+  // uses y moves.
   it('A: default spectral base, 64 frames', () => {
     expect(probe(DEF, [], 0xc0ffee, 64)).toEqual({
       isSpectral: true,
       frames: 64,
       len: 2048,
-      pick: [0, 0.051749, -0.0400207, -0.8913643, 0.1071257, -0.0724321],
-      spick: [0.0441969, 0.0309378, 0, 0],
+      pick: [0, 0.0517491, -0.0400208, -0.8913649, 0.1128686, -0.0680705],
+      spick: [0.0441969, 0.0309379, 0, 0],
     })
   })
 

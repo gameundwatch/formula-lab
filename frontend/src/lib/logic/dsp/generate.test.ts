@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Stage } from '$lib/types'
-import { generate } from './generate'
+import { frameVars, generate } from './generate'
 
 const OPTS = { seed: 0xc0ffee, frameCount: 4 }
 const BASE = 'q==1' // one harmonic, sine basis: buf[n] = sin(2*pi*n/N)
@@ -29,5 +29,29 @@ describe('generate dispatches on Stage.type, not on the formula text', () => {
 
   it('rejects `in` in Base', () => {
     expect(() => generate('in*2', [], OPTS)).toThrow(/Base/)
+  })
+})
+
+// Serum 2's frame variables, as the static analysis read them (docs/milestones/v0.9.0.md §1):
+// Wave and Phase z = f/255, y = 2f/255 - 1; Spectrum z = f/256, y = 2f/256 - 1, over 256 frames.
+describe('frameVars — Serum 2 at 256 frames', () => {
+  const F = 256
+  const close = (a: number, b: number) => expect(a).toBeCloseTo(b, 6)
+  it('Wave and Phase run z 0..1 and y -1..1, dividing by 255', () => {
+    for (const space of ['wave', 'phase'] as const) {
+      for (const f of [0, 1, 128, 255]) {
+        const { y, z } = frameVars(space, f, F)
+        close(z, f / 255)
+        close(y, (2 * f) / 255 - 1)
+      }
+    }
+  })
+  it('Spectrum divides by 256, so the last frame stops short of 1', () => {
+    for (const f of [0, 1, 128, 255]) {
+      const { y, z } = frameVars('spectrum', f, F)
+      close(z, f / 256)
+      close(y, (2 * f) / 256 - 1)
+    }
+    expect(frameVars('spectrum', 255, F).z).toBeLessThan(1)
   })
 })

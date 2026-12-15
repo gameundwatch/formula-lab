@@ -16,8 +16,8 @@ const VAR_DESCS: [string, string][] = [
   ['q', 'harmonic index (amplitude)'],
   ['p', 'harmonic index (phase)'],
   ['in', 'input (Wave: sample, Spectrum: magnitude, Phase: phase)'],
-  ['y', 'frame 0..1'],
-  ['z', 'frame -1..1'],
+  ['y', 'frame -1..1'],
+  ['z', 'frame 0..1'],
   ['x', '-1..1'],
   ['w', '0..1'],
 ]

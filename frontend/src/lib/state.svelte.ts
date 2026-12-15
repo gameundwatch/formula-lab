@@ -19,7 +19,7 @@ import type {
 const SPACE_CYCLE: FormulaSpace[] = ['wave', 'spectrum', 'phase']
 
 const DEFAULT_BASE =
-  '(q==1)+(q==2)*.7+((q%5==0)*(5/q)^.4+(q%6==0)*(6/q)^.4)*1.3*(.4+.6*(.5+.5*sin(2*pi*y+q*3))^2)'
+  '(q==1)+(q==2)*.7+((q%5==0)*(5/q)^.4+(q%6==0)*(6/q)^.4)*1.3*(.4+.6*(.5+.5*sin(2*pi*z+q*3))^2)'
 
 class AppState {
   // domain state
