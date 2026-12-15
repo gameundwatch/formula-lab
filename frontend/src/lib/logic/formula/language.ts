@@ -87,4 +87,7 @@ export const VF: VfHelpers = {
   max: (a) => Math.max.apply(null, a),
   sum: (a) => a.reduce((s, v) => s + v, 0),
   avg: (a) => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : 0),
+  // Serum 2's own `%` (v0.9.0 §2): both sides become integers by adding 0.5 and cutting
+  // toward zero, the divisor is at least 1, and the sign follows the dividend (C's `%`).
+  mod: (a, b) => Math.trunc(a + 0.5) % Math.max(Math.trunc(b + 0.5), 1),
 }

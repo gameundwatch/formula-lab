@@ -21,6 +21,11 @@ describe('formula parser/compiler', () => {
     expect(evalAt('(2+3)*4')).toBe(20)
     expect(evalAt('2^3')).toBe(8)
     expect(evalAt('7%3')).toBe(1)
+    // Serum 2's integer remainder of the rounded operands (v0.9.0 §2)
+    expect(evalAt('7.4%3')).toBe(1) // 7 % 3
+    expect(evalAt('7.6%3')).toBe(2) // 8 % 3, where a float remainder gives 1.6
+    expect(evalAt('-1.7%2')).toBe(-1) // trunc(-1.2) = -1, the sign follows the dividend
+    expect(evalAt('5%0.4')).toBe(0) // the divisor is at least 1
   })
 
   it('functions and constants', () => {

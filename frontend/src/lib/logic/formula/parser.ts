@@ -212,6 +212,8 @@ export function gen(n: AstNode): string {
       switch (n.o) {
         case '^':
           return 'Math.pow(' + l + ',' + r + ')'
+        case '%':
+          return 'VF.mod(' + l + ',' + r + ')'
         case '&&':
           return '(((' + l + ')!==0&&(' + r + ')!==0)?1:0)'
         case '||':

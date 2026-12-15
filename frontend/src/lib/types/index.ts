@@ -97,6 +97,8 @@ export interface VfHelpers {
   max(a: number[]): number
   sum(a: number[]): number
   avg(a: number[]): number
+  /** `%` as Serum 2 defines it: an integer remainder of the rounded operands */
+  mod(a: number, b: number): number
 }
 
 export type CompiledFn = (
