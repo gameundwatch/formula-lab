@@ -13,6 +13,8 @@ export type AstNode =
   | { k: 'un'; o: string; a: AstNode }
   | { k: 'tern'; c: AstNode; a: AstNode; b: AstNode }
   | { k: 'bin'; o: string; l: AstNode; r: AstNode }
+  | { k: 'assign'; v: string; a: AstNode }
+  | { k: 'seq'; items: AstNode[] }
 
 export function tokenize(src: string): Token[] {
   const raw: Token[] = []
@@ -46,7 +48,8 @@ export function tokenize(src: string): Token[] {
       i += 2
       continue
     }
-    if ('+-*/%^<>!?:(),'.includes(c)) {
+    // a lone `=` is assignment; `==` `<=` `>=` `!=` were taken just above
+    if ('+-*/%^<>!?:(),='.includes(c)) {
       push('op', c)
       i++
       continue
@@ -81,6 +84,19 @@ export function parse(tokens: Token[], vars: Set<string> = SPACE_VARS.spectrum):
   const expect = (v: string) => {
     const t = eat()
     if (!t || t.v !== v) throw new Error('Expected "' + v + '"')
+  }
+  // Assignment, as in Serum 2's muParser (v0.10.0 §1, §4): the lowest precedence,
+  // right-associative, and only a variable of the formula's space on the left. The
+  // value is the right side's; the variable is not written (§2).
+  function assign(): AstNode {
+    const l = ternary()
+    if (peek()?.v !== '=') return l
+    eat()
+    if (l.k !== 'var')
+      throw new Error(
+        l.k === 'const' ? 'Cannot assign to ' + l.v : 'Only a variable can be assigned to',
+      )
+    return { k: 'assign', v: l.v, a: assign() }
   }
   function ternary(): AstNode {
     const c = or()
@@ -140,7 +156,7 @@ export function parse(tokens: Token[], vars: Set<string> = SPACE_VARS.spectrum):
     if (!t) throw new Error('Unexpected end of formula')
     if (t.t === 'num') return { k: 'num', v: parseFloat(t.v) }
     if (t.t === 'op' && t.v === '(') {
-      const e = ternary()
+      const e = assign()
       expect(')')
       return e
     }
@@ -155,10 +171,10 @@ export function parse(tokens: Token[], vars: Set<string> = SPACE_VARS.spectrum):
       }
       if (VFUNCS[name]) {
         expect('(')
-        const args = [ternary()]
+        const args = [assign()]
         while (peek() && peek().v === ',') {
           eat()
-          args.push(ternary())
+          args.push(assign())
         }
         expect(')')
         if (args.length < 1) throw new Error(name + '() needs at least one argument')
@@ -166,10 +182,10 @@ export function parse(tokens: Token[], vars: Set<string> = SPACE_VARS.spectrum):
       }
       if (FUNCS[name]) {
         expect('(')
-        const args = [ternary()]
+        const args = [assign()]
         while (peek() && peek().v === ',') {
           eat()
-          args.push(ternary())
+          args.push(assign())
         }
         expect(')')
         const need = FN_ARITY[name]
@@ -183,7 +199,13 @@ export function parse(tokens: Token[], vars: Set<string> = SPACE_VARS.spectrum):
     }
     throw new Error('Unexpected token: ' + t.v)
   }
-  const ast = ternary()
+  // Top-level commas separate formulas; the last one gives the value (v0.10.0 §5)
+  const items = [assign()]
+  while (peek() && peek().v === ',') {
+    eat()
+    items.push(assign())
+  }
+  const ast: AstNode = items.length === 1 ? items[0] : { k: 'seq', items }
   if (p < tokens.length) throw new Error('Extra token after the end of the formula: ' + tokens[p].v)
   return ast
 }
@@ -204,6 +226,11 @@ export function gen(n: AstNode): string {
       return VFUNCS[n.f] + '([' + n.args.map(gen).join(',') + '])'
     case 'un':
       return n.o === '-' ? '(-' + gen(n.a) + ')' : '((' + gen(n.a) + ')===0?1:0)'
+    case 'assign':
+      return gen(n.a)
+    case 'seq':
+      // only the last formula reaches the output: the others assign nothing (§2)
+      return gen(n.items[n.items.length - 1])
     case 'tern':
       return '((' + gen(n.c) + ')!==0?(' + gen(n.a) + '):(' + gen(n.b) + '))'
     case 'bin': {

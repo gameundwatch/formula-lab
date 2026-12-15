@@ -88,7 +88,8 @@ export function getFormulaSpace(src: string): FormulaSpace | null {
  * mode; it scans the letters (v0.9.0 §4): `q` not before `r`, `p` not before `i` nor
  * after `x`, and `in` not after `r` or `s`. So a name like `min` counts as `in`, and
  * `pow` as `p`. Formula Lab reads names, not letters, and does not copy this; it only
- * says where the two part ways. Empty when they agree.
+ * says where the two part ways. The same scan decides whether Serum fills one frame or
+ * all of them. Empty when they agree.
  */
 export function serumReadsDifferently(src: string): string[] {
   const names = new Set(src.match(/[a-zA-Z_][a-zA-Z0-9_]*/g) ?? [])
@@ -110,6 +111,9 @@ export function serumReadsDifferently(src: string): string[] {
     const culprit = [...names].find((n) => /(?<![rs])in/.test(n))
     if (culprit) out.push(`Serum counts "${culprit}" as the variable in`)
   }
+  // Serum makes every frame only when it finds the letter y or z (v0.10.0 §6); Formula
+  // Lab always fills all its frames, so a formula without them parts ways
+  if (!/[yz]/.test(src)) out.push('Serum fills only the current frame (it finds no y or z)')
   return out
 }
 

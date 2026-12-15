@@ -87,3 +87,28 @@ describe('remapCaret', () => {
     expect(fmt[remapCaret(src, fmt, 4) - 1]).toBe('b')
   })
 })
+
+describe('formatFormula with = and commas (v0.10.0)', () => {
+  it('keeps the assignment on the first line and indents the right side under it', () => {
+    expect(
+      formatFormula('z=(q==1)?0.75:0+((rint(z*512)==q)?0.03125:0)+((rint(z*256)==q)?0.0625:0)'),
+    ).toBe('z=(q==1)?0.75:0\n  +((rint(z*512)==q)?0.03125:0)\n  +((rint(z*256)==q)?0.0625:0)')
+    expect(formatFormula('z = y = x + 1')).toBe('z=y=x\n  +1')
+  })
+
+  it('does not take a comparison for an assignment', () => {
+    expect(formatFormula('x<=1')).toBe('x<=1')
+    expect(formatFormula('q==1')).toBe('q==1')
+  })
+
+  it('puts each top-level formula on its own line', () => {
+    expect(formatFormula('y=0, x+sin(x*pi)')).toBe('y=0,\nx\n+sin(x*pi)')
+    expect(formatFormula('max(1,2)+x')).toBe('max(1,2)\n+x')
+  })
+
+  it('round-trips', () => {
+    for (const src of ['z=(q==1)?0.75:0+(q==2)*0.5', 'y=0,x+sin(x*pi)', 'z=y=x+1']) {
+      expect(unformatFormula(formatFormula(src))).toBe(src)
+    }
+  })
+})
