@@ -3,6 +3,7 @@ import { compile } from '$lib/logic/formula/parser'
 import type {
   CompiledFn,
   FormulaSpace,
+  OutMode,
   OutputMode,
   SignalOutputs,
   Stage,
@@ -26,7 +27,7 @@ export function defaultOutput(space: FormulaSpace): OutputMode {
   return space === 'wave' ? 'normalize' : 'raw'
 }
 /** The final Out keeps the old behaviour: the whole table scaled to a peak of 1. */
-export const DEFAULT_OUT: OutputMode = 'normalize'
+export const DEFAULT_OUT: OutMode = 'normalize'
 
 /**
  * Applies a mode to one formula's values over all frames, in place. Clamp uses the range

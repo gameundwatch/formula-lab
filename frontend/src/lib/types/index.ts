@@ -70,10 +70,16 @@ export interface Stage {
   output?: OutputMode
 }
 
+/**
+ * The final Out's mode: no `raw`, since the last formula's own mode already passes its
+ * values through, so a raw Out would change nothing.
+ */
+export type OutMode = Exclude<OutputMode, 'raw'>
+
 /** The Base formula's and the final Out's modes. Absent: the defaults. */
 export interface SignalOutputs {
   base?: OutputMode
-  out?: OutputMode
+  out?: OutMode
 }
 
 export interface Preset {

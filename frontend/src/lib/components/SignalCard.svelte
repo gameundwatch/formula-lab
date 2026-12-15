@@ -149,7 +149,7 @@
       <OutputModeSwitch
         value={app.output.base ?? defaultOutput(app.baseSpace)}
         space={app.baseSpace}
-        onchange={(mode) => app.setOutput('base', mode)}
+        onchange={(mode) => app.setBaseOutput(mode)}
         data-testid="base-output"
       />
     </div>
@@ -183,7 +183,10 @@
     <OutputModeSwitch
       value={app.output.out ?? DEFAULT_OUT}
       space="out"
-      onchange={(mode) => app.setOutput('out', mode)}
+      modes={['clamp', 'normalize']}
+      onchange={(mode) => {
+        if (mode !== 'raw') app.setOutOutput(mode)
+      }}
       data-testid="out-output"
     />
   </div>

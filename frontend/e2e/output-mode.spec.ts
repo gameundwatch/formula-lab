@@ -23,13 +23,13 @@ test('an output mode chosen on a stage and on Out is kept after a reload', async
   await expect(out.getByRole('button', { name: 'Norm' })).toHaveAttribute('aria-pressed', 'true')
 
   await stage.getByRole('button', { name: 'Clamp' }).click()
-  await out.getByRole('button', { name: 'Raw' }).click()
+  await expect(out.getByRole('button', { name: 'Raw' })).toHaveCount(0) // Out offers Clamp and Norm only
+  await out.getByRole('button', { name: 'Clamp' }).click()
   await page.reload()
   await expect(
     page.getByTestId('stage-output').getByRole('button', { name: 'Clamp' }),
   ).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByTestId('out-output').getByRole('button', { name: 'Raw' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
+  await expect(
+    page.getByTestId('out-output').getByRole('button', { name: 'Clamp' }),
+  ).toHaveAttribute('aria-pressed', 'true')
 })

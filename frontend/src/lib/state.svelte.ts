@@ -10,6 +10,7 @@ import type {
   CustomTheme,
   EditTarget,
   FormulaSpace,
+  OutMode,
   OutputMode,
   SignalOutputs,
   Snippet,
@@ -157,8 +158,13 @@ class AppState {
     }
   }
 
-  setOutput(which: keyof SignalOutputs, mode: OutputMode): void {
-    this.output = { ...this.output, [which]: mode }
+  setBaseOutput(mode: OutputMode): void {
+    this.output = { ...this.output, base: mode }
+    this.persist()
+  }
+
+  setOutOutput(mode: OutMode): void {
+    this.output = { ...this.output, out: mode }
     this.persist()
   }
 

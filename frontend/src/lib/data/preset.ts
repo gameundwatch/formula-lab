@@ -15,8 +15,9 @@ export function parseOutputs(v: unknown): SignalOutputs | undefined {
   const out: SignalOutputs = {}
   const base = parseOutputMode(o.base)
   const fin = parseOutputMode(o.out)
+  // Out has no raw: an old or hand-written 'raw' reads as the default
   if (base) out.base = base
-  if (fin) out.out = fin
+  if (fin && fin !== 'raw') out.out = fin
   return Object.keys(out).length ? out : undefined
 }
 

@@ -80,14 +80,18 @@ describe('output modes', () => {
   const opts = { seed: 1, frameCount: 2 }
   const peak = (t: Float32Array[]) => Math.max(...t.map((a) => Math.max(...a.map(Math.abs))))
 
-  it('Out normalises by default and passes values through when raw', () => {
-    expect(peak(generate('3*sin(pi*x)', [], opts).table)).toBeCloseTo(1, 5)
-    const raw = generate('3*sin(pi*x)', [], { ...opts, output: { base: 'raw', out: 'raw' } })
-    expect(peak(raw.table)).toBeCloseTo(3, 3)
+  it('Out normalises by default, and a Clamp Out keeps values inside -1..1 as they are', () => {
+    const half = '0.5*sin(pi*x)'
+    expect(peak(generate(half, [], { ...opts, output: { base: 'raw' } }).table)).toBeCloseTo(1, 5)
+    const clamped = generate(half, [], { ...opts, output: { base: 'raw', out: 'clamp' } })
+    expect(peak(clamped.table)).toBeCloseTo(0.5, 5)
   })
 
   it('clamps a waveform to -1..1 like Serum 2', () => {
-    const t = generate('3*sin(pi*x)', [], { ...opts, output: { base: 'clamp', out: 'raw' } }).table
+    const t = generate('3*sin(pi*x)', [], {
+      ...opts,
+      output: { base: 'clamp', out: 'clamp' },
+    }).table
     expect(peak(t)).toBeCloseTo(1, 5)
     expect(t[0].filter((v) => Math.abs(v) === 1).length).toBeGreaterThan(100) // flattened tops
   })
@@ -97,7 +101,7 @@ describe('output modes', () => {
     const chain = [
       { type: 'spectrum' as const, src: '-in', isMuted: false, output: 'clamp' as const },
     ]
-    const t = generate(base, chain, { ...opts, output: { out: 'raw' } }).table
+    const t = generate(base, chain, opts).table
     expect(peak(t)).toBeLessThan(1e-6)
   })
 

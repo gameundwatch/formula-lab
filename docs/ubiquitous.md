@@ -45,7 +45,7 @@ existing term is a design change — do it deliberately.
 | Phaseステージ / Phase式 | A stage in the `phase` space: receives a harmonic's phase as `in`; its output replaces the phase, in cycles, sine basis (v0.9.0 §6; adding is written `in+…`) (variables `p` `y` `z` `in`) | PhaseStage (`type:'phase'`) | v0.4.0; [`formula-space-derived-not-declared`](codifier/index.html#formula-space-derived-not-declared) |
 | 空間の導出 | Reading a formula's FormulaSpace out of its source text (`p`→phase, `q`→spectrum, `x`/`w`→wave). Returns nothing when the text carries no such variable | getFormulaSpace | v0.4.0; [`formula-space-derived-not-declared`](codifier/index.html#formula-space-derived-not-declared) |
 | 出力の扱い | How one formula's output is taken: as it is (`raw`), clamped to the range Serum 2 clamps that space to (`clamp`: wave −1..1, spectrum/phase 0..1), or scaled so its largest value over all frames is 1 (`normalize`). Each Stage, the Base and the final Out carry one; absent means the default (wave normalize, spectrum/phase raw, Out normalize) | OutputMode (`'raw' \| 'clamp' \| 'normalize'`), `Stage.output`, `Preset.output` (`SignalOutputs { base?, out? }`), OutputModeSwitch | v0.9.0 §6 |
-| 最終出力(Out) | The table after Base and every stage, which is shown, played and exported; its OutputMode sets its size | Out (`SignalOutputs.out`, `DEFAULT_OUT`) | v0.9.0 §6 |
+| 最終出力(Out) | The table after Base and every stage, which is shown, played and exported; its mode sets its size: Clamp or Normalize only, since a raw Out would only repeat the last formula's own mode | Out (`SignalOutputs.out`, `OutMode` = `'clamp' \| 'normalize'`, `DEFAULT_OUT`) | v0.9.0 §6 |
 
 Naming cautions:
 - **A space name alone is the quantity; suffixed with `Stage` it is the段.**
