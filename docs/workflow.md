@@ -52,6 +52,11 @@ flowchart LR
   不具合を見逃す。
 - WebKit / Firefox は project 定義だけ置き、リリース前にローカルで任意実行
   (`pnpm exec playwright test --project=webkit`)。CI は Chromium のみ。
+- **見た目 = ビジュアル回帰**(`e2e/visual.spec.ts`、v0.8.0〜): 4つの組み込みテーマの初期画面・
+  Chain・Snippets を `toHaveScreenshot()` で基準画像と比べる。文字の描かれ方は OS ごとに違うので、
+  基準画像(`e2e/visual.spec.ts-snapshots/*-chromium-linux.png`)は CI と同じ Linux で撮り、ほかの OS
+  では飛ばす。Mac では Docker で `pnpm test:visual`(比べる)/ `pnpm test:visual:update`(撮り直す)。
+  見た目を意図して変えたら撮り直して、差分の画像を確かめてからコミットする。
 - ブラウザ側に Node とのバイト一致は要求しない。健全性(例外なし / NaN なし / 全ゼロで
   ない)だけを見る。**ブラウザ側の不一致で `generate.ts` を触ってはいけない**。[`browser-dsp-checked-for-sanity`](codifier/index.html#browser-dsp-checked-for-sanity)。
 - ロケータは `data-testid`(play / export-wav / export-png / import-preset)。

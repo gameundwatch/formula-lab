@@ -2,8 +2,9 @@ import { expect, type Page, test } from '@playwright/test'
 
 // Visual regression: each built-in theme's main screens, compared with baselines taken
 // on Linux, the same as CI. Text is drawn differently on each OS, so a baseline only
-// holds for the platform it was taken on; elsewhere these are skipped. Update the
-// baselines with `pnpm test:visual:update` (runs Playwright's Linux image in Docker).
+// holds for the platform it was taken on; elsewhere these are skipped. On a Mac, run
+// them with `pnpm test:visual` and take new baselines with `pnpm test:visual:update`
+// (both run Playwright's Linux image in Docker).
 test.skip(process.platform !== 'linux', 'baselines are taken on Linux (see the file comment)')
 
 const THEMES = ['default', 'manuscript', 'skeuo', 'brutal'] as const
