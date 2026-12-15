@@ -1,4 +1,4 @@
-import type { OutputMode, Preset, SignalOutputs, Stage } from '$lib/types'
+import type { OutMode, OutputMode, Preset, SignalOutputs, Stage } from '$lib/types'
 
 export const PRESET_FORMAT_VERSION = 1
 export const FORMULA_STORE_KEY = 'formulaLab.formulas.v2'
@@ -8,16 +8,19 @@ function parseOutputMode(v: unknown): OutputMode | undefined {
   return v === 'raw' || v === 'clamp' || v === 'normalize' ? v : undefined
 }
 
+function parseOutMode(v: unknown): OutMode | undefined {
+  return v === 'clamp' || v === 'normalize' ? v : undefined
+}
+
 /** Unknown modes are dropped, so the formula takes its default. */
 export function parseOutputs(v: unknown): SignalOutputs | undefined {
   if (!v || typeof v !== 'object') return undefined
   const o = v as Record<string, unknown>
   const out: SignalOutputs = {}
   const base = parseOutputMode(o.base)
-  const fin = parseOutputMode(o.out)
-  // Out has no raw: an old or hand-written 'raw' reads as the default
+  const fin = parseOutMode(o.out)
   if (base) out.base = base
-  if (fin && fin !== 'raw') out.out = fin
+  if (fin) out.out = fin
   return Object.keys(out).length ? out : undefined
 }
 

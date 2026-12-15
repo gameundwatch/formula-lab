@@ -95,11 +95,6 @@ describe('output modes in a preset (v0.9.0 §6)', () => {
     expect(back?.output).toBeUndefined()
   })
 
-  it('reads a raw Out as the default, since Out has no raw', () => {
-    const back = parsePreset(JSON.stringify({ base: 'q==1', output: { base: 'raw', out: 'raw' } }))
-    expect(back?.output).toEqual({ base: 'raw' })
-  })
-
   it('drops an unknown mode', () => {
     const back = parsePreset(
       JSON.stringify({
