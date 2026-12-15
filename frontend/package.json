@@ -14,6 +14,8 @@
         "test": "vitest run",
         "test:watch": "vitest",
         "test:e2e": "playwright test --project=chromium",
+        "test:visual": "sh scripts/visual-in-linux.sh check",
+        "test:visual:update": "sh scripts/visual-in-linux.sh update",
         "lint": "biome check src e2e playwright.config.ts",
         "format": "biome check --write src e2e playwright.config.ts"
     },
