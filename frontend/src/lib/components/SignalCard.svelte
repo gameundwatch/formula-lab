@@ -179,4 +179,9 @@
   <div style="display:flex;gap:12px;align-items:baseline;margin-top:10px">
     <div id="err" style="flex:1;color:var(--error);font-family:var(--mono);font-size:12px">{app.error}</div>
   </div>
+  {#if app.serumNotes.length}
+    <ul class="mt-1 font-(family-name:--mono) text-(length:--text-label) text-(--warn)" data-testid="serum-notes">
+      {#each app.serumNotes as note (note)}<li>{note}</li>{/each}
+    </ul>
+  {/if}
 </Card.Root>

@@ -69,15 +69,48 @@ export function varsFor(space: FormulaSpace, isBase = false): Set<string> {
   return vars
 }
 
-/** Null when the text names no space: empty, constant, or shared variables only. */
+/**
+ * Null when the text names no space: empty, constant, or shared variables only.
+ * As in Serum 2 (v0.9.0 §4), `q` wins over `p`, and case counts: `Q` is not `q`.
+ */
 export function getFormulaSpace(src: string): FormulaSpace | null {
   const ids = src.match(/[a-zA-Z_][a-zA-Z0-9_]*/g)
   if (!ids) return null
-  const names = new Set(ids.map((s) => s.toLowerCase()))
-  if (names.has('p')) return 'phase'
+  const names = new Set(ids)
   if (names.has('q')) return 'spectrum'
+  if (names.has('p')) return 'phase'
   if (names.has('x') || names.has('w')) return 'wave'
   return null
+}
+
+/**
+ * Where Serum 2 would read the text differently. Serum does not parse to decide the
+ * mode; it scans the letters (v0.9.0 §4): `q` not before `r`, `p` not before `i` nor
+ * after `x`, and `in` not after `r` or `s`. So a name like `min` counts as `in`, and
+ * `pow` as `p`. Formula Lab reads names, not letters, and does not copy this; it only
+ * says where the two part ways. Empty when they agree.
+ */
+export function serumReadsDifferently(src: string): string[] {
+  const names = new Set(src.match(/[a-zA-Z_][a-zA-Z0-9_]*/g) ?? [])
+  const scanMode: FormulaSpace = /q(?!r)/.test(src)
+    ? 'spectrum'
+    : /(?<!x)p(?!i)/.test(src)
+      ? 'phase'
+      : 'wave'
+  const ownMode = getFormulaSpace(src) ?? 'wave'
+  const out: string[] = []
+  if (scanMode !== ownMode) {
+    const culprit = [...names].find((n) => n !== 'p' && n !== 'q' && /q(?!r)|(?<!x)p(?!i)/.test(n))
+    out.push(
+      `Serum reads this as a ${scanMode} formula` +
+        (culprit ? ` (it counts the letters in "${culprit}")` : ''),
+    )
+  }
+  if (!names.has('in')) {
+    const culprit = [...names].find((n) => /(?<![rs])in/.test(n))
+    if (culprit) out.push(`Serum counts "${culprit}" as the variable in`)
+  }
+  return out
 }
 
 export const CONSTS: Record<string, string> = { pi: 'Math.PI', e: 'Math.E' }

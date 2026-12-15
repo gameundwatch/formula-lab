@@ -3,7 +3,7 @@ import { saveSnippets } from '$lib/data/snippet-store'
 import { saveCustomThemes, saveTheme } from '$lib/data/theme-store'
 import { generate } from '$lib/logic/dsp/generate'
 import { unformatFormula } from '$lib/logic/format'
-import { getFormulaSpace, varsFor } from '$lib/logic/formula/language'
+import { getFormulaSpace, serumReadsDifferently, varsFor } from '$lib/logic/formula/language'
 import { loadInitialState } from '$lib/services/preset'
 import { isCustomThemeId, loadCustomThemes, loadTheme } from '$lib/services/theme'
 import type {
@@ -63,6 +63,16 @@ class AppState {
   get wavetable(): Wavetable | null {
     return this.result.wt
   }
+  /** Where Serum 2 would read a formula differently, one line per finding. */
+  get serumNotes(): string[] {
+    const notes = serumReadsDifferently(this.canonicalBase).map((m) => `Base: ${m}`)
+    this.chain.forEach((s, i) => {
+      if (s.isMuted) return
+      for (const m of serumReadsDifferently(s.src)) notes.push(`Stage ${i + 1}: ${m}`)
+    })
+    return notes
+  }
+
   get error(): string {
     return this.result.err
   }
