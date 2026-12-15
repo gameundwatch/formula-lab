@@ -51,7 +51,7 @@
   })
 
   function onSavePreset() {
-    savePreset(app.presetName, app.canonicalBase, app.chain)
+    savePreset(app.presetName, app.canonicalBase, app.chain, app.output)
   }
 
   async function onLoadPreset(e: Event) {
@@ -62,6 +62,7 @@
       if (preset) {
         app.base = preset.base
         app.chain = preset.chain
+        app.output = preset.output ?? {}
         app.presetName = preset.name
         app.editTarget = { kind: 'base' }
         app.persist()
@@ -71,7 +72,7 @@
   }
 
   async function onSharePreset() {
-    await sharePreset(app.presetName, app.canonicalBase, app.chain)
+    await sharePreset(app.presetName, app.canonicalBase, app.chain, app.output)
   }
 
   function onExportWav() {

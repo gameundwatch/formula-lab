@@ -3,13 +3,16 @@ import { saveSnippets } from '$lib/data/snippet-store'
 import { saveCustomThemes, saveTheme } from '$lib/data/theme-store'
 import { generate } from '$lib/logic/dsp/generate'
 import { unformatFormula } from '$lib/logic/format'
-import { getFormulaSpace, varsFor } from '$lib/logic/formula/language'
+import { getFormulaSpace, serumReadsDifferently, varsFor } from '$lib/logic/formula/language'
 import { loadInitialState } from '$lib/services/preset'
 import { isCustomThemeId, loadCustomThemes, loadTheme } from '$lib/services/theme'
 import type {
   CustomTheme,
   EditTarget,
   FormulaSpace,
+  OutMode,
+  OutputMode,
+  SignalOutputs,
   Snippet,
   Stage,
   ThemeId,
@@ -19,13 +22,15 @@ import type {
 const SPACE_CYCLE: FormulaSpace[] = ['wave', 'spectrum', 'phase']
 
 const DEFAULT_BASE =
-  '(q==1)+(q==2)*.7+((q%5==0)*(5/q)^.4+(q%6==0)*(6/q)^.4)*1.3*(.4+.6*(.5+.5*sin(2*pi*y+q*3))^2)'
+  '(q==1)+(q==2)*.7+((q%5==0)*(5/q)^.4+(q%6==0)*(6/q)^.4)*1.3*(.4+.6*(.5+.5*sin(2*pi*z+q*3))^2)'
 
 class AppState {
   // domain state
   base = $state(DEFAULT_BASE)
   chain = $state<Stage[]>([])
   presetName = $state('')
+  /** The Base's and the final Out's output modes (v0.9.0 §6); absent = default */
+  output = $state<SignalOutputs>({})
   // runtime
   seed = $state(0xc0ffee)
   // ui-local
@@ -52,7 +57,11 @@ class AppState {
     if (!base?.trim()) return { wt: null as Wavetable | null, err: 'Enter a Base formula' }
     try {
       return {
-        wt: generate(base, this.chain, { seed: this.seed, frameCount: this.frameCount }),
+        wt: generate(base, this.chain, {
+          seed: this.seed,
+          frameCount: this.frameCount,
+          output: this.output,
+        }),
         err: '',
       }
     } catch (e) {
@@ -63,6 +72,16 @@ class AppState {
   get wavetable(): Wavetable | null {
     return this.result.wt
   }
+  /** Where Serum 2 would read a formula differently, one line per finding. */
+  get serumNotes(): string[] {
+    const notes = serumReadsDifferently(this.canonicalBase).map((m) => `Base: ${m}`)
+    this.chain.forEach((s, i) => {
+      if (s.isMuted) return
+      for (const m of serumReadsDifferently(s.src)) notes.push(`Stage ${i + 1}: ${m}`)
+    })
+    return notes
+  }
+
   get error(): string {
     return this.result.err
   }
@@ -132,6 +151,23 @@ class AppState {
     this.persist()
   }
 
+  setStageOutput(i: number, mode: OutputMode): void {
+    if (this.chain[i]) {
+      this.chain[i].output = mode
+      this.persist()
+    }
+  }
+
+  setBaseOutput(mode: OutputMode): void {
+    this.output = { ...this.output, base: mode }
+    this.persist()
+  }
+
+  setOutOutput(mode: OutMode): void {
+    this.output = { ...this.output, out: mode }
+    this.persist()
+  }
+
   toggleMute(i: number): void {
     if (this.chain[i]) {
       this.chain[i].isMuted = !this.chain[i].isMuted
@@ -140,7 +176,7 @@ class AppState {
   }
 
   persist(): void {
-    saveWorkingState(this.canonicalBase, this.chain)
+    saveWorkingState(this.canonicalBase, this.chain, this.output)
   }
 
   persistSnippets(): void {
@@ -162,6 +198,7 @@ class AppState {
     if (!restored) return
     this.base = restored.base
     this.chain = restored.chain
+    this.output = restored.output ?? {}
     if (restored.name) this.presetName = restored.name
     if (initial.fromShareLink) this.persist()
   }

@@ -3,7 +3,7 @@
   import { drawSpec } from '$lib/render/draw'
   import * as Select from '$lib/components/ui/select'
 
-  const ZOOMS = [64, 128, 256, 512]
+  const ZOOMS = [64, 128, 256, 512, 1024]
 
   let canvas: HTMLCanvasElement
 

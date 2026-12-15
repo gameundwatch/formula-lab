@@ -11,6 +11,8 @@
   import { Separator } from '$lib/components/ui/separator'
   import SpaceBadge from '$lib/components/kit/SpaceBadge.svelte'
   import Editor from './Editor.svelte'
+  import OutputModeSwitch from '$lib/components/kit/OutputModeSwitch.svelte'
+  import { DEFAULT_OUT, defaultOutput } from '$lib/logic/dsp/generate'
   import ChainRow, { SPACE_LABEL, stageId } from './ChainRow.svelte'
 
   const isBaseOpen = $derived(app.editTarget.kind === 'base')
@@ -142,9 +144,15 @@
         app.editTarget = { kind: 'base' }
       }}
     />
-    <span
-      class="charcount-overlay"
-      style={charCount > 100 ? 'color:var(--warn)' : ''}>{charCount} chars</span>
+    <div class="chain-ops">
+      <span class="charcount" style={charCount > 100 ? 'color:var(--warn)' : ''}>{charCount} chars</span>
+      <OutputModeSwitch
+        value={app.output.base ?? defaultOutput(app.baseSpace)}
+        space={app.baseSpace}
+        onchange={(mode) => app.setBaseOutput(mode)}
+        data-testid="base-output"
+      />
+    </div>
   </div>
 
   <Separator class="my-3" />
@@ -165,10 +173,22 @@
             isLifted={lifted?.now === i}
             ongripkey={(e) => onGripKey(e, i)}
           />
-          <div class="chain-conn"><ArrowDownIcon class="size-3" />{#if i === app.chain.length - 1}<span class="chain-conn-label">Out</span>{/if}</div>
+          {#if i < app.chain.length - 1}<div class="chain-conn"><ArrowDownIcon class="size-3" /></div>{/if}
         {/each}
       </DragDropProvider>
     {/if}
+  </div>
+  <div class="chain-out" data-testid="out-row">
+    <ArrowDownIcon class="size-3" /><span class="chain-conn-label">Out</span>
+    <OutputModeSwitch
+      value={app.output.out ?? DEFAULT_OUT}
+      space="out"
+      modes={['clamp', 'normalize']}
+      onchange={(mode) => {
+        if (mode !== 'raw') app.setOutOutput(mode)
+      }}
+      data-testid="out-output"
+    />
   </div>
   <div class="sr-only" aria-live="assertive" data-testid="reorder-status">{keyboardStatus}</div>
 
@@ -179,4 +199,9 @@
   <div style="display:flex;gap:12px;align-items:baseline;margin-top:10px">
     <div id="err" style="flex:1;color:var(--error);font-family:var(--mono);font-size:12px">{app.error}</div>
   </div>
+  {#if app.serumNotes.length}
+    <ul class="mt-1 font-(family-name:--mono) text-(length:--text-label) text-(--warn)" data-testid="serum-notes">
+      {#each app.serumNotes as note (note)}<li>{note}</li>{/each}
+    </ul>
+  {/if}
 </Card.Root>

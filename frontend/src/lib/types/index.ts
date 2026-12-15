@@ -56,10 +56,30 @@ export interface CustomTheme extends ThemeSpec {
   id: `custom:${string}`
 }
 
+/**
+ * How a formula's output is taken (v0.9.0 §6): as it is, clamped to the range Serum 2
+ * clamps to, or scaled so its largest value over all frames is 1.
+ */
+export type OutputMode = 'raw' | 'clamp' | 'normalize'
+
 export interface Stage {
   type: FormulaSpace
   src: string
   isMuted: boolean
+  /** Absent: the space's default (`defaultOutput`) */
+  output?: OutputMode
+}
+
+/**
+ * The final Out's mode: no `raw`, since the last formula's own mode already passes its
+ * values through, so a raw Out would change nothing.
+ */
+export type OutMode = Exclude<OutputMode, 'raw'>
+
+/** The Base formula's and the final Out's modes. Absent: the defaults. */
+export interface SignalOutputs {
+  base?: OutputMode
+  out?: OutMode
 }
 
 export interface Preset {
@@ -67,6 +87,7 @@ export interface Preset {
   name: string
   base: string
   chain: Stage[]
+  output?: SignalOutputs
 }
 
 export interface Snippet {
@@ -97,6 +118,8 @@ export interface VfHelpers {
   max(a: number[]): number
   sum(a: number[]): number
   avg(a: number[]): number
+  /** `%` as Serum 2 defines it: an integer remainder of the rounded operands */
+  mod(a: number, b: number): number
 }
 
 export type CompiledFn = (

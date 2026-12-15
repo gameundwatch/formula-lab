@@ -1,15 +1,38 @@
-import type { Preset, Stage } from '$lib/types'
+import type { OutMode, OutputMode, Preset, SignalOutputs, Stage } from '$lib/types'
 
 export const PRESET_FORMAT_VERSION = 1
 export const FORMULA_STORE_KEY = 'formulaLab.formulas.v2'
 export const URL_SAFE_LIMIT = 2000 // practical safe URL length across browsers/servers
+
+function parseOutputMode(v: unknown): OutputMode | undefined {
+  return v === 'raw' || v === 'clamp' || v === 'normalize' ? v : undefined
+}
+
+function parseOutMode(v: unknown): OutMode | undefined {
+  return v === 'clamp' || v === 'normalize' ? v : undefined
+}
+
+/** Unknown modes are dropped, so the formula takes its default. */
+export function parseOutputs(v: unknown): SignalOutputs | undefined {
+  if (!v || typeof v !== 'object') return undefined
+  const o = v as Record<string, unknown>
+  const out: SignalOutputs = {}
+  const base = parseOutputMode(o.base)
+  const fin = parseOutMode(o.out)
+  if (base) out.base = base
+  if (fin) out.out = fin
+  return Object.keys(out).length ? out : undefined
+}
 
 function parseStage(s: unknown): Stage | null {
   if (!s || typeof s !== 'object') return null
   const o = s as Record<string, unknown>
   if (typeof o.src !== 'string') return null
   if (o.type !== 'wave' && o.type !== 'spectrum' && o.type !== 'phase') return null
-  return { type: o.type, src: o.src, isMuted: !!o.isMuted }
+  const stage: Stage = { type: o.type, src: o.src, isMuted: !!o.isMuted }
+  const output = parseOutputMode(o.output)
+  if (output) stage.output = output
+  return stage
 }
 
 /** Invalid entries are dropped. */
@@ -23,8 +46,16 @@ export function parseChain(arr: unknown): Stage[] {
   return out
 }
 
-export function buildPreset(name: string, base: string, chain: Stage[]): Preset {
-  return { formatVersion: PRESET_FORMAT_VERSION, name, base, chain }
+export function buildPreset(
+  name: string,
+  base: string,
+  chain: Stage[],
+  output?: SignalOutputs,
+): Preset {
+  const preset: Preset = { formatVersion: PRESET_FORMAT_VERSION, name, base, chain }
+  const parsed = parseOutputs(output)
+  if (parsed) preset.output = parsed
+  return preset
 }
 
 /** File JSON and the URL hash share this shape. */
@@ -36,6 +67,7 @@ export function toPayload(preset: Preset) {
     name: name || undefined,
     base: preset.base,
     chain: preset.chain,
+    output: preset.output,
   }
 }
 
@@ -62,27 +94,37 @@ export function parsePreset(text: string): Preset | null {
     name: typeof o.name === 'string' ? o.name : '',
     base: o.base,
     chain: parseChain(o.chain),
+    ...(parseOutputs(o.output) ? { output: parseOutputs(o.output) } : {}),
   }
 }
 
-export function saveWorkingState(base: string, chain: Stage[]): void {
+export function saveWorkingState(base: string, chain: Stage[], output?: SignalOutputs): void {
   try {
     localStorage.setItem(
       FORMULA_STORE_KEY,
-      JSON.stringify({ formatVersion: PRESET_FORMAT_VERSION, base, chain }),
+      JSON.stringify({
+        formatVersion: PRESET_FORMAT_VERSION,
+        base,
+        chain,
+        output: parseOutputs(output),
+      }),
     )
   } catch {
     /* storage unavailable: session-only */
   }
 }
 
-export function loadWorkingState(): { base: string; chain: Stage[] } | null {
+export function loadWorkingState(): {
+  base: string
+  chain: Stage[]
+  output?: SignalOutputs
+} | null {
   try {
     const raw = localStorage.getItem(FORMULA_STORE_KEY)
     if (raw) {
       const o = JSON.parse(raw) as Record<string, unknown>
       if (o && typeof o.base === 'string') {
-        return { base: o.base, chain: parseChain(o.chain) }
+        return { base: o.base, chain: parseChain(o.chain), output: parseOutputs(o.output) }
       }
     }
   } catch {

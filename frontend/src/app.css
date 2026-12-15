@@ -109,18 +109,11 @@ h1 .grad {
 
 /* switch bar (target + editor mode + actions) */
 
-.charcount-overlay {
-    position: absolute;
-    top: 6px;
-    right: 10px;
+.charcount {
     font-family: var(--mono);
-    font-size: 10.5px;
+    font-size: var(--text-label);
     color: var(--faint);
-    background: color-mix(in srgb, var(--inset) 80%, transparent);
-    padding: 1px 6px;
-    border-radius: calc(var(--radius) * 0.5);
-    pointer-events: none;
-    z-index: 6;
+    white-space: nowrap;
 }
 /* advanced layered editor */
 
@@ -234,6 +227,18 @@ h1 .grad {
     letter-spacing: 0.06em;
 }
 
+/* the final output: the table that is shown, played and exported */
+.chain-out {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    padding: 0.6em 1em 0 2.2em;
+    font-size: var(--text-caption);
+    color: var(--faint);
+}
+.chain-out > [role="group"] {
+    margin-left: auto;
+}
 .chain-empty {
     color: var(--faint);
     font-size: 12px;

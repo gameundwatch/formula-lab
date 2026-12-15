@@ -19,7 +19,7 @@ existing term is a design change — do it deliberately.
 | 数式 | A Serum-compatible expression: a string describing waveform/amplitude/filter/phase and its evaluated tree | Formula | Phase1(b); footer syntax table |
 | Base(基本式) | The primary formula f(x)/A(q) that founds the wavetable; the input to the chain | Base / baseFormula | Phase1(a) `#formula`; current `AMP` |
 | チェーン | The ordered list of stages applied after Base, in order | chain | Phase1(a) `#chainList`; current `CHAIN` |
-| ステージ(段) | One processing unit of the chain: `{ type, src, isMuted }` | Stage | Phase1(c) CHAIN element; contract Stage |
+| ステージ(段) | One processing unit of the chain: `{ type, src, isMuted, output? }` | Stage | Phase1(c) CHAIN element; contract Stage |
 | ミュート | The state of a stage being temporarily excluded from processing | isMuted | Phase1(c) `mute` |
 | ウェーブテーブル | The multi-frame waveform table; the final product of generation | Wavetable | Phase1; title |
 | フレーム | One slice of the wavetable (a single waveform); position is y/z | Frame | Phase1(a) `#frames`, `#pos` |
@@ -27,7 +27,7 @@ existing term is a design change — do it deliberately.
 | スペクトル | The amplitude distribution over harmonics (chroma view) | Spectrum | Phase1(a) `#spec` |
 | 位相(量) | The phase angle of each harmonic (cycles 0..1). Distinct from the PhaserStage operation | phase | Phase1(a) `#phasec` |
 | シード | The RNG seed for rand()/rrnd(); the key to reproducibility | seed | Phase1(c) `SEED`; `#reseed` |
-| プリセット | The unit of save/share: `{ name, base, chain }` | Preset | contract Preset; Phase1(f) |
+| プリセット | The unit of save/share: `{ name, base, chain, output? }` | Preset | contract Preset; Phase1(f) |
 | プリセット名 | The optional name of a preset | presetName | Phase1(a) `#presetName` |
 | スニペット | A reusable formula fragment insertable via completion: `{ label, insert, tags? }` | Snippet | Phase1(a) `DEFAULT_SNIPPETS` |
 | スニペット辞典 | The user's collection of snippets (persisted in localStorage). A management surface only — it never inserts | SnippetDictionary | Phase1(f) `userSnippets` |
@@ -42,8 +42,10 @@ existing term is a design change — do it deliberately.
 | 変数空間 | The set of variables a formula may reference. Exactly three, mutually exclusive; a formula belongs to one of them. Chain stages carry it as their type; Base derives it (Base is never `phase`) | FormulaSpace (`'wave' \| 'spectrum' \| 'phase'`) | v0.4.0; [`formula-space-derived-not-declared`](codifier/index.html#formula-space-derived-not-declared) |
 | Waveステージ / Wave式 | A stage in the `wave` space: receives the previous sample as `in` and maps it (variables `x` `w` `y` `z` `in`) | WaveStage (`type:'wave'`) | v0.4.0; [`formula-space-derived-not-declared`](codifier/index.html#formula-space-derived-not-declared) |
 | Spectrumステージ / Spectrum式 | A stage in the `spectrum` space: receives a harmonic's magnitude as `in` and maps it (variables `q` `y` `z` `in`) | SpectrumStage (`type:'spectrum'`) | v0.4.0; [`formula-space-derived-not-declared`](codifier/index.html#formula-space-derived-not-declared) |
-| Phaseステージ / Phase式 | A stage in the `phase` space: receives a harmonic's phase as `in` and adds φ(p) to it, in cycles (variables `p` `y` `z` `in`) | PhaseStage (`type:'phase'`) | v0.4.0; [`formula-space-derived-not-declared`](codifier/index.html#formula-space-derived-not-declared) |
+| Phaseステージ / Phase式 | A stage in the `phase` space: receives a harmonic's phase as `in`; its output replaces the phase, in cycles, sine basis (v0.9.0 §6; adding is written `in+…`) (variables `p` `y` `z` `in`) | PhaseStage (`type:'phase'`) | v0.4.0; [`formula-space-derived-not-declared`](codifier/index.html#formula-space-derived-not-declared) |
 | 空間の導出 | Reading a formula's FormulaSpace out of its source text (`p`→phase, `q`→spectrum, `x`/`w`→wave). Returns nothing when the text carries no such variable | getFormulaSpace | v0.4.0; [`formula-space-derived-not-declared`](codifier/index.html#formula-space-derived-not-declared) |
+| 出力の扱い | How one formula's output is taken: as it is (`raw`), clamped to the range Serum 2 clamps that space to (`clamp`: wave −1..1, spectrum/phase 0..1), or scaled so its largest value over all frames is 1 (`normalize`). Each Stage, the Base and the final Out carry one; absent means the default (wave normalize, spectrum/phase raw, Out normalize) | OutputMode (`'raw' \| 'clamp' \| 'normalize'`), `Stage.output`, `Preset.output` (`SignalOutputs { base?, out? }`), OutputModeSwitch | v0.9.0 §6 |
+| 最終出力(Out) | The table after Base and every stage, which is shown, played and exported; its mode sets its size: Clamp or Normalize only, since a raw Out would only repeat the last formula's own mode | Out (`SignalOutputs.out`, `OutMode` = `'clamp' \| 'normalize'`, `DEFAULT_OUT`) | v0.9.0 §6 |
 
 Naming cautions:
 - **A space name alone is the quantity; suffixed with `Stage` it is the段.**

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { makeR } from '$lib/logic/dsp/rand'
 import type { FormulaSpace } from '$lib/types'
-import { getFormulaSpace, VF } from './language'
+import { getFormulaSpace, serumReadsDifferently, VF } from './language'
 import { compile } from './parser'
 
 const R = makeR(0xc0ffee)
@@ -21,6 +21,11 @@ describe('formula parser/compiler', () => {
     expect(evalAt('(2+3)*4')).toBe(20)
     expect(evalAt('2^3')).toBe(8)
     expect(evalAt('7%3')).toBe(1)
+    // Serum 2's integer remainder of the rounded operands (v0.9.0 §2)
+    expect(evalAt('7.4%3')).toBe(1) // 7 % 3
+    expect(evalAt('7.6%3')).toBe(2) // 8 % 3, where a float remainder gives 1.6
+    expect(evalAt('-1.7%2')).toBe(-1) // trunc(-1.2) = -1, the sign follows the dividend
+    expect(evalAt('5%0.4')).toBe(0) // the divisor is at least 1
   })
 
   it('functions and constants', () => {
@@ -55,7 +60,9 @@ describe('getFormulaSpace', () => {
     expect(getFormulaSpace('in*(1+2*w)')).toBe('wave')
     expect(getFormulaSpace('q==1')).toBe('spectrum')
     expect(getFormulaSpace('.005*p^2')).toBe('phase')
-    expect(getFormulaSpace('Q==1')).toBe('spectrum') // identifiers are case-insensitive
+    // As in Serum 2 (v0.9.0 §4): case counts, and q wins over p
+    expect(getFormulaSpace('Q==1')).toBeNull()
+    expect(getFormulaSpace('(q==1)*p')).toBe('spectrum')
   })
 
   it('returns null when no variable names a space', () => {
@@ -74,8 +81,8 @@ describe('getFormulaSpace', () => {
     expect(getFormulaSpace('max(1,2)')).toBeNull() // not `x`
   })
 
-  it('resolves a mixed formula in one fixed order: p, then q, then x/w', () => {
-    expect(getFormulaSpace('q*p')).toBe('phase')
+  it('resolves a mixed formula in one fixed order: q, then p, then x/w (as Serum 2)', () => {
+    expect(getFormulaSpace('q*p')).toBe('spectrum')
     expect(getFormulaSpace('in*q*x')).toBe('spectrum')
     expect(getFormulaSpace('p+x')).toBe('phase')
   })
@@ -107,5 +114,23 @@ describe('variable spaces are exclusive', () => {
     expect(() => compile('in*2', { space: 'wave', isBase: true })).toThrow()
     expect(() => compile('in*2', { space: 'spectrum', isBase: true })).toThrow()
     expect(() => compile('x*2', { space: 'wave', isBase: true })).not.toThrow()
+  })
+})
+
+describe('serumReadsDifferently', () => {
+  it('is empty when Serum reads the formula the same way', () => {
+    expect(serumReadsDifferently('sin(2*pi*x)')).toEqual([])
+    expect(serumReadsDifferently('sqrt(q)*exp(-q)')).toEqual([])
+    expect(serumReadsDifferently('rint(in*4)/4+asin(in)')).toEqual([])
+  })
+
+  it('says when a name counts as `in` in Serum', () => {
+    expect(serumReadsDifferently('min(x,z)')).toEqual(['Serum counts "min" as the variable in'])
+  })
+
+  it('says when the letters give Serum another mode', () => {
+    expect(serumReadsDifferently('pow(x,2)')).toEqual([
+      'Serum reads this as a phase formula (it counts the letters in "pow")',
+    ])
   })
 })
