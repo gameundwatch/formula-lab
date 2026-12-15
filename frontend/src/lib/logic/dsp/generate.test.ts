@@ -55,3 +55,22 @@ describe('frameVars — Serum 2 at 256 frames', () => {
     expect(frameVars('spectrum', 255, F).z).toBeLessThan(1)
   })
 })
+
+describe('q runs 1..1024, as in Serum 2 (v0.9.0 §5)', () => {
+  it('reaches harmonic 1024 in a spectral base', () => {
+    const wt = generate('(q==700)', [], { seed: 1, frameCount: 1 })
+    expect(wt.spectra[0].length).toBe(1025)
+    expect(wt.spectra[0][700]).toBeGreaterThan(0.9)
+  })
+
+  it('scales the half-rate bin once in a Spectrum stage', () => {
+    // a fundamental plus a half-rate cosine; doubling every bin keeps their ratio, so the
+    // shape after the final normalisation must not change
+    const src = 'sin(pi*x)+cos(pi*x*1024)'
+    const opts = { seed: 1, frameCount: 1 }
+    const plain = generate(src, [], opts).table[0]
+    const doubled = generate(src, [{ type: 'spectrum', src: 'in*2', isMuted: false }], opts)
+      .table[0]
+    for (const n of [0, 1, 256, 1023]) expect(doubled[n]).toBeCloseTo(plain[n], 4)
+  })
+})

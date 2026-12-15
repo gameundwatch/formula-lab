@@ -119,8 +119,11 @@ export function generate(src: string, chain: Stage[], opts: GenerateOptions): Wa
             const k = (v * N) / 2 / M // rescale, keep phase
             re[q] *= k
             im[q] *= k
-            re[N - q] *= k
-            im[N - q] *= k
+            // at q = N/2 the mirror is the same slot: scale it once
+            if (N - q !== q) {
+              re[N - q] *= k
+              im[N - q] *= k
+            }
           } else {
             const m = (v * N) / 2 // born-from-zero: sine basis
             re[q] = 0

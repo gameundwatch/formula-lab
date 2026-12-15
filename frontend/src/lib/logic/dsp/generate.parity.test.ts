@@ -32,14 +32,14 @@ function probe(src: string, chain: Stage[], seed: number, frameCount: number) {
 
 describe('generate — parity with origin', () => {
   // v0.9.0 §1: y and z swapped, and Spectrum divides by F (Serum's 256), so a base that
-  // uses y moves.
+  // uses y moves. §5: q runs to 1024, so the q%5 / q%6 terms gain harmonics 513..1024.
   it('A: default spectral base, 64 frames', () => {
     expect(probe(DEF, [], 0xc0ffee, 64)).toEqual({
       isSpectral: true,
       frames: 64,
       len: 2048,
-      pick: [0, 0.0517491, -0.0400208, -0.8913649, 0.1128686, -0.0680705],
-      spick: [0.0441969, 0.0309379, 0, 0],
+      pick: [0, 0.0357042, -0.026569, -0.9996418, 0.0585371, -0.0283404],
+      spick: [0.0291778, 0.0204245, 0, 0],
     })
   })
 
@@ -53,6 +53,7 @@ describe('generate — parity with origin', () => {
     })
   })
 
+  // v0.9.0 §5: the phase stage now also turns harmonics 513..1024 (last-digit drift).
   it('C: base + filter + phaser chain, 8 frames', () => {
     const chain: Stage[] = [
       { type: 'wave', src: 'sin(in*pi)', isMuted: false },
@@ -62,7 +63,7 @@ describe('generate — parity with origin', () => {
       isSpectral: true,
       frames: 8,
       len: 2048,
-      pick: [0.7249981, 0.407409, 0.0595953, 0.7193189, 0.2433094, 0.3751275],
+      pick: [0.7249979, 0.4074091, 0.0595954, 0.7193189, 0.2433094, 0.3751274],
       spick: [0.1203211, 0.4656661, 0.1624038, 0.1519456],
     })
   })
