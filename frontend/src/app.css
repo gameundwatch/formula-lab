@@ -111,7 +111,7 @@ h1 .grad {
 
 .charcount {
     font-family: var(--mono);
-    font-size: 10.5px;
+    font-size: var(--text-label);
     color: var(--faint);
     white-space: nowrap;
 }
@@ -231,8 +231,9 @@ h1 .grad {
 .chain-out {
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 10px 0 22px;
+    gap: 0.6em;
+    padding: 0.6em 1em 0 2.2em;
+    font-size: var(--text-caption);
     color: var(--faint);
 }
 .chain-out > [role="group"] {
