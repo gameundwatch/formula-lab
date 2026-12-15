@@ -56,10 +56,24 @@ export interface CustomTheme extends ThemeSpec {
   id: `custom:${string}`
 }
 
+/**
+ * How a formula's output is taken (v0.9.0 §6): as it is, clamped to the range Serum 2
+ * clamps to, or scaled so its largest value over all frames is 1.
+ */
+export type OutputMode = 'raw' | 'clamp' | 'normalize'
+
 export interface Stage {
   type: FormulaSpace
   src: string
   isMuted: boolean
+  /** Absent: the space's default (`defaultOutput`) */
+  output?: OutputMode
+}
+
+/** The Base formula's and the final Out's modes. Absent: the defaults. */
+export interface SignalOutputs {
+  base?: OutputMode
+  out?: OutputMode
 }
 
 export interface Preset {
@@ -67,6 +81,7 @@ export interface Preset {
   name: string
   base: string
   chain: Stage[]
+  output?: SignalOutputs
 }
 
 export interface Snippet {

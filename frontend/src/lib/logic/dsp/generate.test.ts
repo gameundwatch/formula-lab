@@ -74,3 +74,39 @@ describe('q runs 1..1024, as in Serum 2 (v0.9.0 §5)', () => {
     for (const n of [0, 1, 256, 1023]) expect(doubled[n]).toBeCloseTo(plain[n], 4)
   })
 })
+
+// v0.9.0 §6: each formula's output mode, and the Phase stage setting the phase.
+describe('output modes', () => {
+  const opts = { seed: 1, frameCount: 2 }
+  const peak = (t: Float32Array[]) => Math.max(...t.map((a) => Math.max(...a.map(Math.abs))))
+
+  it('Out normalises by default and passes values through when raw', () => {
+    expect(peak(generate('3*sin(pi*x)', [], opts).table)).toBeCloseTo(1, 5)
+    const raw = generate('3*sin(pi*x)', [], { ...opts, output: { base: 'raw', out: 'raw' } })
+    expect(peak(raw.table)).toBeCloseTo(3, 3)
+  })
+
+  it('clamps a waveform to -1..1 like Serum 2', () => {
+    const t = generate('3*sin(pi*x)', [], { ...opts, output: { base: 'clamp', out: 'raw' } }).table
+    expect(peak(t)).toBeCloseTo(1, 5)
+    expect(t[0].filter((v) => Math.abs(v) === 1).length).toBeGreaterThan(100) // flattened tops
+  })
+
+  it('clamps a Spectrum stage to 0..1, so a negative magnitude goes to 0', () => {
+    const base = '(q==1)+(q==2)'
+    const chain = [
+      { type: 'spectrum' as const, src: '-in', isMuted: false, output: 'clamp' as const },
+    ]
+    const t = generate(base, chain, { ...opts, output: { out: 'raw' } }).table
+    expect(peak(t)).toBeLessThan(1e-6)
+  })
+
+  it('a Phase stage sets the phase: `in` keeps it and `0` puts every harmonic at sine phase', () => {
+    const base = 'sin(pi*x+1)+0.5*sin(2*pi*x+2)'
+    const plain = generate(base, [], opts).table[0]
+    const keep = generate(base, [{ type: 'phase', src: 'in', isMuted: false }], opts).table[0]
+    for (const n of [0, 300, 1500]) expect(keep[n]).toBeCloseTo(plain[n], 4)
+    const zero = generate(base, [{ type: 'phase', src: '0', isMuted: false }], opts).table[0]
+    expect(zero[0]).toBeCloseTo(0, 5) // sines all start at 0 at the frame start (x = -1)
+  })
+})

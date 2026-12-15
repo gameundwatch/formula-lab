@@ -53,7 +53,8 @@ describe('generate — parity with origin', () => {
     })
   })
 
-  // v0.9.0 §5: the phase stage now also turns harmonics 513..1024 (last-digit drift).
+  // v0.9.0 §5: the phase stage also turns harmonics 513..1024. §6: a Phase stage now sets
+  // the phase (as Serum 2) instead of adding to it, so the shape moves.
   it('C: base + filter + phaser chain, 8 frames', () => {
     const chain: Stage[] = [
       { type: 'wave', src: 'sin(in*pi)', isMuted: false },
@@ -63,8 +64,8 @@ describe('generate — parity with origin', () => {
       isSpectral: true,
       frames: 8,
       len: 2048,
-      pick: [0.7249979, 0.4074091, 0.0595954, 0.7193189, 0.2433094, 0.3751274],
-      spick: [0.1203211, 0.4656661, 0.1624038, 0.1519456],
+      pick: [0.497853, 0.6120997, 0.0233519, 0.4911392, 0.1152602, -0.3199896],
+      spick: [0.071166, 0.2754264, 0.0960566, 0.0898709],
     })
   })
 })
