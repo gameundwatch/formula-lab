@@ -1,8 +1,8 @@
 <script lang="ts">
   import { DragDropProvider } from '@dnd-kit/svelte'
-  import { Accessibility } from '@dnd-kit/dom'
+  import { Accessibility, DragDropManager, KeyboardSensor } from '@dnd-kit/dom'
   import type { DragEndEvent, DragOverEvent, DragStartEvent } from '@dnd-kit/dom'
-  import type { ComponentProps } from 'svelte'
+  import { type ComponentProps, flushSync } from 'svelte'
   import { app } from '$lib/state.svelte'
   import ArrowDownIcon from '@lucide/svelte/icons/arrow-down'
   import PlusIcon from '@lucide/svelte/icons/plus'
@@ -42,10 +42,12 @@
     pickedUpFrom = -1
   }
 
+  function describe(i: number): string {
+    return `${SPACE_LABEL[app.chain[i].type]} stage, position ${i + 1} of ${app.chain.length}`
+  }
   function at(id: unknown): string | undefined {
     const i = indexOfId(id)
-    if (i < 0) return undefined
-    return `${SPACE_LABEL[app.chain[i].type]} stage, position ${i + 1} of ${app.chain.length}`
+    return i < 0 ? undefined : describe(i)
   }
   const plugins: Provider['plugins'] = (defaults) =>
     defaults.map((p) =>
@@ -69,6 +71,56 @@
           })
         : p,
     )
+  // The pointer drags through dnd-kit; the keyboard is handled below instead. dnd-kit's
+  // keyboard sensor steps by measured positions, and closing the editor on pick-up
+  // moves every row, so its steps landed a row off.
+  const sensors: Provider['sensors'] = (defaults) => defaults.filter((s) => s !== KeyboardSensor)
+  // Built here with the plugins above: the provider's own manager starts with the
+  // default announcements and keeps them even when other plugins are passed later.
+  const manager = new DragDropManager({ plugins, sensors })
+
+  // Keyboard reorder on a row's grip: Space or Enter picks up and drops, the arrow keys
+  // move one row, Escape puts it back.
+  let lifted = $state<{ from: number; now: number } | null>(null)
+  let keyboardStatus = $state('')
+
+  function focusGrip(i: number) {
+    flushSync()
+    document.querySelectorAll<HTMLElement>('#chainList .drag-handle')[i]?.focus()
+  }
+
+  function onGripKey(e: KeyboardEvent, i: number) {
+    const pick = e.key === ' ' || e.key === 'Enter'
+    if (!lifted) {
+      if (!pick) return
+      e.preventDefault()
+      lifted = { from: i, now: i }
+      app.editTarget = { kind: 'none' }
+      keyboardStatus = `Picked up ${describe(i)}.`
+      focusGrip(i)
+      return
+    }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault()
+      const to = lifted.now + (e.key === 'ArrowDown' ? 1 : -1)
+      if (to < 0 || to >= app.chain.length) return
+      app.moveStage(lifted.now, to)
+      lifted.now = to
+      keyboardStatus = `Moved to ${describe(to)}.`
+      focusGrip(to)
+    } else if (pick) {
+      e.preventDefault()
+      keyboardStatus = `Dropped at ${describe(lifted.now)}.`
+      lifted = null
+    } else if (e.key === 'Escape') {
+      e.preventDefault()
+      const { from, now } = lifted
+      app.moveStage(now, from)
+      keyboardStatus = `Reorder cancelled. Back to ${describe(from)}.`
+      lifted = null
+      focusGrip(from)
+    }
+  }
 
   const charCount = $derived(app.canonicalBase.trim().length)
 </script>
@@ -104,14 +156,21 @@
       <div class="chain-empty">Empty</div>
     {:else}
       <div class="chain-conn"><ArrowDownIcon class="size-3" /><span class="chain-conn-label">Base</span></div>
-      <DragDropProvider {plugins} {onDragStart} {onDragOver} {onDragEnd}>
+      <DragDropProvider {manager} {plugins} {sensors} {onDragStart} {onDragOver} {onDragEnd}>
         {#each app.chain as stage, i (stage)}
-          <ChainRow {stage} {i} isOpen={isStageOpen(i)} />
+          <ChainRow
+            {stage}
+            {i}
+            isOpen={isStageOpen(i)}
+            isLifted={lifted?.now === i}
+            ongripkey={(e) => onGripKey(e, i)}
+          />
           <div class="chain-conn"><ArrowDownIcon class="size-3" />{#if i === app.chain.length - 1}<span class="chain-conn-label">Out</span>{/if}</div>
         {/each}
       </DragDropProvider>
     {/if}
   </div>
+  <div class="sr-only" aria-live="assertive" data-testid="reorder-status">{keyboardStatus}</div>
 
   <Button variant="outline" class="ghost-row mt-2 w-full justify-start" onclick={() => app.addStage()}
     ><PlusIcon /> Add</Button
