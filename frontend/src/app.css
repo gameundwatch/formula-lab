@@ -533,9 +533,9 @@ canvas {
     align-items: center;
 }
 .section-title {
-    /* a block with room under it, like the panels' headings (.panel h2) */
+    /* a block with room under it, like the panels' headings (.panel h2): 10px at 11px */
     display: block;
-    margin-bottom: 10px;
+    margin-bottom: 0.91em;
     font-family: var(--body);
     font-size: 11px;
     font-weight: 600;
