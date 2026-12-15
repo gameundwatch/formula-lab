@@ -28,6 +28,8 @@
   import { Toggle } from '$lib/components/ui/toggle'
   import SpaceBadge from '$lib/components/kit/SpaceBadge.svelte'
   import Editor from './Editor.svelte'
+  import OutputModeSwitch from '$lib/components/kit/OutputModeSwitch.svelte'
+  import { defaultOutput } from '$lib/logic/dsp/generate'
 
   let {
     stage,
@@ -96,6 +98,12 @@
     }}
   />
   <div class="chain-ops">
+    <OutputModeSwitch
+      value={stage.output ?? defaultOutput(stage.type)}
+      space={stage.type}
+      onchange={(mode) => app.setStageOutput(i, mode)}
+      data-testid="stage-output"
+    />
     <!-- Off: red line and red text. On: filled red, so a muted stage reads at a glance. -->
     <Toggle
       variant="outline"
