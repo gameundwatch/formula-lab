@@ -167,9 +167,10 @@ pnpm format     # Biome 自動整形
 ## 7. 既知の課題(Known issues)
 
 技術課題・後回し事項は **`docs/issues.md`** に集約。特筆:
-- 未解決: CSP の `unsafe-eval`(ISSUE-003)、CDN セルフホスト(ISSUE-005)、Zod 化
+- 未解決: CSP の `unsafe-eval`(ISSUE-003)、Zod 化
   (ISSUE-006)、レスポンシブ(ISSUE-007)、補完がスニペットを変数空間で絞らない
   (ISSUE-009)。
+- 解決済み: フォントとアイコンの CDN(ISSUE-005)は v0.8.0 でアプリと一緒に配るようにした。
 - 解決済み: 試聴の途切れと Safari 無音(ISSUE-001/002)は v0.2.0 の AudioWorklet 化で
   done。音エンジンは `src/lib/data/player.svelte.ts` に隔離されている。スニペット分類の
   再設計(ISSUE-008)は v0.6.0 で done。
