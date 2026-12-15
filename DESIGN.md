@@ -89,6 +89,7 @@ frontend/src/
 | v0.7.0 | ✅ `App.svelte` の Preview / Export を1行に統合しヘッダー直下へ、Refresh 撤去、E2E 1本 | `docs/milestones/v0.7.0.md` |
 | v0.8.0 | ✅ `components/` を shadcn-svelte と kit で再構成、組み込みの4テーマとユーザー定義のテーマ(配色の経路は1つ)、フォント/アイコンのセルフホスト、UI 文言を `RULES.md` に揃える、ポインタ/キーボードの並べ替えとビジュアル回帰の E2E | `docs/milestones/v0.8.0.md` |
 | v0.9.0 | `logic/dsp/generate.ts` / `logic/formula/` / `constants.ts`(Serum parity) | `docs/milestones/v0.9.0.md` |
+| v0.10.0 | Frames × Samples の表示、Samples(256〜2048)を選んで 2048 点へ引き伸ばす | `docs/milestones/v0.10.0.md` |
 
 ## Confirmed Decisions
 
@@ -119,7 +120,8 @@ frontend/src/
 | v0.6.0 | スニペットの分類を enum からタグへ | ✅ |
 | v0.7.0 | Preview & Export update | ✅ 実装済み(PR #14)。レイアウトは後続で詰める |
 | v0.8.0 | Style update | ✅ 実装済み(PR #25〜#36) |
-| v0.9.0 | Serum parity | 計画済(項目ごとに議論) |
+| v0.9.0 | Serum parity | 議論中(§2〜§4 と §1 は決定、`docs/milestones/v0.9.0.md`) |
+| v0.10.0 | Frames × Samples | 計画済 |
 | — | 説明書 + Reference ドック / README 英語化 ほか | `docs/milestones/unassigned.md` |
 
 ## Undecided
