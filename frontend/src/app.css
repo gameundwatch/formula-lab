@@ -1,14 +1,17 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn-svelte/tailwind.css";
-@import "@fontsource-variable/geist";
+/* Fonts are served with the app (ISSUE-005): no request to a font CDN. */
+@import "@fontsource-variable/unbounded";
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/jetbrains-mono";
 
 :root {
     /* The theme's own values are written on <html> by render/theme.ts (one ThemeSpec
        per theme, built-in or user). Here only the fonts and the names shadcn reads. */
-    --mono: "JetBrains Mono", monospace;
-    --body: "Space Grotesk", sans-serif;
-    --disp: "Unbounded", sans-serif;
+    --mono: "JetBrains Mono Variable", monospace;
+    --body: "Space Grotesk Variable", sans-serif;
+    --disp: "Unbounded Variable", sans-serif;
     --background: var(--bg);
     --foreground: var(--text);
     --card: var(--panel);
