@@ -62,6 +62,17 @@ flowchart LR
 - ロケータは `data-testid`(play / export-wav / export-png / import-preset)。
   文言変更や UI 再設計で無効化されないため。
 
+## gapple
+
+- 機能・不具合・技術的負債は [`features.yaml`](./gapple/features.yaml) だけに書く。版ごとの計画の文書は
+  作らない。
+- 読み書きは [`gapple`](https://github.com/gameundwatch/gapple) スキルで行う。スキルはこのリポジトリに含めず、
+  `.claude/skills/gapple/` に導入して使う。欄の意味、書く視点、足し方、反映のしかたは、その `SKILL.md` にある。
+- `aliases` の旧番号の出どころは、どれも `v0.10.0` のタグにある。`ISSUE-NNN` は `docs/issues.md`、
+  `vX.Y.Z §N` と `vX.Y.Z stage N` は `docs/milestones/vX.Y.Z.md`、`U-N` は `DESIGN.md`「Undecided」。
+- 項目に属さない決定は `DESIGN.md` と `docs/codifier/` に書く。
+- 編集したら `python3 .claude/skills/gapple/scripts/gapple.py check` を通す。
+
 ## バージョニング
 
 - **準拠**: Semantic Versioning 2.0.0。参照: [`semver.md`](./semver.md)
@@ -83,8 +94,8 @@ flowchart LR
 | 後方互換のバグ修正 | PATCH | PATCH |
 | 公開 API に触れない変更(テスト・CI・ドキュメント) | 版を切らない | 版を切らない |
 
-- **0.y.z の間**は仕様 4 に従う。後方互換を壊す変更は MINOR で上げ、milestone(`docs/milestones/`)とリリース
-  ノートに「破壊的」と明記する。1.0.0 へ上げる条件は別途決める。
+- **0.y.z の間**は仕様 4 に従う。後方互換を壊す変更は MINOR で上げ、`docs/gapple/features.yaml` の
+  該当する項目に `breaking: true` を付け、リリースノートに「破壊的」と明記する。1.0.0 へ上げる条件は別途決める。
 - **適用範囲**: v0.6.0 の次の版から。v0.1.0〜v0.6.0 のタグと Release は書き換えない
   (仕様 3)。過去の番号は当時の付け方のまま残す。
 - **形式番号は別物**: `Preset.formatVersion`、スニペット export の `version`、

@@ -82,16 +82,6 @@ frontend/src/
 | Vitest | `components/SignalCard.reorder.test.ts` | Chain の並べ替え |
 | Playwright | `e2e/audio-worklet` / `export` / `import-reload` / `snippet-roundtrip` | ブラウザでしか壊れない経路 |
 
-### Target
-
-| 版 | 変わる場所 | 出典 |
-|---|---|---|
-| v0.7.0 | ✅ `App.svelte` の Preview / Export を1行に統合しヘッダー直下へ、Refresh 撤去、E2E 1本 | `docs/milestones/v0.7.0.md` |
-| v0.8.0 | ✅ `components/` を shadcn-svelte と kit で再構成、組み込みの4テーマとユーザー定義のテーマ(配色の経路は1つ)、フォント/アイコンのセルフホスト、UI 文言を `RULES.md` に揃える、ポインタ/キーボードの並べ替えとビジュアル回帰の E2E | `docs/milestones/v0.8.0.md` |
-| v0.9.0 | ✅ y/z・`%`・空間の判定・q/p の範囲(1..1024)を Serum 2 に揃え、式ごと・Base・Out に出力の扱い(Raw/Clamp/Norm、Out は Clamp/Norm)、Phase の段は位相を置き換える | `docs/milestones/v0.9.0.md` |
-| v0.10.0 | ✅ 式の `=`(代入)と最上位のカンマを受け付ける。Serum で1フレームしか埋まらない式に注記を出す | `docs/milestones/v0.10.0.md` |
-| v0.11.0 | Frames × Samples の表示、Samples(256〜2048)を選んで 2048 点へ引き伸ばす | `docs/milestones/v0.11.0.md` |
-
 ## Confirmed Decisions
 
 | ID | Decision | Context |
@@ -106,45 +96,29 @@ frontend/src/
 | D-8 | UI は英語のみ。i18n はやらない(ISSUE-004 won't-do) | v0.5.0 |
 | D-9 | 版は SemVer 2.0.0。v0.6.0 の次から適用、0.y.z の間は破壊的変更で MINOR | 2026-12-09 `docs/workflow.md` |
 | D-10 | `floor` `ceil` `round` `pow` `!` は Serum に無いが、Formula Lab 独自機能として残す | 2026-12-09 Serum 2 解析後 |
-| D-11 | Serum との差の是正は v0.9.0「Serum parity」に集める | 2026-12-09 |
+| D-11 | Serum との差の是正は v0.9.0「Serum parity」に集める。Serum 2(v2.1.5)の挙動は arm64 版の静的解析(リポジトリ外の `~/Desktop/resarch/serum2-formula.md`)から決め、実機では計測しない。既存のプリセットと共有リンクは変換せずに読む | 2026-12-09、2026-12-15 |
 | D-12 | 開発ルールは `RULES.md` に従う(UI ラベルは1語、ボタンは動詞・ラベルは名詞 等) | `RULES.md` |
 | D-13 | Preview / Export は1行(Play・Note・Position │ Frames・Export)でヘッダー直下。Refresh は撤去 | v0.7.0(PR #14)、モック r4 |
+| D-14 | 計算は double、格納は float32 のまま残す。全演算を float32 に丸めると遅く複雑になり、差は桁落ち・発散する式に限られる | v0.9.0(2026-12-15) |
 
-## Milestone Track
+## Gapple
 
-| 版 | 主題 | Status |
-|---|---|---|
-| v0.2.0 | AudioWorklet 移行 / 3層の再定義(ISSUE-001/002) | ✅ |
-| v0.3.0 | Fix Editor update | ✅ |
-| v0.4.0 / v0.4.1 | 変数空間を見せる / Chain の並べ替え | ✅ |
-| v0.5.0 / v0.5.1 | UI の英語化 / Playwright 基盤 | ✅ |
-| v0.6.0 | スニペットの分類を enum からタグへ | ✅ |
-| v0.7.0 | Preview & Export update | ✅ 実装済み(PR #14)。レイアウトは後続で詰める |
-| v0.8.0 | Style update | ✅ 実装済み(PR #25〜#36) |
-| v0.9.0 | Serum parity | ✅ 実装済み(PR #41)。既存のプリセットの出力が変わる(破壊的) |
-| v0.10.0 | Assignment | ✅ 実装済み。今通る式の出力は変わらない(後方互換の機能追加) |
-| v0.11.0 | Frames × Samples | 計画済 |
-| — | 説明書 + Reference ドック / README 英語化 ほか | `docs/milestones/unassigned.md` |
+機能・不具合・技術的負債と、反映した版: `docs/gapple/features.yaml`
 
 ## Undecided
+
+未反映の課題は `docs/gapple/features.yaml`(`version: null`)に置く。U-9〜U-15 はそこへ移した(`aliases` で引ける)。
 
 | ID | Item | Note |
 |---|---|---|
 | ~~U-1~~ | ~~Preview / Export 欄の配置~~ | 解決 → D-13 |
 | ~~U-2~~ | ~~Refresh の扱い~~ | 解決 → D-13(撤去) |
 | ~~U-3~~ | ~~Export の区別のつけ方~~ | 解決 → アイコン+拡張子の札、`aria-label` は `Export .wav` / `Export .png` |
-| ~~U-4~~ | ~~y と z の定義~~ | 解決 → v0.9.0 §1(入れ替え、分母を Serum に揃える) |
-| ~~U-5~~ | ~~`%` の意味~~ | 解決 → v0.9.0 §2(Serum の整数の剰余) |
-| ~~U-6~~ | ~~計算精度~~ | 解決 → v0.9.0 §3(今のまま) |
-| ~~U-7~~ | ~~モードの判定~~ | 解決 → v0.9.0 §4(q 優先・大文字を区別、誤検出は注記) |
-| ~~U-8~~ | ~~q の範囲~~ | 解決 → v0.9.0 §5(1..1024) |
-| U-9 | CSP の `unsafe-eval` | ISSUE-003(deferred) |
-| U-10 | CDN のセルフホスト | ✅ ISSUE-005 は v0.8.0 で done(PR #34) |
-| U-11 | import 検証の Zod 化 | ISSUE-006(deferred) |
-| U-12 | レスポンシブ / モバイル | ISSUE-007(deferred) |
-| U-13 | 補完がスニペットを変数空間で絞らない | ISSUE-009(deferred) |
-| U-14 | codifier の粒度しきい値 | `docs/codifier/config.json` が無く、仮の値(convention ≥2 / principle ≥5)で数えている |
-| U-15 | `e2e/snippet-roundtrip.spec.ts` の不安定さ | 1本が時々落ちる(main で 6回中1回)。e2e は Ruleset の必須チェックなので PR が止まりうる |
+| ~~U-4~~ | ~~y と z の定義~~ | 解決 → `match-frame-variables`(入れ替え、分母を Serum に揃える) |
+| ~~U-5~~ | ~~`%` の意味~~ | 解決 → `match-remainder`(Serum の整数の剰余) |
+| ~~U-6~~ | ~~計算精度~~ | 解決 → D-14(今のまま) |
+| ~~U-7~~ | ~~モードの判定~~ | 解決 → `match-space-detection`(q 優先・大文字を区別、誤検出は注記) |
+| ~~U-8~~ | ~~q の範囲~~ | 解決 → `extend-harmonics`(1..1024) |
 
 ## Skills
 
@@ -154,3 +128,4 @@ frontend/src/
 | `codifier-collect` | 履歴から決定、コードから定義を拾う | 同上 |
 | `codifier-disjoint` | 重複する記事を見つけ、早い方へ統合を指示する | 同上 |
 | `lexicon` | 用語の読み書き | `frontend/skills-lock.json`(gameundwatch/lexicon) |
+| `gapple` | 機能・不具合・技術的負債を `docs/gapple/features.yaml` で読み書きする | https://github.com/gameundwatch/gapple |

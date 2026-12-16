@@ -1,0 +1,725 @@
+# 書き方: https://github.com/gameundwatch/gapple
+
+- id: edit-base-formula
+  type: feature
+  title: Base の式の編集
+  version: v0.1.0
+  problem: |
+    Serum 内蔵の Formula 欄は文字数に上限があり、ハイライトも整形も補完もない。長い式を書けない。
+  goal:
+    - 文字数の上限なしに Base の式を書ける
+    - ハイライト、整形(Shift+Alt+F)、補完、Alt+ドラッグの数値スクラブが使える
+  links:
+    - https://github.com/gameundwatch/formula-lab/pull/1
+
+- id: chain-stages
+  type: feature
+  title: Chain
+  version: v0.1.0
+  problem: |
+    Serum の Formula 欄は式を1つしか持てず、出力に次の加工を重ねられない。
+  goal:
+    - Base の出力に、段を順に適用できる
+    - 段ごとに Mute と削除ができる
+  links:
+    - https://github.com/gameundwatch/formula-lab/pull/1
+
+- id: view-wavetable
+  type: feature
+  title: 波形の可視化
+  version: v0.1.0
+  problem: |
+    式が作る波形・倍音・位相を見られず、式を変えた結果を音だけで判断することになる。
+  goal:
+    - Waveform / Spectrum / Phase / Table(3D 俯瞰)の4つのビューで見られる
+  links:
+    - https://github.com/gameundwatch/formula-lab/pull/1
+
+- id: preview-sound
+  type: feature
+  title: 試聴
+  version: v0.1.0
+  problem: |
+    作った波形を聴くには、書き出して Serum に読み込むしかない。
+  goal:
+    - ブラウザでテーブルを鳴らせる
+    - 音の高さ(Note)と位置(Position)を選べる
+  links:
+    - https://github.com/gameundwatch/formula-lab/pull/1
+
+- id: export-for-serum
+  type: feature
+  title: Serum への書き出し
+  version: v0.1.0
+  problem: |
+    ここで作った波形を Serum に渡す手段がない。式を貼り付けると文字数の上限にかかる。
+  goal:
+    - clm チャンク付きの .wav を書き出せる
+    - Image Import 用の .png(2048×256)を書き出せる
+  links:
+    - https://github.com/gameundwatch/formula-lab/pull/1
+
+- id: keep-snippets
+  type: feature
+  title: スニペット辞典
+  version: v0.1.0
+  problem: |
+    よく使う式の断片を、毎回書き直すことになる。
+  goal:
+    - 断片を登録し、補完から挿入できる
+    - 辞典を JSON で入出力できる
+  links:
+    - https://github.com/gameundwatch/formula-lab/pull/1
+
+- id: share-presets
+  type: feature
+  title: プリセットの保存と共有
+  version: v0.1.0
+  problem: |
+    作った Base と Chain を残せず、他の人にも渡せない。
+  goal:
+    - JSON ファイルに保存し、読み込める
+    - 共有リンク(URL ハッシュ)で渡せる
+    - 作業状態が localStorage に残る
+  links:
+    - https://github.com/gameundwatch/formula-lab/pull/1
+
+- id: stop-preview-dropouts
+  type: bug
+  title: 再生中のスクラブで音が途切れる
+  version: v0.2.0
+  problem: |
+    再生しながら Alt+ドラッグなどで数値を速く動かすと、音がプチッと途切れる。
+  goal:
+    - 再生中に数値を連続で変えても、音が途切れない(behavior-checklist の項目 41)
+    - 新しいテーブルが届くまで、前のテーブルで鳴り続ける
+  notes: |
+    原因は FFT の速さではなく、メインスレッドの取り合い。試聴音を作る ScriptProcessorNode と
+    generate() が同じスレッドで動き、generate() が数十 ms 走る間に音のバッファが尽きる。
+    音を AudioWorklet に移し、専用のスレッドで鳴らす。generate() の Web Worker 化と、スクラブの
+    間引きは含めない。
+    - DSP ライブラリには替えない。FFT だけ速くしても、メインスレッドをふさぐ構造は変わらない
+    - 使われていない Scan / LFO は先に撤去する。onScanPos が worklet から main への唯一の逆方向の
+      通信で、残すと通知の間引きとスレッド間の順序が論点になる
+    - worklet は vite.worklet.config.ts で事前にビルドする。`?worker&url` は dev で、
+      `new URL(..., import.meta.url)` は build で動かず、esbuild は新しい依存になる
+  links:
+    - docs/codifier/index.html#playback-runs-in-audioworklet
+    - https://github.com/gameundwatch/formula-lab/pull/3
+  aliases: [ISSUE-001]
+
+- id: play-on-safari
+  type: bug
+  title: Safari で試聴が鳴らない
+  version: v0.2.0
+  problem: |
+    Safari で Play を押しても音が出ない。Chrome では鳴る。
+  goal:
+    - 実機の Safari で音が出る(behavior-checklist の項目 22)
+  notes: |
+    原因は Safari の ScriptProcessorNode。resume() をクリックの中で呼ぶ、音のグラフを同期で作る、
+    無音を1フレーム鳴らす、のどれでも直らない。AudioWorklet に移す。
+    ScriptProcessorNode へのフォールバックは残さない。残すと Safari が壊れた方を選ぶ余地が残る。
+    CI では確かめられない。ヘッドレスは無音で、Playwright の WebKit は Safari そのものではない。
+  links:
+    - docs/codifier/index.html#playback-runs-in-audioworklet
+    - https://github.com/gameundwatch/formula-lab/pull/3
+  aliases: [ISSUE-002]
+
+- id: edit-in-row
+  type: feature
+  title: 行の中の編集
+  version: v0.3.0
+  problem: |
+    Editor が Base と Chain の一覧の横に並び、同じ式の入力欄が2つある。利用者は一覧の方を
+    直接操作しようとしてしまう。
+  goal:
+    - 選んだ行だけがその場で伸びて、整形した式の編集欄になる
+    - 畳まれた行は式を1行で表示し、行の見出しの位置は開閉で動かない
+    - Tab / Shift+Tab で字下げし、Esc で補完を閉じるか入力欄から抜ける
+  notes: |
+    - 畳まれた行には整形前の1行を出す。整形後の先頭行(`(q==1)` など)では式を見分けられない
+    - フォーカスを外しても畳まない。mousedown の時点で行が動き、別の行を押してしまう
+  links:
+    - docs/codifier/index.html#editor-opens-in-selected-row
+    - https://github.com/gameundwatch/formula-lab/pull/5
+
+- id: show-formula-space
+  type: feature
+  title: 変数空間の表示
+  version: v0.4.0
+  breaking: true
+  problem: |
+    式が波形・倍音・位相のどれを書き換えるのか、画面から見分けられない。
+  goal:
+    - 式が Wave / Spectrum / Phase のどれに属するかを、バッジと変数の色で示す
+    - 他の空間の変数を使った式はエラーになる。Base は Wave か Spectrum だけになる
+    - 段の追加が1つのボタンにまとまり、空の行は Wave で始まる
+  notes: |
+    空間は利用者に選ばせず、式のテキストから導く。Distortion ボタンを足して分類を宣言させる案は
+    採らない。
+    - 導けない式(`in*.5` など)では、記録した段の型を保つ。バッジのクリックでも変えられ、最後の操作が
+      勝つ。Base は記録先がないのでクリックできない
+    - 旧い段の型 filter / phaser は、読み替えずに捨てる
+  links:
+    - docs/codifier/index.html#formula-space-derived-not-declared
+    - https://github.com/gameundwatch/formula-lab/pull/7
+
+- id: reorder-chain
+  type: feature
+  title: 動きの見える並べ替え
+  version: v0.4.1
+  problem: |
+    Chain を並べ替えると、離した瞬間に行が移り、どの行がどこへ動いたか分からない。
+    キーボードでは並べ替えられない。
+  goal:
+    - つかんでいる間、周りの行が動いて行き先を示す
+    - グリップの上で Space でつかみ、↑ / ↓ で動かし、Space で置き、Escape で戻せる
+    - 段の種類と位置を英語で読み上げる
+  notes: |
+    - dnd-kit を使う。つかんだ行の式の欄は閉じる
+    - 段の id は契約(Preset / Stage)に入れず、実行時に WeakMap で持つ
+  links:
+    - docs/codifier/index.html#chain-reorder-uses-dnd-kit
+    - https://github.com/gameundwatch/formula-lab/pull/8
+
+- id: show-english-ui
+  type: feature
+  title: 英語の UI
+  version: v0.5.0
+  problem: |
+    UI の文字列が日本語で直接書かれている。音楽機材で英語以外の表記をする慣例は薄い。
+    コントロールごとに説明が付き、画面が説明で埋まっている。
+  goal:
+    - 配信されるアプリに日本語が出ない
+    - コントロールの名前だけが残り、動作と概念の説明が画面から消える
+  notes: |
+    翻訳カタログも言語の切り替えも作らず、英語を直接書く。消した説明は説明書に置く(write-manual)。
+    日本語の混入を調べる CI の検査は置かない。UI の文字列とコメントを区別できない。
+  links:
+    - docs/codifier/index.html#no-japanese-check-in-ci
+    - https://github.com/gameundwatch/formula-lab/pull/10
+  aliases: [ISSUE-004]
+
+- id: tag-snippets
+  type: feature
+  title: スニペットのタグ
+  version: v0.6.0
+  breaking: true
+  problem: |
+    スニペットの分類が6つに固定されている。modulator には該当がなく、spectrum・additive・q-map の
+    境目も曖昧で、目的から探せない。
+  goal:
+    - スニペットに自由なタグを付けられる
+    - 辞典をタグのチップで絞り込める(複数選ぶと AND)
+  notes: |
+    用途は利用者ごとに違うので、分類の体系は作り直さず、固定の分類をなくす。
+    - タグは小文字の識別子で、1つ 32 文字・1スニペット 8 個まで。不正なタグだけを落とす
+    - 旧い category は変換せずに捨てる。挿入位置の指定(sel / caret)も廃止する
+    - 変数空間は式から導けるが、分類には使わない
+    - 挿入は補完だけが受け持ち、辞典は管理に徹する。20 件の規模なので検索欄は置かない
+  links:
+    - docs/codifier/index.html#snippets-classified-by-tags
+    - https://github.com/gameundwatch/formula-lab/pull/12
+  aliases: [ISSUE-008]
+
+- id: restore-default-snippets
+  type: feature
+  title: 既定のスニペットの復元
+  version: v0.6.0
+  problem: |
+    既定のスニペットは localStorage が空のときしか入らない。改良しても、既存の利用者に届かない。
+  goal:
+    - 辞典のボタンで、既定のスニペットを読み込み直せる
+    - 実行する前に、足す件数と上書きする件数を示して確認を取る
+  notes: |
+    同名のものは上書きする。同名を飛ばす案は、改良が届かないままになるので採らない。
+  links:
+    - https://github.com/gameundwatch/formula-lab/pull/12
+
+- id: register-snippet-from-selection
+  type: feature
+  title: 選択範囲からのスニペット登録
+  version: v0.6.0
+  problem: |
+    書いた式の一部をスニペットにするには、辞典を開いて貼り直す必要がある。
+  goal:
+    - 式の一部を選んで Shift+Alt+S を押すと、その文字列が入った追加フォームが開く
+  notes: |
+    画面に入口は出さず、説明書で告知する(write-manual)。
+  links:
+    - https://github.com/gameundwatch/formula-lab/pull/12
+
+- id: unify-preview-and-export
+  type: feature
+  title: 試聴と書き出しの1行化
+  version: v0.7.0
+  problem: |
+    試聴の欄の役割が曖昧で、書き出しと2段に分かれて場所を取る。Refresh は押しても何も変わらない。
+  goal:
+    - Play・Note・Position と Frames・Export が1行に並び、ヘッダーの直下に置かれる
+    - Export がアイコンと拡張子で区別できる
+    - Refresh がなくなる
+  notes: |
+    Frames は書き出す中身も決めるので、Export の隣に置く。作業状態は編集のたびに保存されているので、
+    Refresh は要らない。
+  links:
+    - https://github.com/gameundwatch/formula-lab/pull/14
+
+- id: switch-themes
+  type: feature
+  title: テーマの切り替え
+  version: v0.8.0
+  problem: |
+    見た目が1種類しかない。部品ごとの CSS に値が直接書かれ、配色や質感を変えられない。
+  goal:
+    - Default / Manuscript / Skeuo / Brutal をヘッダーで選べる
+    - 選択が次に開いたときも残り、最初の描画から効く
+  notes: |
+    画面を shadcn-svelte とアプリ用の部品(kit)で組み直してから、テーマを足す。
+    - テーマが変えるのは配色・角丸・影・線の太さ。文字の大きさとレイアウトは変えない
+    - 空間・構文・状態の色は意味を持つので色相を固定し、テーマは明るさと鮮やかさだけを変える
+    - テーマに明暗の区別を持たせず、prefers-color-scheme にも従わない。shadcn の部品を足すときは
+      `dark:` の指定を外す
+    - 配色の経路は1つ。組み込みも利用者のテーマも ThemeSpec から deriveThemeVars で導き、app.css に
+      テーマごとの値を置かない
+  links:
+    - https://github.com/gameundwatch/formula-lab/pull/22
+    - https://github.com/gameundwatch/formula-lab/pull/26
+    - https://github.com/gameundwatch/formula-lab/pull/27
+    - https://github.com/gameundwatch/formula-lab/pull/28
+    - https://github.com/gameundwatch/formula-lab/pull/29
+    - https://github.com/gameundwatch/formula-lab/pull/32
+  aliases: [v0.8.0 stage 1, v0.8.0 stage 2, v0.8.0 stage 3, v0.8.0 stage 4, v0.8.0 stage 5, v0.8.0 stage 6, v0.8.0 stage 7, v0.8.0 stage 8]
+
+- id: create-themes
+  type: feature
+  title: テーマの作成
+  version: v0.8.0
+  problem: |
+    組み込みのテーマしか選べず、好みの配色や質感にできない。
+  goal:
+    - 色・意味の色のトーン・質感(角丸・線・影・枠)を選んでテーマを作れる
+    - 編集がその場で画面に反映され、Cancel で元に戻る
+    - 作ったテーマを JSON で入出力できる
+  notes: |
+    利用者が選ぶのは7色で、残りの色はそこから導く。
+    - 主色の上の文字色は Auto / White / Black から選ぶ。線の色にそろえる案は、既定のテーマで
+      読めなくなるので採らない
+    - 導いた色は #rrggbb に計算する。canvas は color-mix() を読めない
+  links:
+    - https://github.com/gameundwatch/formula-lab/pull/33
+  aliases: [v0.8.0 stage 9]
+
+- id: self-host-assets
+  type: debt
+  title: フォントとアイコンの外部 CDN への依存
+  version: v0.8.0
+  problem: |
+    フォントを Google Fonts、アイコンを Font Awesome の CDN から読む。オフラインで崩れ、利用者の
+    接続が外部に伝わる。
+  goal:
+    - フォントとアイコンがアプリと一緒に配られ、外部への接続がなくなる
+  notes: |
+    処理が重くならない方を選ぶ。測ると差はほとんどない。通信量は CDN 114KB / 同梱 111KB、150ms の
+    遅延をかけた読み込みの完了は CDN 855ms / 同梱 828ms(中央値)。
+  links:
+    - https://github.com/gameundwatch/formula-lab/pull/34
+  aliases: [ISSUE-005, U-10]
+
+- id: shorten-labels
+  type: debt
+  title: 1語に収まらないラベル
+  version: v0.8.0
+  problem: |
+    `Snippet Dictionary`、`Waveform — current frame` など、RULES.md「UI」の1語の規則から外れた
+    ラベルが残っている。
+  goal:
+    - "ラベルとタイトルが1語になる(例: `Snippets`、`Waveform`、`Add`、`Empty`)"
+  notes: |
+    Mute はトグルなので残す。音の状態の通知と、確認ダイアログの本文は文のままにする。
+  links:
+    - RULES.md
+    - https://github.com/gameundwatch/formula-lab/pull/28
+
+- id: match-frame-variables
+  type: feature
+  title: Serum と同じ y と z
+  version: v0.9.0
+  breaking: true
+  problem: |
+    y と z の範囲が Serum の実装と逆で、分母も違う。同じ式でも Serum と出力が変わる。
+  goal:
+    - z が 0〜1、y が −1〜1 になる
+    - Frames が 256 のとき、Serum と一致する
+  notes: |
+    マニュアルの記述は実装と逆なので、実装の方に合わせる。F は Frames の枚数、f はフレーム番号。
+    - Wave: z = f/(F−1)、y = 2f/(F−1) − 1
+    - Spectrum: z = f/F、y = 2f/F − 1。y の分母は解析で追えず、Wave と同じ範囲になる 256 とみなす
+    - Phase: z = f/(F−1)
+    保存済みの式の y と z は入れ替えない。これまでの意味の方が誤っている。
+  links:
+    - https://github.com/gameundwatch/formula-lab/pull/41
+  aliases: [v0.9.0 §1]
+
+- id: match-remainder
+  type: feature
+  title: Serum と同じ %
+  version: v0.9.0
+  breaking: true
+  problem: |
+    % が小数の剰余を返すので、小数を渡す式の出力が Serum と変わる。
+  goal:
+    - 両辺を整数にしてから剰余を取り、負の値も Serum と同じ結果になる
+  notes: |
+    Serum の定義は `trunc(a+0.5) % max(trunc(b+0.5), 1)`。
+  links:
+    - https://github.com/gameundwatch/formula-lab/pull/41
+  aliases: [v0.9.0 §2]
+
+- id: match-space-detection
+  type: feature
+  title: Serum と同じ空間の判定
+  version: v0.9.0
+  breaking: true
+  problem: |
+    q と p が両方ある式を、Serum は Spectrum、Formula Lab は Phase と読む。大文字の Q や P も
+    変数として数えてしまう。
+  goal:
+    - q と p が両方ある式が Spectrum になり、大文字と小文字を区別する
+    - Serum が別に読む式に注記が出る
+  notes: |
+    Serum は文字の並びで判定するので、`min` の中の `in` などを誤って数える。不具合に近いのでまねない。
+  links:
+    - docs/codifier/index.html#formula-space-derived-not-declared
+    - https://github.com/gameundwatch/formula-lab/pull/41
+  aliases: [v0.9.0 §4]
+
+- id: extend-harmonics
+  type: feature
+  title: 1024 倍音
+  version: v0.9.0
+  breaking: true
+  problem: |
+    q と p が 512 までしかなく、Serum が鳴らす高い倍音が出ない。
+  goal:
+    - q と p が 1..1024 になり、表示と書き出しにも効く
+  notes: |
+    マニュアルは 512 までとしているが、Serum の実装は 1024 まで評価する。実装に合わせる。
+  links:
+    - https://github.com/gameundwatch/formula-lab/pull/41
+  aliases: [v0.9.0 §5]
+
+- id: select-output-mode
+  type: feature
+  title: 出力の扱いの切り替え
+  version: v0.9.0
+  breaking: true
+  problem: |
+    Serum は出力を決まった範囲に丸めるが、Formula Lab は最後に全フレームで正規化する。
+    どちらの扱いにするかを選べない。
+  goal:
+    - 式ごとに Raw / Clamp / Norm を選べ、Clamp で Serum と一致する
+    - 最終出力の Out でも Clamp / Norm を選べる
+    - 選択がプリセットに残り、項目のないプリセットは既定として読める
+  notes: |
+    Clamp の範囲は Wave が −1〜1、Spectrum と Phase が 0〜1。Norm は全フレームの最大値を 1 にする。
+    - 既定は Wave が Norm、Spectrum と Phase が Raw、Out が Norm
+    - Out に Raw は置かない。最後の式の切り替えと同じになる
+    - 空間ごとに1つへ決める案は、Serum との一致か Formula Lab の表現のどちらかを捨てるので採らない
+  links:
+    - https://github.com/gameundwatch/formula-lab/pull/41
+  aliases: [v0.9.0 §6]
+
+- id: replace-phase
+  type: feature
+  title: 位相を置き換える Phase の段
+  version: v0.9.0
+  breaking: true
+  problem: |
+    Phase の段の出力を今の位相に足すので、`in` だけの式で位相が2倍になる。Serum では変わらない。
+  goal:
+    - Phase の段の出力が、位相を置き換える
+    - 位相をずらすときは `in+…` と書ける
+  notes: |
+    0〜1 が1周期で、0 は 0 から立ち上がる sin の形。
+  links:
+    - https://github.com/gameundwatch/formula-lab/pull/41
+  aliases: [v0.9.0 §6]
+
+- id: accept-assignment
+  type: feature
+  title: 式の代入
+  version: v0.10.0
+  problem: |
+    Serum の工場プリセットにある `z=…` の形の式を貼ると、`=` が未知の文字としてエラーになる。
+  goal:
+    - 工場プリセットの Multis の5式が、エラーなしに `z=` を外した式と同じ出力になる
+    - 定数・数・その空間にない名前を左辺に書くと、エラーになる
+  notes: |
+    - §1 左辺に書けるのは、その式の空間の変数だけ
+    - §2 式の値は右辺の値で、変数は書き換えない。Serum は先頭の1サンプルだけ書き換えるが、不具合に
+      近いのでまねず、注記もしない
+    - §3 空間の判定は左辺の名前も数える
+    - §4 優先順位は最も低く、右結合にする
+  links:
+    - https://github.com/gameundwatch/formula-lab/pull/44
+  aliases: [v0.10.0 §1, v0.10.0 §2, v0.10.0 §3, v0.10.0 §4]
+
+- id: accept-comma-formulas
+  type: feature
+  title: カンマで区切った式
+  version: v0.10.0
+  problem: |
+    Serum はカンマで並べた複数の式を受け付けるが、Formula Lab では書けない。
+  goal:
+    - "`y=0, x` のような式が、一番右の式の値を出力にする"
+    - 一番右以外の式の誤りも、エラーになる
+  links:
+    - https://github.com/gameundwatch/formula-lab/pull/44
+  aliases: [v0.10.0 §5]
+
+- id: note-single-frame-formulas
+  type: feature
+  title: 1フレームだけ埋まる式の注記
+  version: v0.10.0
+  problem: |
+    Serum は、y か z の文字がない式では今のフレームしか埋めない。Formula Lab は全フレームを埋めるので、
+    Serum に貼ったときの差に気づけない。
+  goal:
+    - y も z もない式に、Serum では今のフレームしか埋まらないという注記が出る
+  notes: |
+    Formula Lab が全フレームを埋める挙動は変えない。
+  links:
+    - https://github.com/gameundwatch/formula-lab/pull/44
+  aliases: [v0.10.0 §6]
+
+- id: drop-single-frame-option
+  type: feature
+  title: Frames の 1 の廃止
+  version: v0.10.0
+  problem: |
+    Frames で 1 を選んだときだけ式が1フレームしか作らず、どの式も全フレームに効くという前提が崩れる。
+  goal:
+    - Frames の選択肢が 16・64・128・256 になる
+  notes: |
+    保存データに Frames は入っていないので、読み込みの変換は要らない。
+  links:
+    - https://github.com/gameundwatch/formula-lab/pull/44
+  aliases: [v0.10.0 §7]
+
+- id: show-frames-by-samples
+  type: feature
+  title: Frames × Samples の表示
+  version: null
+  priority: medium
+  problem: |
+    Frames の Select に、変えられない `× 2048` の表示が混ざっている。
+  goal:
+    - Frames と Samples の体系が表示から分かる
+    - Frames の枚数の決め方が明確になる
+  notes: |
+    モック proposal-frames-samples-ui-r1 の3案から選ぶ。2つの欄に分ける案 A が、select-samples を
+    受けやすい。
+
+- id: select-samples
+  type: feature
+  title: Samples の選択
+  version: null
+  priority: medium
+  problem: |
+    1フレームのサンプル数が 2048 に固定で、解像度を落とした荒い音を作れない。
+  goal:
+    - 1フレームのサンプル数 S を 256 / 512 / 1024 / 2048 から選べる
+    - 2048 点への引き伸ばし方を、最近傍 / 線形補間 / 帯域制限から選べる
+    - 既定の 2048 のままなら、出力が変わらない
+  notes: |
+    式と Chain を S 点で評価し、最後に引き伸ばす。表示・試聴・.wav は常に 2048 点。
+    - Spectrum の q は 1..S/2 になる
+    - Serum にない独自の機能で、Serum と一致するのは S = 2048 のときだけ。説明書で告知する
+    - generate.ts は 2048 を全体で前提にしている
+    - S と引き伸ばし方をプリセットに保存するかは決まっていない
+
+- id: allow-strict-csp
+  type: debt
+  title: CSP の unsafe-eval
+  version: null
+  priority: medium
+  problem: |
+    式を `new Function` で評価するので、CSP に `unsafe-eval` が要り、XSS への防御が一段弱い。
+  goal:
+    - CSP から `unsafe-eval` を外しても、式を評価できる
+  notes: |
+    評価するのは検証済みの AST から作ったコードなので、実害は限られる。
+    eval を使わないインタプリタに替えると、数倍遅くなる。CSP を厳しくしたくなるまで今のままにする。
+  aliases: [ISSUE-003, U-9]
+
+- id: stabilize-snippet-e2e
+  type: debt
+  title: 時々落ちるスニペットの E2E
+  version: null
+  priority: medium
+  problem: |
+    `e2e/snippet-roundtrip.spec.ts` の1本が時々落ちる(main で6回中1回)。E2E は必須のチェックなので、
+    関係のない PR が止まりうる。
+  goal:
+    - 同じコミットで繰り返し実行しても落ちない
+  aliases: [U-15]
+
+- id: filter-snippets-by-space
+  type: bug
+  title: 使えないスニペットが補完に出る
+  version: null
+  priority: low
+  problem: |
+    Wave の段を編集中、変数 q は補完に出ないのに、q を使うスニペットは出る。
+    挿入すると構文エラーになる。
+  goal:
+    - その空間で使えない変数を含むスニペットが、補完に出ない
+  notes: |
+    空間は getFormulaSpace で導け、Base で使えないことは `in` の有無で分かる。
+    autocomplete.svelte.ts の refresh() の絞り込みに、条件を1つ足せば直る。
+  links:
+    - docs/codifier/index.html#snippets-classified-by-tags
+  aliases: [ISSUE-009, U-13]
+
+- id: validate-imports-with-zod
+  type: debt
+  title: 手書きの import 検証
+  version: null
+  priority: low
+  problem: |
+    読み込む JSON を手書きの関数で検証している。読み込む形が増えると、書き漏らしやすくなる。
+  goal:
+    - 読み込む形の検証が、Zod のスキーマにまとまる
+  notes: |
+    今の量なら手書きで足りる。信頼できない入力の種類が増えたら着手する。
+  aliases: [ISSUE-006, U-11]
+
+- id: set-codifier-thresholds
+  type: debt
+  title: codifier の粒度のしきい値
+  version: null
+  priority: low
+  problem: |
+    `docs/codifier/config.json` がなく、仮の値(convention 2以上 / principle 5以上)で粒度を決めている。
+  goal:
+    - しきい値を決め、`docs/codifier/config.json` に書いてある
+  aliases: [U-14]
+
+- id: fit-small-screens
+  type: feature
+  title: 小さい画面への対応
+  version: null
+  priority: low
+  problem: |
+    デスクトップを前提にしたレイアウトで、スマートフォンなどの小さい画面では使いにくい。
+  goal:
+    - 小さい画面でも、式の編集から書き出しまでできる
+  notes: |
+    open-reference-dock は編集面を狭めるので、この項目とぶつかる。
+  aliases: [ISSUE-007, U-12]
+
+- id: write-manual
+  type: feature
+  title: 説明書
+  version: null
+  priority: low
+  problem: |
+    画面から説明を外したので、変数の意味やキー操作を調べる場所がない。選択範囲からの登録
+    (Shift+Alt+S)のように、画面に手がかりのない機能もある。
+  goal:
+    - チュートリアルと、変数の表、Serum で確かめた構文、Wave / Spectrum / Phase の意味が載っている
+    - Chain が順に適用されること、バッジの色は変数空間を表し、空間は式が決めることが載っている
+    - 行のクリックで編集欄が開くことと、並べ替えがドラッグとキーボードの両方でできることが載っている
+    - "キー操作が載っている: Shift+Alt+F 整形 / Tab・Shift+Tab 字下げ / `(` で選択を囲む / Alt+ドラッグ / Esc / Shift+Alt+S / 補完の Tab・Enter・Esc"
+    - Legend のクリックで和音の構成音を切り替えられること(既定は R/3/5)が載っている
+    - Serum の文字数の上限を書き出しで避けられることと、文字数の表示の意味が載っている
+    - Serum に無い独自の機能(floor・ceil・round・pow・!)と、既定の出力の扱いの差が載っている
+  notes: |
+    説明は画面に貼らない。コントロールの数だけ説明が増え、画面が埋まる。
+    後回しの理由: 利用者はほぼ Serum の利用者で、大半を Serum の説明書で知っている。
+
+- id: open-reference-dock
+  type: feature
+  title: Reference ドック
+  version: null
+  priority: low
+  problem: |
+    式を書きながら変数やキー操作を調べたいとき、アプリの外の説明書を開くことになる。
+  goal:
+    - ヘッダーの `?` で右側のパネルが開き、開いたまま式を書ける
+  notes: |
+    モック proposal-footer-help-relocation-r1 の案 C。モーダルの案は、参照中にアプリが隠れるので
+    採らない。
+    後回しの理由: 説明書(write-manual)が先に要る。
+    代償: 開くと編集面が 255px 狭くなり、fit-small-screens とぶつかる。開閉の状態を持つ場所も要る。
+
+- id: write-english-readme
+  type: feature
+  title: 英語の README
+  version: null
+  priority: low
+  problem: |
+    README.md が日本語だけで、GitHub で最初に見る海外の Serum の利用者が読めない。
+  goal:
+    - README を英語で読める
+  notes: |
+    日本語版と並べるか差し替えるかは、着手するときに決める。並べれば二重管理になり、1つのファイルで
+    海外の利用者と開発者の両方を賄うと中途半端になる。
+
+- id: show-row-is-editable
+  type: feature
+  title: 編集できる行の見た目
+  version: null
+  priority: low
+  problem: |
+    行をクリックすると編集欄が開くことを示す手がかりが、画面にない。
+  goal:
+    - 文言を足さずに、行の見た目だけで編集できると分かる
+
+- id: detect-updates
+  type: feature
+  title: 更新の検知
+  version: null
+  priority: low
+  problem: |
+    タブを開いたままにすると、新しい版が公開されても古い版で動き続け、利用者は気づけない。
+  goal:
+    - 公開中の版と動いている版が違うと、リロードを促す表示が出る
+    - リロードは利用者が押したときだけ行う
+  notes: |
+    ビルド時に、アプリ内の定数と dist/version.json へ同じ版を入れて比べる。
+    - 入口のファイルのハッシュでは代用できない。wavetable-processor.js はハッシュなしで配られ、
+      worklet だけを直した版を見落とす
+    - GitHub Pages は 10 分キャッシュする(2026-08-02 に計測)ので、避ける工夫が要る
+    後回しの理由: backend がないので、定期的に取りに行くしかない。利用者が少ない今は割に合わない。
+    古いタブが原因の不具合の報告が、実際に出たら再検討する。
+    代償: 「fetch ゼロ」(CLAUDE.md §3)が崩れる。
+
+- id: detail-serum-notes
+  type: feature
+  title: Serum との差の注記の詳細化
+  version: null
+  priority: low
+  problem: |
+    Serum が別に読む式への注記(serumReadsDifferently)は差があることだけを伝え、直し方が分からない。
+  goal:
+    - "注記の文言と出す条件が決まり、直し方(例: 全フレームを埋める `y=…`)を添えるかも決まっている"
+  notes: |
+    後回しの理由: 注記の種類が増えてから、まとめて設計する。
+    代償: 詳しくするほど画面が説明で埋まる。説明書に回す選択肢もある。
+
+- id: save-to-cloud
+  type: feature
+  title: クラウド保存
+  version: null
+  priority: low
+  problem: |
+    プリセットとスニペットが1つのブラウザにしか残らず、別の端末で開くにはファイルかリンクで渡すしかない。
+  goal:
+    - アカウントでプリセットを保存し、別の端末で開ける
+    - スニペットをサーバで共有できる
+  notes: |
+    backend を持たない今の構成の外にある。着手するときは data 層(preset.ts / snippet-store.ts)が
+    差し替え点になる。
