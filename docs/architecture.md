@@ -1,7 +1,7 @@
 # アーキテクチャ
 
 Formula Lab の構造。frontend 単体(バックエンドなし)、**3層(state → services →
-data)+ 依存ゼロの純粋コア**。図の要素名は用語台帳(`.claude/lexicon/terms.csv`)の識別子に
+data)+ 依存ゼロの純粋コア**。図の要素名は用語台帳(`docs/lexicon/terms.csv`)の識別子に
 従う。判断の経緯は [`ui-reaches-data-through-services`](codifier/index.html#ui-reaches-data-through-services)。
 
 ## 図1: アプリケーション構造(3層と依存方向)

@@ -127,10 +127,10 @@
  },
  {
   "id": "agent-dirs-stay-untracked",
-  "statement": "リポジトリは、エージェントのスキルや設定を置くとき、用語台帳 `.claude/lexicon/` を除いて `.agents/` と `.claude/` を追跡せず `.gitignore` で弾く",
+  "statement": "リポジトリは、エージェントのスキルや設定を置くとき、`.agents/` と `.claude/` を追跡せず `.gitignore` で弾く",
   "checks": [
-   "リポジトリのルートで `grep -nxE '\\.agents|\\.claude/\\*|!\\.claude/lexicon/' .gitignore` を実行すると、出力が 3 行になる",
-   "リポジトリのルートで `git ls-files .agents .claude` を実行すると、出力が `.claude/lexicon/terms.csv` の 1 行だけになる"
+   "リポジトリのルートで `grep -nxE '\\.agents|\\.claude' .gitignore` を実行すると、出力が 2 行になる",
+   "リポジトリのルートで `git ls-files .agents .claude` を実行すると、出力が空になる"
   ],
   "timecode": "2026-12-11T18:11:33+09:00",
   "granularity": "choice",
@@ -149,31 +149,10 @@
      "shows": ".gitignore に .agents / .claude を足して止まった(収束)"
     },
     {
-     "commit": "ffd7743",
-     "shows": "用語台帳 .claude/lexicon/ だけを追跡下に置いた"
-    },
-    {
      "file": ".gitignore"
     }
    ]
-  },
-  "overturned": [
-   {
-    "field": "statement",
-    "text": "リポジトリは、エージェントのスキルや設定を置くとき、`.agents/` と `.claude/` を追跡せず `.gitignore` で弾く",
-    "timecode": "2026-12-16T14:25:21+09:00"
-   },
-   {
-    "field": "checks",
-    "text": "リポジトリのルートで `grep -nxE '\\.agents|\\.claude' .gitignore` を実行すると、出力が 2 行になる",
-    "timecode": "2026-12-16T14:25:21+09:00"
-   },
-   {
-    "field": "checks",
-    "text": "リポジトリのルートで `git ls-files .agents .claude` を実行すると、出力が空になる",
-    "timecode": "2026-12-16T14:25:21+09:00"
-   }
-  ]
+  }
  },
  {
   "id": "allcompletions-lists-candidates",
@@ -3589,9 +3568,9 @@
  },
  {
   "id": "retired-terms-kept-in-ledger",
-  "statement": "用語台帳 `.claude/lexicon/terms.csv` は、用語を廃止するとき、その行を消さず `definition` を `Retired in` で始まる文に書き換える",
+  "statement": "用語台帳 `docs/lexicon/terms.csv` は、用語を廃止するとき、その行を消さず `definition` を `Retired in` で始まる文に書き換える",
   "checks": [
-   "リポジトリのルートで `python3 -c \"import csv; print(sum(r['definition'].startswith('Retired in v') for r in csv.DictReader(open('.claude/lexicon/terms.csv', encoding='utf-8'))))\"` を実行すると、出力が 5 以上になる"
+   "リポジトリのルートで `python3 -c \"import csv; print(sum(r['definition'].startswith('Retired in v') for r in csv.DictReader(open('docs/lexicon/terms.csv', encoding='utf-8'))))\"` を実行すると、出力が 5 以上になる"
   ],
   "timecode": "2026-08-02T21:52:27+09:00",
   "granularity": "choice",
@@ -3614,7 +3593,7 @@
      "shows": "用語台帳を lexicon に移し、廃止した 5 語を行として残した"
     },
     {
-     "file": ".claude/lexicon/terms.csv"
+     "file": "docs/lexicon/terms.csv"
     }
    ]
   },
@@ -4248,8 +4227,8 @@
   "id": "stage-suffix-separates-unit-from-quantity",
   "statement": "用語台帳は、Chain の段を名付けるとき、空間名に `Stage` を付け、空間名だけの語は倍音の量に使う",
   "checks": [
-   "リポジトリのルートで `grep -cE '^(WaveStage|SpectrumStage|PhaseStage),' .claude/lexicon/terms.csv` を実行すると、出力が `3` になる",
-   "リポジトリのルートで `grep -cE '^(Spectrum|phase),' .claude/lexicon/terms.csv` を実行すると、出力が `2` になる"
+   "リポジトリのルートで `grep -cE '^(WaveStage|SpectrumStage|PhaseStage),' docs/lexicon/terms.csv` を実行すると、出力が `3` になる",
+   "リポジトリのルートで `grep -cE '^(Spectrum|phase),' docs/lexicon/terms.csv` を実行すると、出力が `2` になる"
   ],
   "timecode": "2026-07-27T18:32:44+09:00",
   "granularity": "choice",
@@ -4260,7 +4239,7 @@
      "shows": "段を空間ごとに分け、WaveStage / SpectrumStage / PhaseStage と名付けた"
     },
     {
-     "file": ".claude/lexicon/terms.csv"
+     "file": "docs/lexicon/terms.csv"
     }
    ]
   }
