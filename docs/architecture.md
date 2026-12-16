@@ -197,7 +197,7 @@ flowchart TD
 
 - **純粋コアは framework 非依存 TS**(Svelte / DOM を import しない、`data/` も
   import しない)。`generate` と `playback` は純関数で、`generate` は Worker 化可能
-  (`desiderata.yaml` の `stop-preview-dropouts`)。
+  (`gapple.yaml` の `stop-preview-dropouts`)。
 - **`data/` を import するのは `services/` だけ**。例外は2つだけで、図1では点線で
   描いている: ① UI が保持する `WavetablePlayer` インスタンス(`app` の getter が要り、
   services には持たせられない) ② store の永続化メソッド(`persist()` /

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read docs/desiderata.yaml: list, find, check. Never writes. Rules: ../SKILL.md"""
+"""Read docs/gapple.yaml: list, find, check. Never writes. Rules: ../SKILL.md"""
 import argparse
 import re
 import subprocess
@@ -148,7 +148,7 @@ def matches(item, word):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--file", type=Path, help="default: docs/desiderata.yaml")
+    parser.add_argument("--file", type=Path, help="default: docs/gapple.yaml")
     commands = parser.add_subparsers(dest="command", required=True)
     lister = commands.add_parser("list")
     lister.add_argument("--open", action="store_true")
@@ -161,7 +161,7 @@ def main():
     args = parser.parse_args()
 
     root = repo_root()
-    path = args.file or root / "docs" / "desiderata.yaml"
+    path = args.file or root / "docs" / "gapple.yaml"
     if not path.exists():
         sys.exit(f"{path} does not exist")
     text = path.read_text(encoding="utf-8")

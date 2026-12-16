@@ -1,17 +1,17 @@
 ---
-name: desiderata
-description: Read and maintain docs/desiderata.yaml, the one file that holds a project's features, bugs and technical debt, both shipped and not yet shipped. Use whenever the user wants to add, record, postpone, look up, prioritise or close a feature, a bug or a debt item, asks what is left to do or which version something shipped in, mentions an old issue number, or prepares a release; also when you find a bug or put work off while doing something else. Triggers include "desiderata", "機能を追加したい", "バグを記録して", "後回しにする", "未実装は何", "次に何をやる", "この機能はどの版で入った", "リリースの準備" and /desiderata.
+name: gapple
+description: Read and maintain docs/gapple.yaml, the one file that holds a project's features, bugs and technical debt, both shipped and not yet shipped. Use whenever the user wants to add, record, postpone, look up, prioritise or close a feature, a bug or a debt item, asks what is left to do or which version something shipped in, mentions an old issue number, or prepares a release; also when you find a bug or put work off while doing something else. Triggers include "gapple", "機能を追加したい", "バグを記録して", "後回しにする", "未実装は何", "次に何をやる", "この機能はどの版で入った", "リリースの準備" and /gapple.
 ---
 
-# desiderata
+# gapple
 
-Desiderata: things lacking and wanted. One file holds everything the project wants to change or has changed: features,
+Gapple: the gaps between what is and what should be. One file holds everything the project wants to change or has changed: features,
 bugs and technical debt. There is no plan per version and no second list, because
 the same item in two places drifts apart.
 
 ## The file
 
-`docs/desiderata.yaml` at the root of the repository. The data belongs to the
+`docs/gapple.yaml` at the root of the repository. The data belongs to the
 project, not to this skill. If it is absent, create it with a comment that points
 here, followed by the first item.
 
@@ -68,14 +68,14 @@ Write in the language of the project's existing documents.
 
 ## The script
 
-`scripts/desiderata.py` in this skill's directory reads the file and never writes it.
+`scripts/gapple.py` in this skill's directory reads the file and never writes it.
 Edit the YAML by hand, so that its comments survive. It needs Python 3 and PyYAML.
 
 | Command | Result |
 | --- | --- |
-| `desiderata.py list [--open] [--type T] [--priority P] [--version V]` | One line per item, the most urgent open item first |
-| `desiderata.py find <word>` | Full text of the items whose id, alias or text match |
-| `desiderata.py check` | Every broken rule of this page, with exit code 1 |
+| `gapple.py list [--open] [--type T] [--priority P] [--version V]` | One line per item, the most urgent open item first |
+| `gapple.py find <word>` | Full text of the items whose id, alias or text match |
+| `gapple.py check` | Every broken rule of this page, with exit code 1 |
 
 Run `check` after every edit. Some YAML mistakes are silent: ` #` in an unquoted
 value starts a comment and cuts the rest away, and a repeated key drops the first.
@@ -111,10 +111,10 @@ From code and other documents, use the `id`. Versions and section numbers move; 
 id does not. When an item absorbs an older numbered list, keep the number in
 `aliases`, so that a reference nobody updated still leads here.
 
-## /desiderata
+## /gapple
 
 | Invocation | Action |
 | --- | --- |
-| `/desiderata` | Show the open items as a table |
-| `/desiderata <word>` | Show the matching items |
+| `/gapple` | Show the open items as a table |
+| `/gapple <word>` | Show the matching items |
 | An instruction to add, change or ship | Do it, run `check`, and report the ids touched |

@@ -101,13 +101,13 @@ frontend/src/
 | D-13 | Preview / Export は1行(Play・Note・Position │ Frames・Export)でヘッダー直下。Refresh は撤去 | v0.7.0(PR #14)、モック r4 |
 | D-14 | 計算は double、格納は float32 のまま残す。全演算を float32 に丸めると遅く複雑になり、差は桁落ち・発散する式に限られる | v0.9.0(2026-12-15) |
 
-## Desiderata
+## Gapple
 
-機能・不具合・技術的負債と、反映した版: `docs/desiderata.yaml`
+機能・不具合・技術的負債と、反映した版: `docs/gapple.yaml`
 
 ## Undecided
 
-未反映の課題は `docs/desiderata.yaml`(`version: null`)に置く。U-9〜U-15 はそこへ移した(`aliases` で引ける)。
+未反映の課題は `docs/gapple.yaml`(`version: null`)に置く。U-9〜U-15 はそこへ移した(`aliases` で引ける)。
 
 | ID | Item | Note |
 |---|---|---|
@@ -128,4 +128,4 @@ frontend/src/
 | `codifier-collect` | 履歴から決定、コードから定義を拾う | 同上 |
 | `codifier-disjoint` | 重複する記事を見つけ、早い方へ統合を指示する | 同上 |
 | `lexicon` | 用語の読み書き | `frontend/skills-lock.json`(gameundwatch/lexicon) |
-| `desiderata` | 機能・不具合・技術的負債を `docs/desiderata.yaml` で読み書きする | `.claude/skills/desiderata/`(このリポジトリで管理) |
+| `gapple` | 機能・不具合・技術的負債を `docs/gapple.yaml` で読み書きする | `.claude/skills/gapple/`(このリポジトリで管理) |

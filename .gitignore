@@ -3,7 +3,7 @@
 .claude/*
 !.claude/skills/
 .claude/skills/*
-!.claude/skills/desiderata/
+!.claude/skills/gapple/
 
 # env
 .env
