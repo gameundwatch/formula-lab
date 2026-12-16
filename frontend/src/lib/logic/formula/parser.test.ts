@@ -54,7 +54,84 @@ describe('formula parser/compiler', () => {
   })
 })
 
+describe('assignment (v0.10.0)', () => {
+  it('gives the right side as the value, spaces or not', () => {
+    expect(evalAt('z=q*2', { q: 3 })).toBe(6)
+    expect(evalAt('z = q * 2', { q: 3 })).toBe(6)
+    expect(evalAt('y=x', { x: 0.25 }, 'wave')).toBe(0.25)
+  })
+
+  it('keeps == a comparison', () => {
+    expect(evalAt('z==q', { z: 2, q: 2 })).toBe(1)
+    expect(evalAt('z=q==2', { q: 2 })).toBe(1)
+  })
+
+  it('binds lowest and from the right', () => {
+    // the whole ternary is the right side (Serum's "Boxed Bass")
+    expect(evalAt('z=(q==1)?0.75:0+1', { q: 1 })).toBe(0.75)
+    expect(evalAt('z=(q==1)?0.75:0+1', { q: 2 })).toBe(1)
+    expect(evalAt('z=y=q', { q: 4 })).toBe(4)
+    expect(evalAt('(z=q)*2', { q: 4 })).toBe(8)
+    expect(evalAt('max(z=q,1)', { q: 4 })).toBe(4)
+  })
+
+  it('does not write the variable', () => {
+    expect(evalAt('z=5, z', { z: 0.3 })).toBe(0.3)
+  })
+
+  it('takes only a variable of the formula space on the left', () => {
+    expect(() => compile('pi=1')).toThrow('Cannot assign to pi')
+    expect(() => compile('2=q')).toThrow('Only a variable can be assigned to')
+    expect(() => compile('(q+1)=2')).toThrow('Only a variable can be assigned to')
+    expect(() => compile('a=1')).toThrow('Unknown identifier: a')
+    expect(() => compile('x=q', { space: 'spectrum' })).toThrow('Unknown identifier: x')
+    expect(() => compile('in=x', { space: 'wave', isBase: true })).toThrow('Unknown identifier: in')
+  })
+
+  // FormulaFactoryMultis.txt lines 31, 32, 34, 35 and 37 (Serum 2 v2.1.5)
+  it.each([
+    ['z=(2^(rint(log2(q)))==q)?in:0'],
+    ['z=(2^(rint(log2(q)))==q)?0:in'],
+    ['z=((q%2)==1)?in:0'],
+    ['z=((q%2)==0)?in:0'],
+    [
+      'z=(q==1)?0.75:0+((rint(z*512)==q)?0.03125:0)+((rint(z*256)==q)?0.0625:0)+((rint(z*192)==q)?0.0925:0)+((rint(z*128)==q)?0.125:0)+((rint(z*64)==q)?0.5:0)+((rint(z*32)==q)?0.25:0)',
+    ],
+  ])('reads the factory Multis formula %s as its right side', (src) => {
+    const rhs = src.replace(/^z=/, '')
+    for (const q of [1, 2, 3, 4, 8, 16, 33]) {
+      for (const z of [0, 0.25, 0.5, 1]) {
+        expect(evalAt(src, { q, z, IN: 0.7 })).toBe(evalAt(rhs, { q, z, IN: 0.7 }))
+      }
+    }
+  })
+})
+
+describe('top-level commas (v0.10.0)', () => {
+  it('give the value of the last formula', () => {
+    expect(evalAt('y=0, q*2', { q: 3 })).toBe(6)
+    expect(evalAt('1, 2, 3')).toBe(3)
+  })
+
+  it('leave commas inside a call as arguments', () => {
+    expect(evalAt('max(1,5,3), 2')).toBe(2)
+    expect(evalAt('2, max(1,5,3)')).toBe(5)
+  })
+
+  it('still check the formulas before the last', () => {
+    expect(() => compile('a, 1')).toThrow('Unknown identifier: a')
+    expect(() => compile(', 1')).toThrow()
+    expect(() => compile('1,')).toThrow()
+  })
+})
+
 describe('getFormulaSpace', () => {
+  it('counts the name on the left of = too (v0.10.0 §3)', () => {
+    expect(getFormulaSpace('x=0.5')).toBe('wave')
+    expect(getFormulaSpace('y=x')).toBe('wave')
+    expect(getFormulaSpace('z=log2(p)')).toBe('phase')
+  })
+
   it('reads the space out of the variable that names it', () => {
     expect(getFormulaSpace('sin(2*pi*x)')).toBe('wave')
     expect(getFormulaSpace('in*(1+2*w)')).toBe('wave')
@@ -119,9 +196,9 @@ describe('variable spaces are exclusive', () => {
 
 describe('serumReadsDifferently', () => {
   it('is empty when Serum reads the formula the same way', () => {
-    expect(serumReadsDifferently('sin(2*pi*x)')).toEqual([])
-    expect(serumReadsDifferently('sqrt(q)*exp(-q)')).toEqual([])
-    expect(serumReadsDifferently('rint(in*4)/4+asin(in)')).toEqual([])
+    expect(serumReadsDifferently('y=sin(2*pi*x)')).toEqual([])
+    expect(serumReadsDifferently('sqrt(q)*exp(-q)*z')).toEqual([])
+    expect(serumReadsDifferently('z=rint(in*4)/4+asin(in)')).toEqual([])
   })
 
   it('says when a name counts as `in` in Serum', () => {
@@ -129,8 +206,19 @@ describe('serumReadsDifferently', () => {
   })
 
   it('says when the letters give Serum another mode', () => {
-    expect(serumReadsDifferently('pow(x,2)')).toEqual([
+    expect(serumReadsDifferently('z=pow(x,2)')).toEqual([
       'Serum reads this as a phase formula (it counts the letters in "pow")',
+    ])
+  })
+
+  it('says when Serum fills only the current frame (v0.10.0 §6)', () => {
+    expect(serumReadsDifferently('sin(2*pi*x)')).toEqual([
+      'Serum fills only the current frame (it finds no y or z)',
+    ])
+    // the letters count wherever they are, as Serum scans the text
+    expect(serumReadsDifferently('y=sin(2*pi*x)')).toEqual([])
+    expect(serumReadsDifferently('Y=sin(2*pi*x)')).toEqual([
+      'Serum fills only the current frame (it finds no y or z)',
     ])
   })
 })

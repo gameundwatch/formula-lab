@@ -40,7 +40,7 @@
     { value: 130.81, label: 'C3' },
     { value: 261.63, label: 'C4' },
   ]
-  const FRAME_COUNTS = [1, 16, 64, 128, 256]
+  const FRAME_COUNTS = [16, 64, 128, 256]
   const noteLabel = $derived(NOTES.find((n) => n.value === app.noteHz)?.label ?? '')
 
   const EMPTY_TABLE: Frame[] = []

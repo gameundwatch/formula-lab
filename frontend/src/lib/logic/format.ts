@@ -136,9 +136,45 @@ function fmtBlock(src: string, depth: number): string {
   return lines.filter((l, i) => l.trim() !== '' || i === 0).join('\n')
 }
 
+/** Commas outside any parenthesis separate formulas (v0.10.0 §5). */
+export function splitTopLevelFormulas(src: string): string[] {
+  const out: string[] = []
+  let depth = 0
+  let start = 0
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i]
+    if (ch === '(') depth++
+    else if (ch === ')') depth--
+    else if (ch === ',' && depth === 0) {
+      out.push(src.slice(start, i).trim())
+      start = i + 1
+    }
+  }
+  out.push(src.slice(start).trim())
+  return out
+}
+
+// `z=` (or `z=y=`) at the head of a formula; `==` is a comparison, not this
+const ASSIGN_HEAD = /^[A-Za-z_][A-Za-z0-9_]*\s*=(?!=)\s*/
+
+/** The assignment stays on the first line, and the right side's terms are indented
+    under it, so `z = a + b` is not read as `z = a` followed by `+ b`. */
+function fmtFormula(src: string): string {
+  let head = ''
+  let rest = src
+  for (let m = ASSIGN_HEAD.exec(rest); m; m = ASSIGN_HEAD.exec(rest)) {
+    head += m[0].replace(/\s+/g, '')
+    rest = rest.slice(m[0].length)
+  }
+  if (!head) return fmtBlock(rest, 0)
+  const lines = fmtBlock(rest, 1).split('\n')
+  lines[0] = head + lines[0].trimStart()
+  return lines.join('\n')
+}
+
 export function formatFormula(src: string): string {
   if (!src?.trim()) return ''
-  return fmtBlock(src.trim(), 0)
+  return splitTopLevelFormulas(src.trim()).map(fmtFormula).join(',\n')
 }
 
 export function unformatFormula(s: string): string {
