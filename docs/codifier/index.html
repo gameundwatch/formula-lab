@@ -1055,9 +1055,9 @@
  },
  {
   "id": "deferred-features-go-to-unassigned",
-  "statement": "開発者は、機能を見送るとき、その記述を消さず `gapple/features.yaml` に `version` が null の項目として残す",
+  "statement": "開発者は、機能を見送るとき、その記述を消さず `docs/gapple/features.yaml` に `version` が null の項目として残す",
   "checks": [
-   "リポジトリのルートで `grep -n '^  version: null$' gapple/features.yaml` を実行すると、出力が 1 行以上になる",
+   "リポジトリのルートで `grep -n '^  version: null$' docs/gapple/features.yaml` を実行すると、出力が 1 行以上になる",
    "リポジトリのルートで `git ls-files docs/milestones` を実行すると、出力が空になる"
   ],
   "timecode": "2026-08-02T18:48:31+09:00",
@@ -1097,7 +1097,11 @@
      "shows": "docs/gapple.yaml を gapple/features.yaml に移した"
     },
     {
-     "file": "gapple/features.yaml"
+     "commit": "39a10e7",
+     "shows": "gapple/features.yaml を docs/gapple/ に移した"
+    },
+    {
+     "file": "docs/gapple/features.yaml"
     }
    ]
   },
@@ -1151,6 +1155,16 @@
     "field": "checks",
     "text": "リポジトリのルートで `grep -n '^  version: null$' docs/gapple.yaml` を実行すると、出力が 1 行以上になる",
     "timecode": "2026-12-16T15:26:16+09:00"
+   },
+   {
+    "field": "statement",
+    "text": "開発者は、機能を見送るとき、その記述を消さず `gapple/features.yaml` に `version` が null の項目として残す",
+    "timecode": "2026-12-16T15:30:15+09:00"
+   },
+   {
+    "field": "checks",
+    "text": "リポジトリのルートで `grep -n '^  version: null$' gapple/features.yaml` を実行すると、出力が 1 行以上になる",
+    "timecode": "2026-12-16T15:30:15+09:00"
    }
   ]
  },
@@ -2631,7 +2645,7 @@
      "shows": "その grep を外した(差し戻し)"
     },
     {
-     "file": "gapple/features.yaml"
+     "file": "docs/gapple/features.yaml"
     }
    ]
   }
