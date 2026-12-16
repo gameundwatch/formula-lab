@@ -103,11 +103,11 @@ frontend/src/
 
 ## Gapple
 
-機能・不具合・技術的負債と、反映した版: `docs/gapple.yaml`
+機能・不具合・技術的負債と、反映した版: `gapple/features.yaml`
 
 ## Undecided
 
-未反映の課題は `docs/gapple.yaml`(`version: null`)に置く。U-9〜U-15 はそこへ移した(`aliases` で引ける)。
+未反映の課題は `gapple/features.yaml`(`version: null`)に置く。U-9〜U-15 はそこへ移した(`aliases` で引ける)。
 
 | ID | Item | Note |
 |---|---|---|
@@ -128,4 +128,4 @@ frontend/src/
 | `codifier-collect` | 履歴から決定、コードから定義を拾う | 同上 |
 | `codifier-disjoint` | 重複する記事を見つけ、早い方へ統合を指示する | 同上 |
 | `lexicon` | 用語の読み書き | `frontend/skills-lock.json`(gameundwatch/lexicon) |
-| `gapple` | 機能・不具合・技術的負債を `docs/gapple.yaml` で読み書きする | `.claude/skills/gapple/`(このリポジトリで管理) |
+| `gapple` | 機能・不具合・技術的負債を `gapple/features.yaml` で読み書きする | `.claude/skills/gapple/`(このリポジトリで管理) |
