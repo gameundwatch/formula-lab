@@ -5,6 +5,8 @@
 移行はこれらを直接解決しないが、**着手が安くなる「継ぎ目」を用意する**(各エントリの
 "provisioned seams" 参照)。
 
+機能(実装済み・未実装とも)は [`features.yaml`](./features.yaml) に書く。ここは不具合と技術的負債。
+
 記法: 1エントリ = 1見出し。`status: deferred | in-progress | done`。追記していく。
 
 ---
@@ -93,7 +95,7 @@
   v0.5.0 で足した日本語混入 grep は v0.6.0 で撤去した。英語化が完遂した時点で見張るべき
   戻りが乏しく、また UI 文字列とコメントを区別できないため、名前に反してソース全体を
   取り締まる検査になっていたため。
-- **残った将来機能**: Reference ドック / README の英語化 → `docs/milestones/unassigned.md`
+- **残った将来機能**: `features.yaml` の `write-manual` / `open-reference-dock` / `write-english-readme`
 - **status**: done(v0.5.0)
 
 ---
@@ -142,9 +144,3 @@
   1つの diff が2つの主張をすることになるため。
 - **priority**: low
 - **status**: deferred
-
----
-
-## Roadmap-level(機能: 別枠。CLAUDE.md のロードマップと連動)
-- クラウド保存 / アカウント / スニペット共有サーバ: 追加時は data-access 層の継ぎ目が
-  差し替え点(mock backend への昇格)。h2p スコープ外。

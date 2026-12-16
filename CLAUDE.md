@@ -187,6 +187,8 @@ pnpm format     # Biome 自動整形
   用語台帳 `docs/ubiquitous.md` は英語正準の単一ソース。
 - 決定の記録: **`docs/codifier/`**(`articles.yaml` がデータ、`index.html` が閲覧用)。
   決定は1行の記事として置き、`index.html#<id>` で参照する(旧 `docs/adr/` は codifier に移して削除)。
+- 機能の一覧: **`docs/features.yaml`**。実装した版と詳細を持ち、未実装の機能は `version: null`。
+  版ごとの計画の文書は作らない(書き方は `docs/workflow.md`「機能リスト」)。
 - 課題台帳: `docs/issues.md`
 - 移行の決定記録: `.h2p-archive/`
 - 元本(凍結): `origin/`

@@ -1,0 +1,405 @@
+# Formula Lab の機能リスト。実装済みの機能も、これから作る機能もここだけに書く。
+#
+# id       英語の kebab-case(動詞-目的語)。一度付けたら変えない。他の文書やコードは id で参照する
+# name     機能の名前
+# version  機能が入った版。未実装は null。リリースする版が決まるのは実装した時なので、予定の版は書かない
+# breaking 公開 API の後方互換を壊した機能だけ true(docs/workflow.md「バージョニング」)
+# detail   何をするか・なぜそうしたか・採らなかった案。未実装なら、なぜまだ作らないかと代償も書く
+#
+# 並びは版の順で、未実装は末尾に置く。不具合と技術的負債は docs/issues.md が受け持つ。
+# 「旧 vX.Y.Z §N」は、以前の版ごとの計画(docs/milestones/、v0.10.0 のタグまで)の節番号。
+# コードのコメントと用語台帳にある同じ表記は、この番号を検索すると該当する機能に着く。
+# 旧 v0.5.1(E2E の基盤)は機能ではないので、docs/workflow.md「ランナー2つの線引き」にある。
+
+# ---- v0.1.0 ----
+
+- id: edit-base-formula
+  name: Base の式の編集
+  version: v0.1.0
+  detail: |
+    文字数の上限がない編集面で Base の式を書く。ハイライト、整形(Shift+Alt+F)、補完、
+    Alt+ドラッグの数値スクラブを備える。
+
+- id: chain-stages
+  name: Chain
+  version: v0.1.0
+  detail: |
+    Base の出力に段を順に適用する。段ごとに Mute と削除ができる。
+
+- id: view-wavetable
+  name: 波形の可視化
+  version: v0.1.0
+  detail: |
+    Waveform / Spectrum / Phase / Table(3D 俯瞰)の4つのビューで表示する。
+
+- id: preview-sound
+  name: 試聴
+  version: v0.1.0
+  detail: |
+    Web Audio でテーブルを鳴らす。音の高さ(Note)と位置(Position)を選べる。
+
+- id: export-for-serum
+  name: Serum への書き出し
+  version: v0.1.0
+  detail: |
+    clm チャンク付きの .wav と、Image Import 用の .png(2048×256)を書き出す。
+
+- id: keep-snippets
+  name: スニペット辞典
+  version: v0.1.0
+  detail: |
+    式の断片を登録し、補完から挿入する。辞典は JSON で入出力できる。
+
+- id: share-presets
+  name: プリセットの保存と共有
+  version: v0.1.0
+  detail: |
+    Base と Chain を JSON ファイルに保存・読み込みし、共有リンク(URL ハッシュ)でも渡せる。
+    作業状態は localStorage に残る。
+
+# ---- v0.2.0 ----
+
+- id: play-in-audioworklet
+  name: 途切れない試聴
+  version: v0.2.0
+  detail: |
+    試聴を ScriptProcessorNode から AudioWorklet に移し、再生中の途切れ(ISSUE-001)と Safari の
+    無音(ISSUE-002)を解消した。新しいテーブルが届くまでは前のテーブルで鳴り続ける。
+    使われていなかった Scan / LFO は同時に撤去した。onScanPos が worklet から main への唯一の
+    逆方向の通信で、残すと通知の間引きとスレッド間の順序が論点になるため。
+    フォールバックは残さない。残すと Safari が壊れた方を選ぶ余地が残るため。
+    worklet は vite.worklet.config.ts で事前にビルドする。`?worker&url` は dev で、
+    `new URL(..., import.meta.url)` は build で動かず、esbuild は新しい依存になるため採らなかった。
+    決定: docs/codifier/index.html#playback-runs-in-audioworklet
+
+# ---- v0.3.0 ----
+
+- id: edit-in-row
+  name: 行の中の編集
+  version: v0.3.0
+  detail: |
+    Base と Chain の行そのものが編集面になる。選んだ行だけがその場で伸びて整形表示になり、
+    畳まれた行は式を1行で表示する。横に並べた Editor は、同じ入力が2つあるように見えるのでやめた。
+    - 畳まれた行には整形前の1行を出す。整形後の先頭行(`(q==1)` など)では式を見分けられない
+    - フォーカスを外しても畳まない。mousedown の時点で行が動き、別の行を押してしまう
+    - Tab / Shift+Tab は字下げ、Esc は補完を閉じるか入力欄から抜ける
+    決定: docs/codifier/index.html#editor-opens-in-selected-row
+
+# ---- v0.4.0 ----
+
+- id: show-formula-space
+  name: 変数空間の表示
+  version: v0.4.0
+  breaking: true
+  detail: |
+    式が Wave / Spectrum / Phase のどの変数空間に属するかを、式のテキストから導いてバッジと色で示す。
+    - 空間は排他で、他の空間の変数はエラーになる。Base は Wave か Spectrum だけ
+    - 導けない式(`in*.5` など)では記録された段の型を保つ。バッジのクリックでも変えられ、
+      最後の操作が勝つ。Base は記録先がないのでクリックできない
+    - 段の追加は1つのボタンにまとめ、空の行は Wave で始める
+    - 旧い段の型 filter / phaser は読み替えずに捨てる
+    Distortion ボタンを足して分類を宣言させる案は採らなかった。
+    決定: docs/codifier/index.html#formula-space-derived-not-declared
+
+# ---- v0.4.1 ----
+
+- id: reorder-chain
+  name: Chain の並べ替え
+  version: v0.4.1
+  detail: |
+    グリップをつかむと、周りの行が動いて行き先を示す。ポインタとキーボードの両方で操作でき、
+    段の種類と位置を英語で読み上げる。つかんだ行の式の欄は閉じる。
+    - 段の id は契約(Preset / Stage)に入れず、実行時に WeakMap で持つ
+    - v0.8.0 でキーボードの操作をアプリが受け持つようにした。dnd-kit のセンサーは測った位置で動き、
+      式の欄が閉じて行が動くと、1回の矢印キーで末尾まで動いていた。Space / Enter でつかんで置き、
+      ↑ / ↓ で1行ずつ、Escape で元に戻す
+    決定: docs/codifier/index.html#chain-reorder-uses-dnd-kit
+
+# ---- v0.5.0 ----
+
+- id: show-english-ui
+  name: 英語の UI
+  version: v0.5.0
+  detail: |
+    UI から日本語をなくし、英語を直接書く。音楽機材で英語以外の表記をする慣例が薄いので、
+    翻訳カタログも言語の切り替えも作らない(ISSUE-004)。
+    コントロールの名前は残し、動作と概念の説明は消した。説明は画面に貼らず、説明書に置く
+    (write-manual)。
+
+# ---- v0.6.0 ----
+
+- id: tag-snippets
+  name: スニペットのタグ
+  version: v0.6.0
+  breaking: true
+  detail: |
+    スニペットを、固定の6分類ではなく自由なタグで分類する。用途は利用者ごとに違うため。
+    - 辞典はタグのチップで絞り込む(複数選ぶと AND)。20件の規模なので検索欄は置かない
+    - タグは小文字の識別子で、1つ32文字・1スニペット8個まで。不正なタグだけを落とす
+    - 旧い category は変換せずに捨てる。挿入位置の指定(sel / caret)も廃止した
+    - 変数空間は式から導けるが、分類には使わない
+    - 挿入は補完だけが受け持ち、辞典は管理に徹する
+    決定: docs/codifier/index.html#snippets-classified-by-tags
+
+- id: restore-default-snippets
+  name: 既定のスニペットの復元
+  version: v0.6.0
+  detail: |
+    辞典のボタンで、既定のスニペットを読み込み直す。既定は localStorage が空のときしか入らず、
+    改良しても既存の利用者に届かないため、恒久の機能として置く。
+    同名のものは上書きし、実行前に件数を示して確認を取る。同名を飛ばす案は、改良が届かないままになるので
+    採らなかった。
+
+- id: register-snippet-from-selection
+  name: 選択範囲からのスニペット登録
+  version: v0.6.0
+  detail: |
+    式の一部を選んで Shift+Alt+S を押すと、その文字列が入った追加フォームが開く。選択がなければ
+    何もしない。画面に入口は出さず、説明書で告知する(write-manual)。
+
+# ---- v0.7.0 ----
+
+- id: unify-preview-and-export
+  name: 試聴と書き出しの1行化
+  version: v0.7.0
+  detail: |
+    Play・Note・Position と Frames・Export を1行にまとめ、縦線で区切ってヘッダーの直下に置く。
+    Frames は書き出す中身も決めるので、Export の隣に置いた。Export はアイコンと拡張子で区別する。
+    Refresh は撤去した。作業状態は編集のたびに保存され、押しても何も変わらなかったため。
+
+# ---- v0.8.0 ----
+
+- id: switch-themes
+  name: テーマの切り替え
+  version: v0.8.0
+  detail: |
+    旧 v0.8.0 stage 1〜8。画面を shadcn-svelte とアプリ用の部品(kit)で組み直し(stage 5・6)、
+    ヘッダーの Select で Default / Manuscript / Skeuo / Brutal を選べるようにした(stage 8)。
+    選択は localStorage の formulaLab.theme.v1 に残り、最初の描画から効く。
+    - テーマが変えるのは配色・角丸・影・線の太さ。文字の大きさとレイアウトは変えない
+    - 空間・構文・状態の色は意味を持つので色相を固定し、テーマは明るさと鮮やかさだけを変える
+    - テーマに明暗の区別を持たせず、ブラウザの prefers-color-scheme にも従わない。shadcn の部品を
+      足すときは `dark:` の指定を外す
+    - 配色の経路は1つ。組み込みも利用者のテーマも ThemeSpec から deriveThemeVars で導き、
+      app.css にテーマごとの値を置かない
+
+- id: create-themes
+  name: テーマの作成
+  version: v0.8.0
+  detail: |
+    旧 v0.8.0 stage 9。7つの色・意味の色のトーン・質感(角丸・線・影・枠)を選んでテーマを作る。
+    残りの色はそこから導く。パネルは画面に重ね、編集をその場で反映する。Cancel で元に戻る。
+    作ったテーマは localStorage の formulaLab.customThemes.v1 に残り、JSON で入出力できる。
+    - 主色の上の文字色は Auto / White / Black から選ぶ。線の色にそろえる案は、既定のテーマで
+      読めなくなるので採らなかった
+    - 導いた色は #rrggbb に計算する。canvas が color-mix() を読めないため
+
+- id: self-host-assets
+  name: フォントとアイコンの同梱
+  version: v0.8.0
+  detail: |
+    フォントとアイコンをアプリと一緒に配り、外部の CDN への接続をなくした。通信量と表示の速さは
+    CDN とほぼ同じだった。測った値は docs/issues.md の ISSUE-005。
+
+- id: shorten-labels
+  name: 1語のラベル
+  version: v0.8.0
+  detail: |
+    ラベルとタイトルを RULES.md「UI」の1語の形に揃えた。例: `Snippet Dictionary` → `Snippets`、
+    `+ Stage` → `Add`、`No stages` → `Empty`。
+    Mute はトグルなので残し、音の状態の通知と確認ダイアログの本文は文のままにした。
+
+# ---- v0.9.0 ----
+# Serum 2(v2.1.5)との差を揃えた版。挙動の出どころは arm64 版の静的解析(リポジトリ外の
+# ~/Desktop/resarch/serum2-formula.md)で、実機での計測はしていない。既存のプリセットと共有リンクは
+# 変換せずに読むので、同じ式でも v0.8.0 までと出力が変わる(PR #41)。
+
+- id: match-frame-variables
+  name: Serum と同じ y と z
+  version: v0.9.0
+  breaking: true
+  detail: |
+    旧 v0.9.0 §1。z を 0〜1、y を −1〜1 にし、分母も空間ごとに Serum に揃えた。Frames が 256 のとき
+    Serum と一致する。マニュアルの記述は逆だが、実装の方に合わせた。
+    - Wave: z = f/(F−1)、y = 2f/(F−1) − 1
+    - Spectrum: z = f/F、y = 2f/F − 1。y の分母は解析で追えず、Wave と同じ範囲になる 256 と決めた
+    - Phase: z = f/(F−1)
+    保存済みの式の y と z は入れ替えない。これまでの意味が誤りだったため。
+
+- id: match-remainder
+  name: Serum と同じ %
+  version: v0.9.0
+  breaking: true
+  detail: |
+    旧 v0.9.0 §2。両辺に 0.5 を足して 0 の方向へ切り捨て、整数の剰余を取る。除数が 1 未満なら 1 とする。
+    `trunc(a+0.5) % max(trunc(b+0.5), 1)`。負の値の扱いも Serum と同じ。差が出るのは小数を渡す式。
+
+- id: match-space-detection
+  name: Serum と同じ空間の判定
+  version: v0.9.0
+  breaking: true
+  detail: |
+    旧 v0.9.0 §4。q と p が両方ある式は Spectrum とし、大文字と小文字を区別する。
+    Serum は文字の並びで判定するので `min` の中の `in` などを誤って数える。この誤検出はまねず、
+    Serum が別に読む式に注記を出す。
+
+- id: extend-harmonics
+  name: 1024 倍音
+  version: v0.9.0
+  breaking: true
+  detail: |
+    旧 v0.9.0 §5。q と p の範囲を 1..512 から 1..1024 に広げた。マニュアルは 512 までとしているが、
+    Serum の実装は 1024 まで評価する。
+
+- id: select-output-mode
+  name: 出力の扱いの切り替え
+  version: v0.9.0
+  breaking: true
+  detail: |
+    旧 v0.9.0 §6。式ごとに Raw / Clamp / Norm を選ぶ。Clamp は Serum と同じ範囲に丸め(Wave は −1〜1、
+    Spectrum と Phase は 0〜1)、Norm は全フレームの最大値を 1 にする。
+    - 既定は Wave が Norm、Spectrum と Phase が Raw。Serum と一致させるには Clamp を選ぶ
+    - 最終出力の Out は Clamp / Norm だけで、既定は Norm。Raw は最後の式の切り替えと同じになる
+    - プリセットに保存し、項目がなければ既定として読む
+    空間ごとに1つへ決める案は、Serum との一致か Formula Lab の表現のどちらかを捨てるので採らなかった。
+
+- id: replace-phase
+  name: 位相を置き換える Phase の段
+  version: v0.9.0
+  breaking: true
+  detail: |
+    旧 v0.9.0 §6。Phase の段の出力は、位相に足すのではなく位相を置き換える。ずらすときは `in+…` と書く。
+    足す形では `in` だけの式で位相が2倍になり、Serum と意味が違っていた。
+    0〜1 が1周期で、0 は 0 から立ち上がる sin の形。
+
+# ---- v0.10.0 ----
+
+- id: accept-assignment
+  name: 式の代入
+  version: v0.10.0
+  detail: |
+    旧 v0.10.0 §1〜§4。Serum の工場プリセットにある `z=…` の形の式を受け付ける。式の値は右辺の値。
+    - §1 左辺に書けるのは、その式の空間の変数だけ。定数と数はエラーにする
+    - §2 変数は書き換えない。Serum は先頭の1サンプルだけ書き換えるが、不具合に近いのでまねず、
+      注記もしない
+    - §3 空間の判定は左辺の名前も数える
+    - §4 優先順位は最も低く、右結合
+
+- id: accept-comma-formulas
+  name: カンマで区切った式
+  version: v0.10.0
+  detail: |
+    旧 v0.10.0 §5。最上位のカンマで式を並べると、一番右の式の値が出力になる。ほかの式も構文を調べ、
+    誤りがあればエラーを出す。
+
+- id: note-single-frame-formulas
+  name: 1フレームだけ埋まる式の注記
+  version: v0.10.0
+  detail: |
+    旧 v0.10.0 §6。Serum は y か z の文字がある式だけ全フレームを埋める。どちらもない式に、Serum では
+    今のフレームしか埋まらないと注記する。Formula Lab は常にすべてのフレームを埋める。
+
+- id: drop-single-frame-option
+  name: Frames の 1 の廃止
+  version: v0.10.0
+  detail: |
+    旧 v0.10.0 §7。Frames の選択肢を 16・64・128・256 にした。どの式も常に複数のフレームに効く、
+    という前提に揃えるため。保存データに Frames は入っていないので、読み込みは変わらない。
+
+# ---- 未実装 ----
+
+- id: show-frames-by-samples
+  name: Frames × Samples の表示
+  version: null
+  detail: |
+    Frames の Select に混ざっている、変えられない `× 2048` の表示を作り直す。Frames の枚数の決め方も
+    明確にする。
+    モック proposal-frames-samples-ui-r1 の3案から選ぶ。2つの欄に分ける案 A が、select-samples を
+    受けやすい。
+
+- id: select-samples
+  name: Samples の選択
+  version: null
+  detail: |
+    1フレームのサンプル数 S を 256 / 512 / 1024 / 2048 から選ぶ。式と Chain を S 点で評価し、最後に
+    2048 点へ引き伸ばす。表示・試聴・.wav は常に 2048 点。
+    - 引き伸ばし方: 最近傍(段が付く)/ 線形補間 / 帯域制限(S/2 より上の倍音は出ない)
+    - Spectrum の q は 1..S/2 になる
+    - Serum にない独自の機能で、Serum と一致するのは S = 2048 のときだけ。説明書で告知する
+    - 既定は 2048 で、そのままなら出力は変わらない見込み
+    代償: generate.ts は 2048 を全体で前提にしている。S と引き伸ばし方をプリセットに保存するかは
+    決まっていない。
+
+- id: write-manual
+  name: 説明書
+  version: null
+  detail: |
+    画面から外した説明を、チュートリアルと合わせて説明書に置く。載せるもの:
+    - 変数の表、Serum で確かめた構文、Wave / Spectrum / Phase の意味、Chain が順に適用されること
+    - Serum の文字数の上限を .wav / .png の書き出しで避けられること。文字数の表示は Serum の欄に
+      直接貼ったときの長さであること
+    - 行のクリックで編集欄が開くこと。バッジの色は変数空間を表し、空間は式が決めること
+    - 並べ替えはドラッグとキーボード(Space と矢印)の両方でできること
+    - キー操作: Shift+Alt+F 整形 / Tab・Shift+Tab 字下げ / `(` で選択を囲む / Alt+ドラッグ /
+      Esc / Shift+Alt+S スニペット登録。補完は Tab・Enter で確定、Esc で閉じる
+    - Legend のクリックで和音の構成音を切り替えられること(既定は R/3/5)
+    - Serum に無い独自の機能(floor・ceil・round・pow・!)と、既定の出力の扱いが Serum と違うこと
+    まだ作らない理由: 利用者はほぼ Serum の利用者で、大半を Serum の説明書で知っている。
+
+- id: open-reference-dock
+  name: Reference ドック
+  version: null
+  detail: |
+    説明書の要点を画面の中で引くための、右側のパネル。ヘッダーの `?` で開閉し、開いたまま式を書ける
+    (モック proposal-footer-help-relocation-r1 の案 C)。
+    モーダルの案は、参照中にアプリが隠れるので採らなかった。
+    まだ作らない理由: 説明書(write-manual)が先に要る。
+    代償: 開くと編集面が 255px 狭くなり、レスポンシブ対応(ISSUE-007)とぶつかる。開閉の状態を
+    持つ場所も要る。
+
+- id: write-english-readme
+  name: 英語の README
+  version: null
+  detail: |
+    README.md を英語で読めるようにする。日本語版と並べるか差し替えるかは、着手するときに決める。
+    まだ作らない理由: アプリの UI の英語化とは読者が違う。
+    代償: 並べれば二重管理になる。1つのファイルで海外の利用者と開発者の両方を賄うと中途半端になる。
+
+- id: show-row-is-editable
+  name: 編集できる行の見た目
+  version: null
+  detail: |
+    行をクリックすると編集欄が開くことを、文言ではなく行の見た目で伝える。案内の文言
+    (`Click to edit`)は画面から消えていて、今は手がかりがない。
+    代償: switch-themes の部品と同じ面を触る。
+
+- id: detect-updates
+  name: 更新の検知
+  version: null
+  detail: |
+    公開中の版と開いているタブの版の差を見つけ、リロードを促す。リロードは利用者が押す。
+    作業状態は保存されているので、押しても失われない。
+    - ビルド時に、アプリ内の定数と dist/version.json に同じ版を入れて比べる
+    - 入口のファイルのハッシュでは代用できない。wavetable-processor.js はハッシュなしで配られ、
+      worklet だけを直した版を見落とす
+    まだ作らない理由: backend がないので、定期的に取りに行くしかない。利用者が少ない今は割に合わない。
+    再検討: 古いタブが原因の不具合の報告が実際に出たとき。
+    代償: 「fetch ゼロ」(CLAUDE.md §3)が崩れる。GitHub Pages は 10 分キャッシュするので
+    (2026-08-02 に計測)、避ける工夫も要る。
+
+- id: detail-serum-notes
+  name: Serum との差の注記の詳細化
+  version: null
+  detail: |
+    Serum が別に読む式への注記(serumReadsDifferently)を詳しくする。文言、出す条件、直し方
+    (例: 全フレームを埋める `y=…`)を添えるかを決める。
+    まだ作らない理由: 注記の種類が増えてから、まとめて設計する。
+    代償: 詳しくするほど画面が説明で埋まる。説明書に回す選択肢もある。
+
+- id: save-to-cloud
+  name: クラウド保存
+  version: null
+  detail: |
+    アカウント、プリセットのクラウド保存、スニペットの共有サーバ。
+    まだ作らない理由: backend を持たない構成の外にある。
+    着手するときは data 層(preset.ts / snippet-store.ts)が差し替え点になる。
