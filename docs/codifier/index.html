@@ -127,10 +127,10 @@
  },
  {
   "id": "agent-dirs-stay-untracked",
-  "statement": "リポジトリは、エージェントのスキルや設定を置くとき、自前のスキル `.claude/skills/desiderata/` を除いて `.agents/` と `.claude/` を追跡せず `.gitignore` で弾く",
+  "statement": "リポジトリは、エージェントのスキルや設定を置くとき、自前のスキル `.claude/skills/gapple/` を除いて `.agents/` と `.claude/` を追跡せず `.gitignore` で弾く",
   "checks": [
-   "リポジトリのルートで `grep -nxE '\\.agents|\\.claude/\\*|!\\.claude/skills/desiderata/' .gitignore` を実行すると、出力が 3 行になる",
-   "リポジトリのルートで `git ls-files .agents .claude | grep -v '^\\.claude/skills/desiderata/'` を実行すると、出力が空になる"
+   "リポジトリのルートで `grep -nxE '\\.agents|\\.claude/\\*|!\\.claude/skills/gapple/' .gitignore` を実行すると、出力が 3 行になる",
+   "リポジトリのルートで `git ls-files .agents .claude | grep -v '^\\.claude/skills/gapple/'` を実行すると、出力が空になる"
   ],
   "timecode": "2026-12-11T18:11:33+09:00",
   "granularity": "choice",
@@ -153,6 +153,10 @@
      "shows": "このリポジトリで作ったスキル desiderata だけを追跡下に置いた"
     },
     {
+     "commit": "3c0ca07",
+     "shows": "desiderata を gapple に改名した"
+    },
+    {
      "file": ".gitignore"
     }
    ]
@@ -172,6 +176,21 @@
     "field": "checks",
     "text": "リポジトリのルートで `git ls-files .agents .claude` を実行すると、出力が空になる",
     "timecode": "2026-12-16T14:48:10+09:00"
+   },
+   {
+    "field": "statement",
+    "text": "リポジトリは、エージェントのスキルや設定を置くとき、自前のスキル `.claude/skills/desiderata/` を除いて `.agents/` と `.claude/` を追跡せず `.gitignore` で弾く",
+    "timecode": "2026-12-16T14:54:12+09:00"
+   },
+   {
+    "field": "checks",
+    "text": "リポジトリのルートで `grep -nxE '\\.agents|\\.claude/\\*|!\\.claude/skills/desiderata/' .gitignore` を実行すると、出力が 3 行になる",
+    "timecode": "2026-12-16T14:54:12+09:00"
+   },
+   {
+    "field": "checks",
+    "text": "リポジトリのルートで `git ls-files .agents .claude | grep -v '^\\.claude/skills/desiderata/'` を実行すると、出力が空になる",
+    "timecode": "2026-12-16T14:54:12+09:00"
    }
   ]
  },
@@ -1036,9 +1055,9 @@
  },
  {
   "id": "deferred-features-go-to-unassigned",
-  "statement": "開発者は、機能を見送るとき、その記述を消さず `docs/desiderata.yaml` に `version` が null の項目として残す",
+  "statement": "開発者は、機能を見送るとき、その記述を消さず `docs/gapple.yaml` に `version` が null の項目として残す",
   "checks": [
-   "リポジトリのルートで `grep -n '^  version: null$' docs/desiderata.yaml` を実行すると、出力が 1 行以上になる",
+   "リポジトリのルートで `grep -n '^  version: null$' docs/gapple.yaml` を実行すると、出力が 1 行以上になる",
    "リポジトリのルートで `git ls-files docs/milestones` を実行すると、出力が空になる"
   ],
   "timecode": "2026-08-02T18:48:31+09:00",
@@ -1070,7 +1089,11 @@
      "shows": "issues.yaml を desiderata.yaml に改名した"
     },
     {
-     "file": "docs/desiderata.yaml"
+     "commit": "3c0ca07",
+     "shows": "desiderata を gapple に改名した"
+    },
+    {
+     "file": "docs/gapple.yaml"
     }
    ]
   },
@@ -1104,6 +1127,16 @@
     "field": "checks",
     "text": "リポジトリのルートで `grep -n '^  version: null$' docs/issues.yaml` を実行すると、出力が 1 行以上になる",
     "timecode": "2026-12-16T14:47:48+09:00"
+   },
+   {
+    "field": "statement",
+    "text": "開発者は、機能を見送るとき、その記述を消さず `docs/desiderata.yaml` に `version` が null の項目として残す",
+    "timecode": "2026-12-16T14:54:12+09:00"
+   },
+   {
+    "field": "checks",
+    "text": "リポジトリのルートで `grep -n '^  version: null$' docs/desiderata.yaml` を実行すると、出力が 1 行以上になる",
+    "timecode": "2026-12-16T14:54:12+09:00"
    }
   ]
  },
@@ -2584,7 +2617,7 @@
      "shows": "その grep を外した(差し戻し)"
     },
     {
-     "file": "docs/desiderata.yaml"
+     "file": "docs/gapple.yaml"
     }
    ]
   }
