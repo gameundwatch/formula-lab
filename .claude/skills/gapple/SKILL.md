@@ -1,6 +1,6 @@
 ---
 name: gapple
-description: Read and maintain gapple/features.yaml, the one file that holds a project's features, bugs and technical debt, both shipped and not yet shipped. Use whenever the user wants to add, record, postpone, look up, prioritise or close a feature, a bug or a debt item, asks what is left to do or which version something shipped in, mentions an old issue number, or prepares a release; also when you find a bug or put work off while doing something else. Triggers include "gapple", "機能を追加したい", "バグを記録して", "後回しにする", "未実装は何", "次に何をやる", "この機能はどの版で入った", "リリースの準備" and /gapple.
+description: Read and maintain docs/gapple/features.yaml, the one file that holds a project's features, bugs and technical debt, both shipped and not yet shipped. Use whenever the user wants to add, record, postpone, look up, prioritise or close a feature, a bug or a debt item, asks what is left to do or which version something shipped in, mentions an old issue number, or prepares a release; also when you find a bug or put work off while doing something else. Triggers include "gapple", "機能を追加したい", "バグを記録して", "後回しにする", "未実装は何", "次に何をやる", "この機能はどの版で入った", "リリースの準備" and /gapple.
 ---
 
 # gapple
@@ -20,11 +20,11 @@ Out of scope: the release itself, and decisions that belong to no item.
 
 ## The file
 
-`gapple/features.yaml`, counted from the root of the repository. The data belongs to
+`docs/gapple/features.yaml`, counted from the root of the repository. The data belongs to
 the project, not to this skill. If it is absent, create the directory and the file,
 with a comment that points here, followed by the first item.
 
-`gapple/index.html` is reserved for a page generated from the YAML. Nothing
+`docs/gapple/index.html` is reserved for a page generated from the YAML. Nothing
 generates it yet. The YAML stays the only source: never write items into the HTML
 or read them from it.
 

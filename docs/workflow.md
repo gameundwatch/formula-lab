@@ -64,7 +64,7 @@ flowchart LR
 
 ## gapple
 
-- 機能・不具合・技術的負債は [`gapple/features.yaml`](../gapple/features.yaml) だけに書く。版ごとの計画の文書は
+- 機能・不具合・技術的負債は [`features.yaml`](./gapple/features.yaml) だけに書く。版ごとの計画の文書は
   作らない。
 - 読み書きは `gapple` スキルで行う。欄の意味、書く視点、足し方、反映のしかたは
   [`SKILL.md`](../.claude/skills/gapple/SKILL.md) にある。
@@ -92,7 +92,7 @@ flowchart LR
 | 後方互換のバグ修正 | PATCH | PATCH |
 | 公開 API に触れない変更(テスト・CI・ドキュメント) | 版を切らない | 版を切らない |
 
-- **0.y.z の間**は仕様 4 に従う。後方互換を壊す変更は MINOR で上げ、`gapple/features.yaml` の
+- **0.y.z の間**は仕様 4 に従う。後方互換を壊す変更は MINOR で上げ、`docs/gapple/features.yaml` の
   該当する項目に `breaking: true` を付け、リリースノートに「破壊的」と明記する。1.0.0 へ上げる条件は別途決める。
 - **適用範囲**: v0.6.0 の次の版から。v0.1.0〜v0.6.0 のタグと Release は書き換えない
   (仕様 3)。過去の番号は当時の付け方のまま残す。
