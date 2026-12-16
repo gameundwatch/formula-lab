@@ -1,7 +1,7 @@
 # CLAUDE.md — Formula Lab
 
 このファイルはプロジェクト全体の**統治ドキュメント**。移行後の開発はここが定める
-規律に従う。設計判断の詳細は `docs/` を、既知の課題は `docs/issues.yaml`
+規律に従う。設計判断の詳細は `docs/` を、既知の課題は `docs/desiderata.yaml`
 を参照。
 
 Formula Lab は HTML プロトタイプから h2p(html-to-project)で移行された。**機能は
@@ -66,7 +66,7 @@ logic/ ・ types/ = 依存ゼロの純粋コア。どの層からでも参照可
   `Wavetable` は派生実行時データで**永続化しない**(状態)。混ぜない。
 - **DSP コアは framework 非依存**。`src/lib/logic/dsp/generate.ts` は純関数
   (seed/frameCount を引数、Float32Array 出力)。将来 Web Worker へオフロード可能
-  (性能の継ぎ目、`docs/issues.yaml` の `stop-preview-dropouts`)。
+  (性能の継ぎ目、`docs/desiderata.yaml` の `stop-preview-dropouts`)。
 
 ### ディレクトリ(frontend/src/lib)
 - `logic/` — 純ロジック(Svelte を import しない): `formula/`(language・parser/compiler)、
@@ -166,8 +166,8 @@ pnpm format     # Biome 自動整形
 
 ## 7. 既知の課題(Known issues)
 
-機能・不具合・技術的負債は、反映済みも未反映も **`docs/issues.yaml`** に集約する。`version: null` が
-未反映。書き方は `docs/workflow.md`「課題リスト」。`ISSUE-NNN` は旧番号で、`aliases` を検索すると着く。
+機能・不具合・技術的負債は、反映済みも未反映も **`docs/desiderata.yaml`** に集約する。`version: null` が
+未反映。書き方は `docs/workflow.md`「desiderata」。`ISSUE-NNN` は旧番号で、`aliases` を検索すると着く。
 
 - 音エンジンは `src/lib/data/player.svelte.ts` に隔離されている。
 - i18n はやらない。翻訳カタログも言語切替も作らない。`frontend/src` は UI 文字列もコメントも英語。
@@ -181,7 +181,7 @@ pnpm format     # Biome 自動整形
   用語台帳 `docs/ubiquitous.md` は英語正準の単一ソース。
 - 決定の記録: **`docs/codifier/`**(`articles.yaml` がデータ、`index.html` が閲覧用)。
   決定は1行の記事として置き、`index.html#<id>` で参照する(旧 `docs/adr/` は codifier に移して削除)。
-- 課題リスト: **`docs/issues.yaml`**。機能・不具合・技術的負債と、反映した版。版ごとの計画の文書は
+- desiderata: **`docs/desiderata.yaml`**。機能・不具合・技術的負債と、反映した版。版ごとの計画の文書は
   作らない。
 - 移行の決定記録: `.h2p-archive/`
 - 元本(凍結): `origin/`

@@ -101,13 +101,13 @@ frontend/src/
 | D-13 | Preview / Export は1行(Play・Note・Position │ Frames・Export)でヘッダー直下。Refresh は撤去 | v0.7.0(PR #14)、モック r4 |
 | D-14 | 計算は double、格納は float32 のまま残す。全演算を float32 に丸めると遅く複雑になり、差は桁落ち・発散する式に限られる | v0.9.0(2026-12-15) |
 
-## Issues
+## Desiderata
 
-機能・不具合・技術的負債と、反映した版: `docs/issues.yaml`
+機能・不具合・技術的負債と、反映した版: `docs/desiderata.yaml`
 
 ## Undecided
 
-未反映の課題は `docs/issues.yaml`(`version: null`)に置く。U-9〜U-15 はそこへ移した(`aliases` で引ける)。
+未反映の課題は `docs/desiderata.yaml`(`version: null`)に置く。U-9〜U-15 はそこへ移した(`aliases` で引ける)。
 
 | ID | Item | Note |
 |---|---|---|

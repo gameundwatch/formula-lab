@@ -62,9 +62,9 @@ flowchart LR
 - ロケータは `data-testid`(play / export-wav / export-png / import-preset)。
   文言変更や UI 再設計で無効化されないため。
 
-## 課題リスト
+## desiderata
 
-- 機能・不具合・技術的負債は [`issues.yaml`](./issues.yaml) だけに書く。版ごとの計画の文書は作らない。
+- 機能・不具合・技術的負債は [`desiderata.yaml`](./desiderata.yaml) だけに書く。版ごとの計画の文書は作らない。
   欄の意味はファイルの先頭にある。
 - **書く視点**: 反映済みの項目も、まだ反映していない時点の視点で書く。`problem` に困りごと、`goal` に
   完了条件、`notes` に原因・制約・採らない案を書く。
@@ -95,7 +95,7 @@ flowchart LR
 | 後方互換のバグ修正 | PATCH | PATCH |
 | 公開 API に触れない変更(テスト・CI・ドキュメント) | 版を切らない | 版を切らない |
 
-- **0.y.z の間**は仕様 4 に従う。後方互換を壊す変更は MINOR で上げ、`docs/issues.yaml` の
+- **0.y.z の間**は仕様 4 に従う。後方互換を壊す変更は MINOR で上げ、`docs/desiderata.yaml` の
   該当する項目に `breaking: true` を付け、リリースノートに「破壊的」と明記する。1.0.0 へ上げる条件は別途決める。
 - **適用範囲**: v0.6.0 の次の版から。v0.1.0〜v0.6.0 のタグと Release は書き換えない
   (仕様 3)。過去の番号は当時の付け方のまま残す。

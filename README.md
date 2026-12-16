@@ -44,7 +44,7 @@ formula-lab/
 │       └── App.svelte
 ├── docs/                設計記録 + 課題台帳(日本語)
 │   ├── codifier/        決定と規約の記事(コードと履歴から起こしたもの・旧 ADR)
-│   ├── issues.yaml      課題リスト(機能・不具合・技術的負債と、反映した版)
+│   ├── desiderata.yaml  機能・不具合・技術的負債と、反映した版
 │   ├── semver.md        SemVer 2.0.0 仕様(和訳)
 │   └── ubiquitous.md    用語台帳(英語正準)
 └── CLAUDE.md            開発の統治ドキュメント(まず読む)
@@ -57,7 +57,7 @@ formula-lab/
 ## 開発
 
 開発の方針・規律・不可侵の設計原則は **`CLAUDE.md`** を参照。設計判断の記録は
-`docs/`、課題は `docs/issues.yaml`。
+`docs/`、課題は `docs/desiderata.yaml`。
 
 版は [Semantic Versioning 2.0.0](https://semver.org/) に従う。適用の規則は
 `docs/workflow.md`「バージョニング」。
