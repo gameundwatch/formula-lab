@@ -1015,9 +1015,10 @@
  },
  {
   "id": "deferred-features-go-to-unassigned",
-  "statement": "開発者は、機能を見送るとき、その記述を消さず `docs/milestones/unassigned.md` に移す",
+  "statement": "開発者は、機能を見送るとき、その記述を消さず `docs/features.yaml` に `version` が null の機能として残す",
   "checks": [
-   "リポジトリのルートで `grep -n '^## ' docs/milestones/unassigned.md` を実行すると、出力が 1 行以上になる"
+   "リポジトリのルートで `grep -n '^  version: null$' docs/features.yaml` を実行すると、出力が 1 行以上になる",
+   "リポジトリのルートで `git ls-files docs/milestones` を実行すると、出力が空になる"
   ],
   "timecode": "2026-08-02T18:48:31+09:00",
   "granularity": "choice",
@@ -1036,10 +1037,26 @@
      "shows": "更新通知の見送りも同じ形で移した(反復)"
     },
     {
-     "file": "docs/milestones/unassigned.md"
+     "commit": "f0c47c2",
+     "shows": "版ごとの計画をやめ、unassigned.md の項目を features.yaml に移した"
+    },
+    {
+     "file": "docs/features.yaml"
     }
    ]
-  }
+  },
+  "overturned": [
+   {
+    "field": "statement",
+    "text": "開発者は、機能を見送るとき、その記述を消さず `docs/milestones/unassigned.md` に移す",
+    "timecode": "2026-12-16T14:31:57+09:00"
+   },
+   {
+    "field": "checks",
+    "text": "リポジトリのルートで `grep -n '^## ' docs/milestones/unassigned.md` を実行すると、出力が 1 行以上になる",
+    "timecode": "2026-12-16T14:31:57+09:00"
+   }
+  ]
  },
  {
   "id": "docs-en-root-ja-subdir",
