@@ -124,8 +124,8 @@ frontend/src/
 
 | Skill | Purpose | Ref |
 |---|---|---|
-| `codifier` | コードと履歴から規約の記事を起こし `docs/codifier/` に書く | `frontend/skills-lock.json`(gameundwatch/codifier) |
+| `codifier` | コードと履歴から規約の記事を起こし `docs/codifier/` に書く | `skills-lock.json`(gameundwatch/codifier) |
 | `codifier-collect` | 履歴から決定、コードから定義を拾う | 同上 |
 | `codifier-disjoint` | 重複する記事を見つけ、早い方へ統合を指示する | 同上 |
-| `lexicon` | 用語の読み書き | `frontend/skills-lock.json`(gameundwatch/lexicon) |
+| `lexicon` | 用語の読み書き | `skills-lock.json`(gameundwatch/lexicon) |
 | `gapple` | 機能・不具合・技術的負債を `docs/gapple/features.yaml` で読み書きする | https://github.com/gameundwatch/gapple |
