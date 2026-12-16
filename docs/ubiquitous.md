@@ -8,15 +8,6 @@ read and written through the `lexicon` skill. This file holds no terms, only how
 this project uses the ledger. Naming rules are articles in
 [`docs/codifier/`](codifier/index.html).
 
-## Setup
-
-`.claude/` is not tracked, and the skill reads `.claude/lexicon/terms.csv`. Link
-it to the tracked file once per clone or worktree, from the repository root:
-
-```bash
-mkdir -p .claude && ln -s ../docs/lexicon .claude/lexicon
-```
-
 ## Columns
 
 The columns are defined by the `lexicon` skill. This project adds:
