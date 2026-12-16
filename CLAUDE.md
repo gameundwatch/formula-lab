@@ -1,7 +1,7 @@
 # CLAUDE.md — Formula Lab
 
 このファイルはプロジェクト全体の**統治ドキュメント**。移行後の開発はここが定める
-規律に従う。設計判断の詳細は `docs/` を、既知の課題は `docs/issues.md`
+規律に従う。設計判断の詳細は `docs/` を、既知の課題は `docs/issues.yaml`
 を参照。
 
 Formula Lab は HTML プロトタイプから h2p(html-to-project)で移行された。**機能は
@@ -66,7 +66,7 @@ logic/ ・ types/ = 依存ゼロの純粋コア。どの層からでも参照可
   `Wavetable` は派生実行時データで**永続化しない**(状態)。混ぜない。
 - **DSP コアは framework 非依存**。`src/lib/logic/dsp/generate.ts` は純関数
   (seed/frameCount を引数、Float32Array 出力)。将来 Web Worker へオフロード可能
-  (性能の継ぎ目、issues.md ISSUE-001)。
+  (性能の継ぎ目、`docs/issues.yaml` の `stop-preview-dropouts`)。
 
 ### ディレクトリ(frontend/src/lib)
 - `logic/` — 純ロジック(Svelte を import しない): `formula/`(language・parser/compiler)、
@@ -166,18 +166,12 @@ pnpm format     # Biome 自動整形
 
 ## 7. 既知の課題(Known issues)
 
-技術課題・後回し事項は **`docs/issues.md`** に集約。特筆:
-- 未解決: CSP の `unsafe-eval`(ISSUE-003)、Zod 化
-  (ISSUE-006)、レスポンシブ(ISSUE-007)、補完がスニペットを変数空間で絞らない
-  (ISSUE-009)。
-- 解決済み: フォントとアイコンの CDN(ISSUE-005)は v0.8.0 でアプリと一緒に配るようにした。
-- 解決済み: 試聴の途切れと Safari 無音(ISSUE-001/002)は v0.2.0 の AudioWorklet 化で
-  done。音エンジンは `src/lib/data/player.svelte.ts` に隔離されている。スニペット分類の
-  再設計(ISSUE-008)は v0.6.0 で done。
-  (i18n = ISSUE-004 は v0.5.0 で won't-do クローズ。UI は英語ベタ書きで、翻訳カタログも
-  言語切替も作らない。`frontend/src` は UI 文字列もコメントも英語 — 規約であって CI 検査は
-  置かない。v0.5.0 で入れた日本語混入 grep は v0.6.0 で撤去した:
-  英語化が完遂した時点で戻りを見張る意味が薄く、コードのコメントまで巻き込む検査だった)
+機能・不具合・技術的負債は、反映済みも未反映も **`docs/issues.yaml`** に集約する。`version: null` が
+未反映。書き方は `docs/workflow.md`「課題リスト」。`ISSUE-NNN` は旧番号で、`aliases` を検索すると着く。
+
+- 音エンジンは `src/lib/data/player.svelte.ts` に隔離されている。
+- i18n はやらない。翻訳カタログも言語切替も作らない。`frontend/src` は UI 文字列もコメントも英語。
+  規約であって CI 検査は置かない([`no-japanese-check-in-ci`](docs/codifier/index.html#no-japanese-check-in-ci))。
 
 ---
 
@@ -187,8 +181,7 @@ pnpm format     # Biome 自動整形
   用語台帳 `docs/ubiquitous.md` は英語正準の単一ソース。
 - 決定の記録: **`docs/codifier/`**(`articles.yaml` がデータ、`index.html` が閲覧用)。
   決定は1行の記事として置き、`index.html#<id>` で参照する(旧 `docs/adr/` は codifier に移して削除)。
-- 機能の一覧: **`docs/features.yaml`**。実装した版と詳細を持ち、未実装の機能は `version: null`。
-  版ごとの計画の文書は作らない(書き方は `docs/workflow.md`「機能リスト」)。
-- 課題台帳: `docs/issues.md`
+- 課題リスト: **`docs/issues.yaml`**。機能・不具合・技術的負債と、反映した版。版ごとの計画の文書は
+  作らない。
 - 移行の決定記録: `.h2p-archive/`
 - 元本(凍結): `origin/`

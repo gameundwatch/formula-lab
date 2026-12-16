@@ -101,11 +101,13 @@ frontend/src/
 | D-13 | Preview / Export は1行(Play・Note・Position │ Frames・Export)でヘッダー直下。Refresh は撤去 | v0.7.0(PR #14)、モック r4 |
 | D-14 | 計算は double、格納は float32 のまま残す。全演算を float32 に丸めると遅く複雑になり、差は桁落ち・発散する式に限られる | v0.9.0(2026-12-15) |
 
-## Features
+## Issues
 
-機能の一覧・実装した版・未実装の機能: `docs/features.yaml`
+機能・不具合・技術的負債と、反映した版: `docs/issues.yaml`
 
 ## Undecided
+
+未反映の課題は `docs/issues.yaml`(`version: null`)に置く。U-9〜U-15 はそこへ移した(`aliases` で引ける)。
 
 | ID | Item | Note |
 |---|---|---|
@@ -117,13 +119,6 @@ frontend/src/
 | ~~U-6~~ | ~~計算精度~~ | 解決 → D-14(今のまま) |
 | ~~U-7~~ | ~~モードの判定~~ | 解決 → `match-space-detection`(q 優先・大文字を区別、誤検出は注記) |
 | ~~U-8~~ | ~~q の範囲~~ | 解決 → `extend-harmonics`(1..1024) |
-| U-9 | CSP の `unsafe-eval` | ISSUE-003(deferred) |
-| U-10 | CDN のセルフホスト | ✅ ISSUE-005 は v0.8.0 で done(PR #34) |
-| U-11 | import 検証の Zod 化 | ISSUE-006(deferred) |
-| U-12 | レスポンシブ / モバイル | ISSUE-007(deferred) |
-| U-13 | 補完がスニペットを変数空間で絞らない | ISSUE-009(deferred) |
-| U-14 | codifier の粒度しきい値 | `docs/codifier/config.json` が無く、仮の値(convention ≥2 / principle ≥5)で数えている |
-| U-15 | `e2e/snippet-roundtrip.spec.ts` の不安定さ | 1本が時々落ちる(main で 6回中1回)。e2e は Ruleset の必須チェックなので PR が止まりうる |
 
 ## Skills
 
