@@ -64,15 +64,12 @@ flowchart LR
 
 ## desiderata
 
-- 機能・不具合・技術的負債は [`desiderata.yaml`](./desiderata.yaml) だけに書く。版ごとの計画の文書は作らない。
-  欄の意味はファイルの先頭にある。
-- **書く視点**: 反映済みの項目も、まだ反映していない時点の視点で書く。`problem` に困りごと、`goal` に
-  完了条件、`notes` に原因・制約・採らない案を書く。
-- **足す**: `version: null` と `priority` を付けて足す。見送った項目は消さず、理由を `notes` に書いて残す。
-  予定の版は書かない。
-- **反映した**: その版をリリースする前に、`version` を埋めて `priority` を消す。文章は書き直さない。
-- **参照する**: 他の文書やコードからは、版や節番号ではなく `id` で指す。
-- 課題に属さない決定は `DESIGN.md` と `docs/codifier/` に書く。
+- 機能・不具合・技術的負債は [`desiderata.yaml`](./desiderata.yaml) だけに書く。版ごとの計画の文書は
+  作らない。
+- 読み書きは `desiderata` スキルで行う。欄の意味、書く視点、足し方、反映のしかたは
+  [`SKILL.md`](../.claude/skills/desiderata/SKILL.md) にある。
+- 項目に属さない決定は `DESIGN.md` と `docs/codifier/` に書く。
+- 編集したら `python3 .claude/skills/desiderata/scripts/desiderata.py check` を通す。
 
 ## バージョニング
 

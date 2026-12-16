@@ -1,25 +1,10 @@
-# Formula Lab の desiderata(足りないもの、直したいもの)。機能・不具合・技術的負債を、反映済みのものも含めてここだけに書く。
+# Formula Lab の desiderata(足りないもの、直したいもの)。機能・不具合・技術的負債を、反映済みのものも
+# 含めてここだけに書く。欄の意味と書き方は .claude/skills/desiderata/SKILL.md にある。
 #
-# 文章は、まだ反映していない時点の視点で書く。反映したら version を埋めて priority を消すだけで、
-# 文章は書き直さない。
-#
-# id        必須  英語の kebab-case。一度付けたら変えない。他の文書やコードは id で参照する
-# type      必須  feature できなかったことが、できるようになる
-#                 bug     できるはずのことが、正しく動かない
-#                 debt    動いてはいるが、安全性や保守に弱みがある
-# title     必須  短い名前
-# version   必須  反映した版(vX.Y.Z)。未反映は null。予定の版は書かない
-# priority        high / medium / low。未反映の項目には必ず付け、反映したら消す
-# breaking        公開 API の後方互換を壊す項目だけ true(docs/workflow.md「バージョニング」)
-# problem   必須  何が足りないか、何が起きるか
-# goal      必須  どうなれば反映済みと言えるか
-# notes           原因、制約、採らない案、後回しの理由
-# links           codifier の記事、PR、関係する文書。PR は URL で書く(` #` 以降は YAML のコメントになる)
-# aliases         旧番号。ISSUE-NNN は以前の docs/issues.md、「vX.Y.Z §N」と「vX.Y.Z stage N」は以前の
-#                 docs/milestones/(どちらも v0.10.0 のタグにある)。コードのコメントや用語台帳に
-#                 残る番号は、ここを検索すると着く
-#
-# 並びは版の順で、未反映は末尾に置く。
+# aliases にある旧番号の出どころ(どれも v0.10.0 のタグにある):
+#   ISSUE-NNN                    docs/issues.md
+#   vX.Y.Z §N、vX.Y.Z stage N    docs/milestones/vX.Y.Z.md
+#   U-N                          DESIGN.md「Undecided」
 # 旧 v0.5.1(E2E の基盤)の内容は docs/workflow.md「ランナー2つの線引き」にある。
 
 # ---- v0.1.0 ----

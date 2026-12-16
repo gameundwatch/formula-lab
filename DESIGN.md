@@ -128,3 +128,4 @@ frontend/src/
 | `codifier-collect` | 履歴から決定、コードから定義を拾う | 同上 |
 | `codifier-disjoint` | 重複する記事を見つけ、早い方へ統合を指示する | 同上 |
 | `lexicon` | 用語の読み書き | `frontend/skills-lock.json`(gameundwatch/lexicon) |
+| `desiderata` | 機能・不具合・技術的負債を `docs/desiderata.yaml` で読み書きする | `.claude/skills/desiderata/`(このリポジトリで管理) |
