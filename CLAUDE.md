@@ -22,7 +22,7 @@ Formula Lab は HTML プロトタイプから h2p(html-to-project)で移行さ�
   抵抗のない層。ロールは単一。**UI は英語**(v0.5.0 で日本語を全廃。i18n はやらない —
   音楽機材で英語以外の表記をする慣例が薄いため。ISSUE-004 は won't-do でクローズ)。
   開発ドキュメント(このファイル・`docs/`・`README.md`)は日本語。日英の二重管理は
-  一時的にやめている(用語台帳 `docs/ubiquitous.md` のみ英語正準)。
+  一時的にやめている(用語台帳 `.claude/lexicon/terms.csv` と命名文法 `docs/ubiquitous.md` のみ英語正準)。
 
 ### 開発の優先順位(何を守り、何を犠牲にするか)
 1. **DSP 忠実性が最優先**。生成波形/スペクトル/位相/エクスポートバイトが Serum 互換で
@@ -129,8 +129,8 @@ Biome / pnpm**。CSR/SPA・静的ホスティング。
 - **レイヤを混ぜない**。logic に Svelte/DOM を import しない(`data/` は継ぎ目を
   UI から観測させる必要がある場合に限り runes 可 — `*.svelte.ts`)。UI にネットワーク/
   永続化ロジックを書かない。**上層から `data/` を直接 import しない**(§2 の例外2つを除く)。
-- **命名は用語台帳に従う**(`docs/ubiquitous.md` — 英語正準の単一ソース)。Part 1(台帳)= 概念↔英語識別子、
-  Part 2(命名文法)= 動詞辞書・修飾規則。**新概念は使う前に台帳へ登録**。既存語の改名は
+- **命名は用語台帳に従う**(`.claude/lexicon/terms.csv` — 英語正準の単一ソース。概念↔英語識別子。
+  `lexicon` スキルで読み書きする)。運用規則と命名文法(動詞辞書・修飾規則)は `docs/ubiquitous.md`。**新概念は使う前に台帳へ登録**。既存語の改名は
   設計変更(慎重に)。
   - 注意: 段の **PhaserStage**(`type:'phaser'`)と倍音の **phase**(量)を識別子で区別。
 - **DSP を変えたらパリティテスト**。出力が1bitでも変わる変更は意図的な場合のみ、テストを
@@ -184,7 +184,7 @@ pnpm format     # Biome 自動整形
 ## 参照
 - 設計記録: **`docs/`(日本語)**
   — architecture / requirements / tech-stack / workflow / behavior-checklist。
-  用語台帳 `docs/ubiquitous.md` は英語正準の単一ソース。
+  用語台帳 `.claude/lexicon/terms.csv` は英語正準の単一ソース。命名文法は `docs/ubiquitous.md`。
 - 決定の記録: **`docs/codifier/`**(`articles.yaml` がデータ、`index.html` が閲覧用)。
   決定は1行の記事として置き、`index.html#<id>` で参照する(旧 `docs/adr/` は codifier に移して削除)。
 - 課題台帳: `docs/issues.md`

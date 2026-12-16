@@ -1,6 +1,7 @@
 # agent
 .agents
-.claude
+.claude/*
+!.claude/lexicon/
 
 # env
 .env
