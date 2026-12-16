@@ -66,8 +66,8 @@ flowchart LR
 
 - 機能・不具合・技術的負債は [`features.yaml`](./gapple/features.yaml) だけに書く。版ごとの計画の文書は
   作らない。
-- 読み書きは `gapple` スキルで行う。欄の意味、書く視点、足し方、反映のしかたは
-  [`SKILL.md`](../.claude/skills/gapple/SKILL.md) にある。
+- 読み書きは [`gapple`](https://github.com/gameundwatch/gapple) スキルで行う。スキルはこのリポジトリに含めず、
+  `.claude/skills/gapple/` に導入して使う。欄の意味、書く視点、足し方、反映のしかたは、その `SKILL.md` にある。
 - 項目に属さない決定は `DESIGN.md` と `docs/codifier/` に書く。
 - 編集したら `python3 .claude/skills/gapple/scripts/gapple.py check` を通す。
 

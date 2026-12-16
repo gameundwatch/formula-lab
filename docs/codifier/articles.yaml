@@ -28,10 +28,10 @@
     - file: frontend/src/lib/components/Editor.svelte
 
 - id: agent-dirs-stay-untracked
-  statement: リポジトリは、エージェントのスキルや設定を置くとき、自前のスキル `.claude/skills/gapple/` を除いて `.agents/` と `.claude/` を追跡せず `.gitignore` で弾く
+  statement: リポジトリは、エージェントのスキルや設定を置くとき、`.agents/` と `.claude/` を追跡せず `.gitignore` で弾く
   checks:
-  - リポジトリのルートで `grep -nxE '\.agents|\.claude/\*|!\.claude/skills/gapple/' .gitignore` を実行すると、出力が 3 行になる
-  - リポジトリのルートで `git ls-files .agents .claude | grep -v '^\.claude/skills/gapple/'` を実行すると、出力が空になる
+  - リポジトリのルートで `grep -nxE '\.agents|\.claude' .gitignore` を実行すると、出力が 2 行になる
+  - リポジトリのルートで `git ls-files .agents .claude` を実行すると、出力が空になる
   timecode: '2026-12-11T18:11:33+09:00'
   granularity: choice
   grounds:
@@ -42,30 +42,7 @@
       shows: 追跡から外し、取得元と版は skills-lock.json で追う形にした
     - commit: bc3c4cb
       shows: .gitignore に .agents / .claude を足して止まった(収束)
-    - commit: 0541ec2
-      shows: このリポジトリで作ったスキル desiderata だけを追跡下に置いた
-    - commit: 3c0ca07
-      shows: desiderata を gapple に改名した
     - file: .gitignore
-  overturned:
-  - field: statement
-    text: リポジトリは、エージェントのスキルや設定を置くとき、`.agents/` と `.claude/` を追跡せず `.gitignore` で弾く
-    timecode: '2026-12-16T14:48:10+09:00'
-  - field: checks
-    text: リポジトリのルートで `grep -nxE '\.agents|\.claude' .gitignore` を実行すると、出力が 2 行になる
-    timecode: '2026-12-16T14:48:10+09:00'
-  - field: checks
-    text: リポジトリのルートで `git ls-files .agents .claude` を実行すると、出力が空になる
-    timecode: '2026-12-16T14:48:10+09:00'
-  - field: statement
-    text: リポジトリは、エージェントのスキルや設定を置くとき、自前のスキル `.claude/skills/desiderata/` を除いて `.agents/` と `.claude/` を追跡せず `.gitignore` で弾く
-    timecode: '2026-12-16T14:54:12+09:00'
-  - field: checks
-    text: リポジトリのルートで `grep -nxE '\.agents|\.claude/\*|!\.claude/skills/desiderata/' .gitignore` を実行すると、出力が 3 行になる
-    timecode: '2026-12-16T14:54:12+09:00'
-  - field: checks
-    text: リポジトリのルートで `git ls-files .agents .claude | grep -v '^\.claude/skills/desiderata/'` を実行すると、出力が空になる
-    timecode: '2026-12-16T14:54:12+09:00'
 
 - id: allcompletions-lists-candidates
   statement: '`allCompletions` は、コードで名指すとき、関数・変数・定数・スニペットを合わせた補完候補の一覧を指す'

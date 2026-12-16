@@ -1,9 +1,6 @@
 # agent
 .agents
-.claude/*
-!.claude/skills/
-.claude/skills/*
-!.claude/skills/gapple/
+.claude
 
 # env
 .env

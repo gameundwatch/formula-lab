@@ -167,7 +167,7 @@ pnpm format     # Biome 自動整形
 ## 7. 既知の課題(Known issues)
 
 機能・不具合・技術的負債は、反映済みも未反映も **`docs/gapple/features.yaml`** に集約する。`version: null` が
-未反映。読み書きは `gapple` スキル(`.claude/skills/gapple/`)で行う。`ISSUE-NNN` は旧番号で、`aliases` を検索すると着く。
+未反映。読み書きは `gapple` スキル(https://github.com/gameundwatch/gapple)で行う。`ISSUE-NNN` は旧番号で、`aliases` を検索すると着く。
 
 - 音エンジンは `src/lib/data/player.svelte.ts` に隔離されている。
 - i18n はやらない。翻訳カタログも言語切替も作らない。`frontend/src` は UI 文字列もコメントも英語。
