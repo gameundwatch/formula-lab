@@ -3,7 +3,7 @@ import type { Stage } from '$lib/types'
 import { generate } from './generate'
 
 // Values sampled from the origin DSP core (.h2p/source/refactored/formula_lab.html), then
-// updated on purpose where Formula Lab was aligned with Serum 2 (docs/milestones/v0.9.0.md).
+// updated on purpose where Formula Lab was aligned with Serum 2 (v0.9.0 in docs/gapple/features.yaml).
 const DEF =
   '(q==1)+(q==2)*.7+((q%5==0)*(5/q)^.4+(q%6==0)*(6/q)^.4)*1.3*(.4+.6*(.5+.5*sin(2*pi*y+q*3))^2)'
 

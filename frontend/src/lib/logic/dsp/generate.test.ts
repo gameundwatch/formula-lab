@@ -32,7 +32,8 @@ describe('generate dispatches on Stage.type, not on the formula text', () => {
   })
 })
 
-// Serum 2's frame variables, as the static analysis read them (docs/milestones/v0.9.0.md §1):
+// Serum 2's frame variables, as the static analysis read them (match-frame-variables in
+// docs/gapple/features.yaml):
 // Wave and Phase z = f/255, y = 2f/255 - 1; Spectrum z = f/256, y = 2f/256 - 1, over 256 frames.
 describe('frameVars — Serum 2 at 256 frames', () => {
   const F = 256
