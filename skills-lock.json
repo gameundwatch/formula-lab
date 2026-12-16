@@ -1,0 +1,54 @@
+{
+  "skills": {
+    "codifier": {
+      "commit": "e8e6452e55c641d6ebc26b087e1a623de123ce7a",
+      "computedHash": "5d4381900f2bed8ee4b3691a221639938c4c9cdd5610ed0888cadccef51ca0ac",
+      "skillPath": "skills/codifier/SKILL.md",
+      "source": "gameundwatch/codifier",
+      "sourceType": "github"
+    },
+    "codifier-check": {
+      "commit": "e8e6452e55c641d6ebc26b087e1a623de123ce7a",
+      "computedHash": "c181669a2f3f4bff1a11b120a9d1e2115740357dd95c1e0f69045ba0a4517221",
+      "skillPath": "skills/codifier-check/SKILL.md",
+      "source": "gameundwatch/codifier",
+      "sourceType": "github"
+    },
+    "codifier-collect": {
+      "commit": "e8e6452e55c641d6ebc26b087e1a623de123ce7a",
+      "computedHash": "7375771a42f891308ae13af880e329e144ede9f6f881d68f0c57e06684d81e2f",
+      "skillPath": "skills/codifier-collect/SKILL.md",
+      "source": "gameundwatch/codifier",
+      "sourceType": "github"
+    },
+    "codifier-disjoint": {
+      "commit": "e8e6452e55c641d6ebc26b087e1a623de123ce7a",
+      "computedHash": "bd860bc0c1a67487d03f2fb09592df37ec3697b4f901001e0dcc5cc5e4cc60fd",
+      "skillPath": "skills/codifier-disjoint/SKILL.md",
+      "source": "gameundwatch/codifier",
+      "sourceType": "github"
+    },
+    "gapple": {
+      "commit": "442297af436ff5a0e117d067d5a31191a9616373",
+      "computedHash": "0441f4b23e538e259a173783c102db54293b3769fe0862d74206fa4dbb508ad7",
+      "skillPath": "skills/gapple/SKILL.md",
+      "source": "gameundwatch/gapple",
+      "sourceType": "github"
+    },
+    "lexicon": {
+      "commit": "8a1559069120a2db1cf7c78b5fbebb3f8c5b5a7b",
+      "computedHash": "9e35d2e9743781df2e1d59b9d190243d7f54f7d4b3a594656969f1da6870eaec",
+      "skillPath": "skills/lexicon/SKILL.md",
+      "source": "gameundwatch/lexicon",
+      "sourceType": "github"
+    },
+    "ui-mapping": {
+      "commit": "6ec5cbdb035cb1f24e5e787e68864bc3b16abe86",
+      "computedHash": "7a78a57726f9be52100ea776e9e9091fbf199c9f861f0ad4ec99eadf7e1c1e42",
+      "skillPath": "SKILL.md",
+      "source": "gameundwatch/ui-mapping",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
