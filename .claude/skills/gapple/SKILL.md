@@ -5,7 +5,7 @@ description: Read and maintain docs/gapple.yaml, the one file that holds a proje
 
 # gapple
 
-Gapple: the gaps between what is and what should be. One file holds everything the project wants to change or has changed: features,
+Gapple is short for golden apple. One file holds everything the project wants to change or has changed: features,
 bugs and technical debt. There is no plan per version and no second list, because
 the same item in two places drifts apart.
 
