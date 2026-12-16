@@ -824,6 +824,31 @@
   }
  },
  {
+  "id": "components-take-colour-from-variables",
+  "statement": "Svelte コンポーネントは、色を付けるとき、16 進の色を直書きせず `app.css` の CSS 変数を使う",
+  "checks": [
+   "リポジトリのルートで `git grep -nP '#[0-9a-fA-F]{3,8}\\b' -- 'frontend/src/*.svelte'` を実行すると、出力が空になる",
+   "リポジトリのルートで `git grep -lF 'var(--' -- 'frontend/src/*.svelte' | head -1` を実行すると、出力が 1 行になる"
+  ],
+  "timecode": "2026-12-14T16:28:54+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "16 進の色が部品に書かれていた"
+    },
+    {
+     "commit": "3a100d2",
+     "shows": "残っていた色の決め打ちをテーマの変数にし、以後戻っていない(収束)"
+    },
+    {
+     "file": "frontend/src/app.css"
+    }
+   ]
+  }
+ },
+ {
   "id": "consts-lists-constants",
   "statement": "`CONSTS` は、コードで名指すとき、式で使える定数(pi / e)を指す",
   "checks": [
@@ -1487,6 +1512,38 @@
   }
  },
  {
+  "id": "event-handlers-start-with-on",
+  "statement": "Svelte コンポーネントは、イベントを受ける関数に名前を付けるとき、`handle` ではなく `on` で始める",
+  "checks": [
+   "リポジトリのルートで `git grep -nE 'function handle[A-Z]' -- 'frontend/src/*.svelte'` を実行すると、出力が空になる",
+   "リポジトリのルートで `git grep -lE 'function on[A-Z]' -- 'frontend/src/*.svelte' | head -1` を実行すると、出力が 1 行になる"
+  ],
+  "timecode": "2026-12-14T18:06:19+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "最初の UI から on で始まるハンドラが置かれた"
+    },
+    {
+     "commit": "1deab85",
+     "shows": "App.svelte の保存・共有・書き出しも同じ形にした"
+    },
+    {
+     "commit": "31972ec",
+     "shows": "テーマの読み込みも同じ形で足した(反復)"
+    },
+    {
+     "file": "frontend/src/App.svelte"
+    },
+    {
+     "file": "frontend/src/lib/components/Editor.svelte"
+    }
+   ]
+  }
+ },
+ {
   "id": "export-btns-is-export-group-class",
   "statement": "`.export-btns` は、コードで名指すとき、 Export のボタン2つを並べる枠を指す",
   "checks": [
@@ -1994,6 +2051,34 @@
   }
  },
  {
+  "id": "frequency-names-end-with-hz",
+  "statement": "周波数の値は、テスト以外のコードで名前を付けるとき、`freqHz` や `noteHz` のように単位の `Hz` で終える",
+  "checks": [
+   "リポジトリのルートで `git grep -nP '\\b\\w*[fF]req(?!\\w*Hz\\b)\\w*\\b(?=\\??: number| = \\d)' -- frontend/src ':!*.test.ts'` を実行すると、出力が空になる",
+   "リポジトリのルートで `git grep -nF 'sampleRateHz: number' -- frontend/src/lib/logic/dsp/playback.ts` を実行すると、出力が 1 行になる"
+  ],
+  "timecode": "2026-07-25T11:51:11+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "f79434b",
+     "shows": "単位のない freq で置かれた"
+    },
+    {
+     "commit": "230dc4b",
+     "shows": "AudioWorklet への移行で freqHz / sampleRateHz に揃え、以後変わっていない(収束)"
+    },
+    {
+     "file": "frontend/src/lib/logic/dsp/playback.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/player.svelte.ts"
+    }
+   ]
+  }
+ },
+ {
   "id": "funcs-maps-scalar-functions",
   "statement": "`FUNCS` は、コードで名指すとき、スカラー関数名から実装への対応を指す",
   "checks": [
@@ -2314,6 +2399,41 @@
     },
     {
      "file": "frontend/src/App.svelte"
+    }
+   ]
+  }
+ },
+ {
+  "id": "load-and-save-come-in-pairs",
+  "statement": "data 層は、保存先を読み書きする関数を置くとき、`load<名前>` と `save<名前>` の対で名付ける",
+  "checks": [
+   "リポジトリのルートで `git grep -hoE 'function (load|save)[A-Z][A-Za-z]*' -- frontend/src/lib/data | sed -E 's/function (load|save)//' | sort | uniq -c | awk '$1 != 2'` を実行すると、出力が空になる",
+   "リポジトリのルートで `git grep -lE 'function load[A-Z]' -- frontend/src/lib/data | head -1` を実行すると、出力が 1 行になる"
+  ],
+  "timecode": "2026-12-14T18:06:19+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "65999e8",
+     "shows": "loadSnippets / saveSnippets の対が置かれた"
+    },
+    {
+     "commit": "5179dfa",
+     "shows": "loadTheme / saveTheme を同じ形で足した"
+    },
+    {
+     "commit": "944f6ea",
+     "shows": "loadCustomThemes / saveCustomThemes も同じ形で足した(反復)"
+    },
+    {
+     "file": "frontend/src/lib/data/preset.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/snippet-store.ts"
+    },
+    {
+     "file": "frontend/src/lib/data/theme-store.ts"
     }
    ]
   }
@@ -2746,6 +2866,30 @@
     },
     {
      "file": "frontend/src/lib/data/snippet-store.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "p-and-q-are-one-harmonic-index",
+  "statement": "変数 `p` と `q` は、式で使われるとき、同じ倍音番号を指し、`p` は phase、`q` は spectrum の空間だけが持つ",
+  "checks": [
+   "リポジトリのルートで `grep -nF \"n.v === 'p' ? 'q'\" frontend/src/lib/logic/formula/parser.ts` を実行すると、出力が 1 行になる",
+   "リポジトリのルートで `grep -nE \"(spectrum: new Set\\(\\['q'|phase: new Set\\(\\['p')\" frontend/src/lib/logic/formula/language.ts` を実行すると、出力が 2 行になる"
+  ],
+  "timecode": "2026-07-22T15:58:20+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "385ce3f",
+     "shows": "コンパイラが p を q の評価スロットに載せ、以後変わっていない(不動)"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/parser.ts"
+    },
+    {
+     "file": "frontend/src/lib/logic/formula/language.ts"
     }
    ]
   }
@@ -4101,6 +4245,27 @@
   }
  },
  {
+  "id": "stage-suffix-separates-unit-from-quantity",
+  "statement": "用語台帳は、Chain の段を名付けるとき、空間名に `Stage` を付け、空間名だけの語は倍音の量に使う",
+  "checks": [
+   "リポジトリのルートで `grep -cE '^(WaveStage|SpectrumStage|PhaseStage),' .claude/lexicon/terms.csv` を実行すると、出力が `3` になる",
+   "リポジトリのルートで `grep -cE '^(Spectrum|phase),' .claude/lexicon/terms.csv` を実行すると、出力が `2` になる"
+  ],
+  "timecode": "2026-07-27T18:32:44+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "b19791f",
+     "shows": "段を空間ごとに分け、WaveStage / SpectrumStage / PhaseStage と名付けた"
+    },
+    {
+     "file": ".claude/lexicon/terms.csv"
+    }
+   ]
+  }
+ },
+ {
   "id": "stage-type-is-persisted",
   "statement": "`Stage.type` は、保存されるとき、最後に決まった空間を持ち、`generate()` はそれで段の処理を分岐する",
   "checks": [
@@ -4204,6 +4369,34 @@
     },
     {
      "file": "frontend/src/lib/data/snippet-store.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "svelte-files-are-pascal-case",
+  "statement": "Svelte コンポーネントのファイルは、`components/ui/` の外に置くとき、`PascalCase.svelte` で名付ける",
+  "checks": [
+   "リポジトリのルートで `git ls-files 'frontend/src/*.svelte' | grep -v '/components/ui/' | grep -vE '/[A-Z][A-Za-z0-9]*\\.svelte$'` を実行すると、出力が空になる"
+  ],
+  "timecode": "2026-12-15T15:44:19+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "最初の画面の部品がこの形で置かれた"
+    },
+    {
+     "commit": "00fc594",
+     "shows": "kit の部品も同じ形で足した"
+    },
+    {
+     "commit": "d21bfd8",
+     "shows": "OutputModeSwitch も同じ形で足した(反復)"
+    },
+    {
+     "file": "frontend/src/lib/components"
     }
    ]
   }
@@ -4339,6 +4532,34 @@
     },
     {
      "file": "frontend/src/lib/render/number-scrub.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ts-files-are-kebab-case",
+  "statement": "TypeScript のモジュールは、`components/` の外に置くとき、ファイルを `kebab-case.ts` で名付ける",
+  "checks": [
+   "リポジトリのルートで `git ls-files 'frontend/src/*.ts' | grep -v '/components/' | grep -vE '/[a-z0-9]+(-[a-z0-9]+)*(\\.[a-z]+)*\\.ts$'` を実行すると、出力が空になる"
+  ],
+  "timecode": "2026-12-14T17:06:45+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "65999e8",
+     "shows": "snippet-store / share-link / file-io がこの形で置かれた"
+    },
+    {
+     "commit": "1deab85",
+     "shows": "services の wavetable-export も同じ形で足した"
+    },
+    {
+     "commit": "5179dfa",
+     "shows": "theme-store も同じ形で足した(反復)"
+    },
+    {
+     "file": "frontend/src/lib"
     }
    ]
   }
@@ -4541,6 +4762,26 @@
     },
     {
      "file": "frontend/src/lib/render/draw.ts"
+    }
+   ]
+  }
+ },
+ {
+  "id": "views-share-space-names",
+  "statement": "空間ごとの View は、名前を付けるとき、表示する量の空間名に `View` を付ける",
+  "checks": [
+   "リポジトリのルートで `git ls-files frontend/src/lib/components | grep -cE '/(Wave|Spectrum|Phase)View\\.svelte$'` を実行すると、出力が `3` になる"
+  ],
+  "timecode": "2026-07-23T01:39:38+09:00",
+  "granularity": "choice",
+  "grounds": {
+   "implementation": [
+    {
+     "commit": "2e8a1d4",
+     "shows": "WaveView / SpectrumView / PhaseView が同時に置かれ、以後変わっていない(不動)"
+    },
+    {
+     "file": "frontend/src/App.svelte"
     }
    ]
   }

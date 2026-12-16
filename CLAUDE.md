@@ -130,10 +130,9 @@ Biome / pnpm**。CSR/SPA・静的ホスティング。
   UI から観測させる必要がある場合に限り runes 可 — `*.svelte.ts`)。UI にネットワーク/
   永続化ロジックを書かない。**上層から `data/` を直接 import しない**(§2 の例外2つを除く)。
 - **命名は用語台帳に従う**(`.claude/lexicon/terms.csv` — 英語正準の単一ソース。概念↔英語識別子。
-  `lexicon` スキルで読み書きする)。運用規則は `docs/ubiquitous.md`。**新概念は使う前に台帳へ登録**。既存語の改名は
+  `lexicon` スキルで読み書きする)。運用規則は `docs/ubiquitous.md`、名前の付け方の決まりは `docs/codifier/` の記事。**新概念は使う前に台帳へ登録**。既存語の改名は
   設計変更(慎重に)。
   - 注意: 段の **PhaserStage**(`type:'phaser'`)と倍音の **phase**(量)を識別子で区別。
-- **コンポーネントに16進の色を直書きしない**。色は `app.css` の CSS 変数(テーマ)を参照する。
 - **DSP を変えたらパリティテスト**。出力が1bitでも変わる変更は意図的な場合のみ、テストを
   更新した上で行う。**出力の正準は Node 側の `generate.parity.test.ts` のみ** —
   ブラウザ側(Playwright)は健全性しか見ない。**ブラウザ側の不一致で `generate.ts` を
