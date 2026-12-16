@@ -1,6 +1,6 @@
 ---
 name: gapple
-description: Read and maintain docs/gapple.yaml, the one file that holds a project's features, bugs and technical debt, both shipped and not yet shipped. Use whenever the user wants to add, record, postpone, look up, prioritise or close a feature, a bug or a debt item, asks what is left to do or which version something shipped in, mentions an old issue number, or prepares a release; also when you find a bug or put work off while doing something else. Triggers include "gapple", "機能を追加したい", "バグを記録して", "後回しにする", "未実装は何", "次に何をやる", "この機能はどの版で入った", "リリースの準備" and /gapple.
+description: Read and maintain gapple/features.yaml, the one file that holds a project's features, bugs and technical debt, both shipped and not yet shipped. Use whenever the user wants to add, record, postpone, look up, prioritise or close a feature, a bug or a debt item, asks what is left to do or which version something shipped in, mentions an old issue number, or prepares a release; also when you find a bug or put work off while doing something else. Triggers include "gapple", "機能を追加したい", "バグを記録して", "後回しにする", "未実装は何", "次に何をやる", "この機能はどの版で入った", "リリースの準備" and /gapple.
 ---
 
 # gapple
@@ -20,25 +20,29 @@ Out of scope: the release itself, and decisions that belong to no item.
 
 ## The file
 
-`docs/gapple.yaml` at the root of the repository. The data belongs to the
-project, not to this skill. If it is absent, create it with a comment that points
-here, followed by the first item.
+`gapple/features.yaml`, counted from the root of the repository. The data belongs to
+the project, not to this skill. If it is absent, create the directory and the file,
+with a comment that points here, followed by the first item.
+
+`gapple/index.html` is reserved for a page generated from the YAML. Nothing
+generates it yet. The YAML stays the only source: never write items into the HTML
+or read them from it.
 
 It is a YAML list. One item:
 
 ```yaml
-- id: filter-snippets-by-space
+- id: keep-filter-after-reload
   type: bug
-  title: Completion offers snippets that cannot be used
+  title: The search filter is lost on reload
   version: null
   priority: low
   problem: |
-    While a Wave stage is edited, a snippet that uses q is still offered.
-    Inserting it is a syntax error.
+    Reloading the page clears the filter, so the same conditions have to be
+    entered again.
   goal:
-    - A snippet with a variable the space does not have is not offered
+    - The filter is the same before and after a reload
   notes: |
-    The space can be derived from the text. One more condition in the filter is enough.
+    Keep it in the URL rather than in local storage, so that a link carries it too.
   links:
     - https://github.com/owner/repo/pull/41
   aliases: [ISSUE-009]
@@ -69,7 +73,7 @@ Items are ordered by version, and those not shipped come last.
 ## Write as if it has not shipped
 
 Write `problem`, `goal` and `notes` from the moment before the change, for shipped
-items too. "Formulas cannot be longer than the limit", not "the limit was removed".
+items too. "A file over 10 MB cannot be uploaded", not "the limit was removed".
 The text then stays true to why the work was done, and shipping an item never means
 rewriting it.
 
