@@ -34,7 +34,7 @@ flowchart LR
 - **Design**: Phase3 図(層+依存方向)、`Preset`/`Stage`/`Snippet` の正準形、用語台帳と
   照合。新概念は使う前に台帳へ登録。
 - **Implement**: 層と依存方向を保持。上層から `data/` を直接 import しない(例外2つ)。
-  logic に Svelte を import しない。命名文法に従う。
+  logic に Svelte を import しない。
 - **Test**: logic 層は Vitest。可能なら origin 出力とのパリティで DSP 忠実性を担保。
   UI は振る舞いチェックリスト(`behavior-checklist.md`)。毎変更で
   `pnpm check`+`biome`+`test` を green に。Playwright に回すものは後述「ランナー2つ」。

@@ -47,7 +47,7 @@ formula-lab/
 │   ├── issues.md        既知の課題・後回し事項の台帳
 │   ├── milestones/      版ごとの計画(vX.Y.Z.md)と版未定の将来機能(unassigned.md)
 │   ├── semver.md        SemVer 2.0.0 仕様(和訳)
-│   └── ubiquitous.md    命名文法と用語台帳の運用規則(英語正準)
+│   └── ubiquitous.md    用語台帳の運用規則(英語正準)
 ├── .claude/lexicon/     用語台帳 terms.csv(英語正準・lexicon スキルで読み書き)
 └── CLAUDE.md            開発の統治ドキュメント(まず読む)
 ```
