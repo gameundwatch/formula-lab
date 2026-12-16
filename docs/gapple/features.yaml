@@ -1,14 +1,4 @@
-# Formula Lab の機能・不具合・技術的負債。反映済みのものも含めてここだけに書く。
-# 欄の意味と書き方は gapple スキル
-# (https://github.com/gameundwatch/gapple)の SKILL.md にある。
-#
-# aliases にある旧番号の出どころ(どれも v0.10.0 のタグにある):
-#   ISSUE-NNN                    docs/issues.md
-#   vX.Y.Z §N、vX.Y.Z stage N    docs/milestones/vX.Y.Z.md
-#   U-N                          DESIGN.md「Undecided」
-# 旧 v0.5.1(E2E の基盤)の内容は docs/workflow.md「ランナー2つの線引き」にある。
-
-# ---- v0.1.0 ----
+# 書き方: https://github.com/gameundwatch/gapple
 
 - id: edit-base-formula
   type: feature
@@ -94,8 +84,6 @@
   links:
     - https://github.com/gameundwatch/formula-lab/pull/1
 
-# ---- v0.2.0 ----
-
 - id: stop-preview-dropouts
   type: bug
   title: 再生中のスクラブで音が途切れる
@@ -138,8 +126,6 @@
     - https://github.com/gameundwatch/formula-lab/pull/3
   aliases: [ISSUE-002]
 
-# ---- v0.3.0 ----
-
 - id: edit-in-row
   type: feature
   title: 行の中の編集
@@ -157,8 +143,6 @@
   links:
     - docs/codifier/index.html#editor-opens-in-selected-row
     - https://github.com/gameundwatch/formula-lab/pull/5
-
-# ---- v0.4.0 ----
 
 - id: show-formula-space
   type: feature
@@ -181,8 +165,6 @@
     - docs/codifier/index.html#formula-space-derived-not-declared
     - https://github.com/gameundwatch/formula-lab/pull/7
 
-# ---- v0.4.1 ----
-
 - id: reorder-chain
   type: feature
   title: 動きの見える並べ替え
@@ -201,8 +183,6 @@
     - docs/codifier/index.html#chain-reorder-uses-dnd-kit
     - https://github.com/gameundwatch/formula-lab/pull/8
 
-# ---- v0.5.0 ----
-
 - id: show-english-ui
   type: feature
   title: 英語の UI
@@ -220,8 +200,6 @@
     - docs/codifier/index.html#no-japanese-check-in-ci
     - https://github.com/gameundwatch/formula-lab/pull/10
   aliases: [ISSUE-004]
-
-# ---- v0.6.0 ----
 
 - id: tag-snippets
   type: feature
@@ -272,8 +250,6 @@
   links:
     - https://github.com/gameundwatch/formula-lab/pull/12
 
-# ---- v0.7.0 ----
-
 - id: unify-preview-and-export
   type: feature
   title: 試聴と書き出しの1行化
@@ -289,8 +265,6 @@
     Refresh は要らない。
   links:
     - https://github.com/gameundwatch/formula-lab/pull/14
-
-# ---- v0.8.0 ----
 
 - id: switch-themes
   type: feature
@@ -367,11 +341,6 @@
   links:
     - RULES.md
     - https://github.com/gameundwatch/formula-lab/pull/28
-
-# ---- v0.9.0 ----
-# Serum 2(v2.1.5)の挙動の出どころは、arm64 版の静的解析(リポジトリ外の
-# ~/Desktop/resarch/serum2-formula.md)。実機での計測はしない。既存のプリセットと共有リンクは変換せずに
-# 読むので、同じ式でも出力が変わる。
 
 - id: match-frame-variables
   type: feature
@@ -478,8 +447,6 @@
     - https://github.com/gameundwatch/formula-lab/pull/41
   aliases: [v0.9.0 §6]
 
-# ---- v0.10.0 ----
-
 - id: accept-assignment
   type: feature
   title: 式の代入
@@ -540,8 +507,6 @@
   links:
     - https://github.com/gameundwatch/formula-lab/pull/44
   aliases: [v0.10.0 §7]
-
-# ---- 未反映 ----
 
 - id: show-frames-by-samples
   type: feature

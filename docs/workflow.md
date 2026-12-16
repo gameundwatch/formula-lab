@@ -68,6 +68,8 @@ flowchart LR
   作らない。
 - 読み書きは [`gapple`](https://github.com/gameundwatch/gapple) スキルで行う。スキルはこのリポジトリに含めず、
   `.claude/skills/gapple/` に導入して使う。欄の意味、書く視点、足し方、反映のしかたは、その `SKILL.md` にある。
+- `aliases` の旧番号の出どころは、どれも `v0.10.0` のタグにある。`ISSUE-NNN` は `docs/issues.md`、
+  `vX.Y.Z §N` と `vX.Y.Z stage N` は `docs/milestones/vX.Y.Z.md`、`U-N` は `DESIGN.md`「Undecided」。
 - 項目に属さない決定は `DESIGN.md` と `docs/codifier/` に書く。
 - 編集したら `python3 .claude/skills/gapple/scripts/gapple.py check` を通す。
 

@@ -96,7 +96,7 @@ frontend/src/
 | D-8 | UI は英語のみ。i18n はやらない(ISSUE-004 won't-do) | v0.5.0 |
 | D-9 | 版は SemVer 2.0.0。v0.6.0 の次から適用、0.y.z の間は破壊的変更で MINOR | 2026-12-09 `docs/workflow.md` |
 | D-10 | `floor` `ceil` `round` `pow` `!` は Serum に無いが、Formula Lab 独自機能として残す | 2026-12-09 Serum 2 解析後 |
-| D-11 | Serum との差の是正は v0.9.0「Serum parity」に集める | 2026-12-09 |
+| D-11 | Serum との差の是正は v0.9.0「Serum parity」に集める。Serum 2(v2.1.5)の挙動は arm64 版の静的解析(リポジトリ外の `~/Desktop/resarch/serum2-formula.md`)から決め、実機では計測しない。既存のプリセットと共有リンクは変換せずに読む | 2026-12-09、2026-12-15 |
 | D-12 | 開発ルールは `RULES.md` に従う(UI ラベルは1語、ボタンは動詞・ラベルは名詞 等) | `RULES.md` |
 | D-13 | Preview / Export は1行(Play・Note・Position │ Frames・Export)でヘッダー直下。Refresh は撤去 | v0.7.0(PR #14)、モック r4 |
 | D-14 | 計算は double、格納は float32 のまま残す。全演算を float32 に丸めると遅く複雑になり、差は桁落ち・発散する式に限られる | v0.9.0(2026-12-15) |
