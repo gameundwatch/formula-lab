@@ -7,7 +7,7 @@
 | WHAT | Serum 2 の Formula 入力を拡張する数式ウェーブテーブル・エディタ |
 | WHY | Serum 内蔵 Formula 欄の入力体験(文字数上限・ハイライト/補完/可視化/試聴/段積みなし)を補う |
 | WHO | Serum 2 ユーザー(倍音・加算合成・FFT・位相に抵抗のない層)。ロールは単一 |
-| WHEN | v0.8.0 リリース済み → v0.9.0(Serum parity)実装済み(PR #41)|
+| WHEN | v0.9.0 リリース済み → v0.10.0(Assignment)実装済み |
 | WHERE | ブラウザ(CSR/SPA・静的ホスティング)。backend なし |
 | HOW | Svelte 5 + Vite + TypeScript。式 → 自作パーサ/DSP → Serum 形式(clm 付き `.wav` / `.png`)で書き出す |
 
@@ -89,7 +89,7 @@ frontend/src/
 | v0.7.0 | ✅ `App.svelte` の Preview / Export を1行に統合しヘッダー直下へ、Refresh 撤去、E2E 1本 | `docs/milestones/v0.7.0.md` |
 | v0.8.0 | ✅ `components/` を shadcn-svelte と kit で再構成、組み込みの4テーマとユーザー定義のテーマ(配色の経路は1つ)、フォント/アイコンのセルフホスト、UI 文言を `RULES.md` に揃える、ポインタ/キーボードの並べ替えとビジュアル回帰の E2E | `docs/milestones/v0.8.0.md` |
 | v0.9.0 | ✅ y/z・`%`・空間の判定・q/p の範囲(1..1024)を Serum 2 に揃え、式ごと・Base・Out に出力の扱い(Raw/Clamp/Norm、Out は Clamp/Norm)、Phase の段は位相を置き換える | `docs/milestones/v0.9.0.md` |
-| v0.10.0 | 式の `=`(代入)を受け付ける。Serum で1フレームしか埋まらない式に注記を出す | `docs/milestones/v0.10.0.md` |
+| v0.10.0 | ✅ 式の `=`(代入)と最上位のカンマを受け付ける。Serum で1フレームしか埋まらない式に注記を出す | `docs/milestones/v0.10.0.md` |
 | v0.11.0 | Frames × Samples の表示、Samples(256〜2048)を選んで 2048 点へ引き伸ばす | `docs/milestones/v0.11.0.md` |
 
 ## Confirmed Decisions
@@ -122,7 +122,7 @@ frontend/src/
 | v0.7.0 | Preview & Export update | ✅ 実装済み(PR #14)。レイアウトは後続で詰める |
 | v0.8.0 | Style update | ✅ 実装済み(PR #25〜#36) |
 | v0.9.0 | Serum parity | ✅ 実装済み(PR #41)。既存のプリセットの出力が変わる(破壊的) |
-| v0.10.0 | Assignment | 計画済 |
+| v0.10.0 | Assignment | ✅ 実装済み。今通る式の出力は変わらない(後方互換の機能追加) |
 | v0.11.0 | Frames × Samples | 計画済 |
 | — | 説明書 + Reference ドック / README 英語化 ほか | `docs/milestones/unassigned.md` |
 
