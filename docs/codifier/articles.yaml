@@ -548,9 +548,9 @@
     - file: frontend/src/lib/services/snippet.ts
 
 - id: deferred-features-go-to-unassigned
-  statement: 開発者は、機能を見送るとき、その記述を消さず `docs/gapple.yaml` に `version` が null の項目として残す
+  statement: 開発者は、機能を見送るとき、その記述を消さず `gapple/features.yaml` に `version` が null の項目として残す
   checks:
-  - 'リポジトリのルートで `grep -n ''^  version: null$'' docs/gapple.yaml` を実行すると、出力が 1 行以上になる'
+  - 'リポジトリのルートで `grep -n ''^  version: null$'' gapple/features.yaml` を実行すると、出力が 1 行以上になる'
   - リポジトリのルートで `git ls-files docs/milestones` を実行すると、出力が空になる
   timecode: '2026-08-02T18:48:31+09:00'
   granularity: choice
@@ -570,7 +570,9 @@
       shows: issues.yaml を desiderata.yaml に改名した
     - commit: 3c0ca07
       shows: desiderata を gapple に改名した
-    - file: docs/gapple.yaml
+    - commit: 7eadbf1
+      shows: docs/gapple.yaml を gapple/features.yaml に移した
+    - file: gapple/features.yaml
   overturned:
   - field: statement
     text: 開発者は、機能を見送るとき、その記述を消さず `docs/milestones/unassigned.md` に移す
@@ -596,6 +598,12 @@
   - field: checks
     text: 'リポジトリのルートで `grep -n ''^  version: null$'' docs/desiderata.yaml` を実行すると、出力が 1 行以上になる'
     timecode: '2026-12-16T14:54:12+09:00'
+  - field: statement
+    text: 開発者は、機能を見送るとき、その記述を消さず `docs/gapple.yaml` に `version` が null の項目として残す
+    timecode: '2026-12-16T15:26:16+09:00'
+  - field: checks
+    text: 'リポジトリのルートで `grep -n ''^  version: null$'' docs/gapple.yaml` を実行すると、出力が 1 行以上になる'
+    timecode: '2026-12-16T15:26:16+09:00'
 
 - id: docs-en-root-ja-subdir
   statement: 開発ドキュメントは、`docs/` に置くとき、用語台帳 `ubiquitous.md` を除いて日本語だけで書く
@@ -1424,7 +1432,7 @@
       shows: lint.yml に日本語混入の grep を足した
     - commit: ce17402
       shows: その grep を外した(差し戻し)
-    - file: docs/gapple.yaml
+    - file: gapple/features.yaml
 
 - id: no-style-blocks-in-components
   statement: Svelte コンポーネントは、スタイルを書くとき、`<style>` を持たず `app.css` に置く
