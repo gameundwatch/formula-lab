@@ -1,5 +1,5 @@
-# Formula Lab の gapple(名前は黄金のリンゴから)。機能・不具合・技術的負債を、反映済みのものも
-# 含めてここだけに書く。欄の意味と書き方は .claude/skills/gapple/SKILL.md にある。
+# Formula Lab の機能・不具合・技術的負債。反映済みのものも含めてここだけに書く。
+# 欄の意味と書き方は .claude/skills/gapple/SKILL.md にある。
 #
 # aliases にある旧番号の出どころ(どれも v0.10.0 のタグにある):
 #   ISSUE-NNN                    docs/issues.md

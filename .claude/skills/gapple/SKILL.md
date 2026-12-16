@@ -5,9 +5,18 @@ description: Read and maintain docs/gapple.yaml, the one file that holds a proje
 
 # gapple
 
-Gapple is short for golden apple. One file holds everything the project wants to change or has changed: features,
-bugs and technical debt. There is no plan per version and no second list, because
-the same item in two places drifts apart.
+One file holds everything the project wants to change or has changed. There is no
+plan per version and no second list, because the same item in two places drifts
+apart.
+
+| In scope | Example |
+| --- | --- |
+| Features, bugs and technical debt, shipped or not | "Record this bug", "What is left to do?" |
+| Why an item waits, and options already rejected | "Put it off", "Why did we not do this?" |
+| The version an item shipped in | "When did this get in?" |
+| Old issue numbers that other files still use | "What was ISSUE-009?" |
+
+Out of scope: the release itself, and decisions that belong to no item.
 
 ## The file
 
