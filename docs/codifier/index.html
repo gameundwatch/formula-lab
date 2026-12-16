@@ -1064,7 +1064,7 @@
  },
  {
   "id": "docs-en-root-ja-subdir",
-  "statement": "開発ドキュメントは、`docs/` に置くとき、命名文法 `ubiquitous.md` を除いて日本語だけで書く",
+  "statement": "開発ドキュメントは、`docs/` に置くとき、用語台帳の運用規則 `ubiquitous.md` を除いて日本語だけで書く",
   "checks": [
    "リポジトリのルートで `git ls-files docs/ja-JP` を実行すると、出力が空になる",
    "リポジトリのルートで `for f in $(git ls-files 'docs/*.md' | grep -v -E '^docs/(ubiquitous\\.md|.*/)'); do perl -CSD -ne '$h=1 if /\\p{Hiragana}/; END{exit !$h}' \"$f\" || echo \"$f\"; done` を実行すると、出力が空になる",
@@ -1095,6 +1095,10 @@
      "shows": "用語台帳を docs/ の外へ移し、ubiquitous.md は命名文法だけになった"
     },
     {
+     "commit": "7e9d63c",
+     "shows": "命名文法を削除し、ubiquitous.md は用語台帳の運用規則だけになった"
+    },
+    {
      "file": "docs"
     }
    ]
@@ -1104,6 +1108,11 @@
     "field": "statement",
     "text": "開発ドキュメントは、`docs/` に置くとき、用語台帳 `ubiquitous.md` を除いて日本語だけで書く",
     "timecode": "2026-12-16T14:25:21+09:00"
+   },
+   {
+    "field": "statement",
+    "text": "開発ドキュメントは、`docs/` に置くとき、命名文法 `ubiquitous.md` を除いて日本語だけで書く",
+    "timecode": "2026-12-16T14:26:53+09:00"
    }
   ]
  },
