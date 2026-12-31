@@ -8,6 +8,7 @@ export const VIEWER_KINDS: readonly ViewerKind[] = [
   'waveform-3d',
   'spectral-amp',
   'spectral-phase',
+  'spectral-phase-map',
 ]
 
 /** The viewers shown before the user changes anything: the whole table at a glance. */
