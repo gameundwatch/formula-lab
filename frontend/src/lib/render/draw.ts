@@ -1,4 +1,4 @@
-import { chromaOf, hueOf, isChordTone } from '$lib/logic/dsp/chroma'
+import { CHORD_ENABLED, chromaOf, hueOf, isChordTone } from '$lib/logic/dsp/chroma'
 import { N } from '$lib/logic/dsp/generate'
 
 /**
@@ -296,4 +296,116 @@ export function drawPhase(
   g.textAlign = 'right'
   g.fillText(hi.toFixed(2) + ' cyc', W - 3, 11)
   g.fillText(lo.toFixed(2), W - 3, H - 16)
+}
+
+/** The map of each Spectral Amp Map canvas, kept so that moving Position redraws only the line. */
+const ampMapLayers = new WeakMap<
+  HTMLCanvasElement,
+  { levels: Float32Array[]; key: string; layer: HTMLCanvasElement }
+>()
+
+/**
+ * Draws every frame's harmonic levels (`ampMapLevels`): harmonic q left to right, frame 1
+ * at the top. Each harmonic is one unbroken vertical line; its glow widens and brightens
+ * where the harmonic is loud. Where a column is too narrow for the width to read, only the
+ * brightness carries the level. A line parallel to the harmonic axis marks the frame at
+ * the current Position.
+ */
+export function drawAmpMap(c: HTMLCanvasElement, levels: Float32Array[], selFrame: number): void {
+  const g = fitCanvas(c)
+  const W = c.getBoundingClientRect().width
+  const H = logicalH(c)
+  const total = levels.length
+  const show = total ? levels[0].length : 0
+  const top = 4
+  const bottom = H - 14
+  const label = themeVar(c, '--canvas-label')
+  const chord = themeVar(c, '--chroma-chord')
+  const other = themeVar(c, '--chroma-other')
+  const inset = themeVar(c, '--inset')
+
+  // The chord tones change the colours without a theme change, so they are part of the key.
+  const tones = [...CHORD_ENABLED].join(',')
+  const key = [c.width, c.height, W, H, inset, label, chord, other, tones, monoFont(c, 9)].join('|')
+  let cached = ampMapLayers.get(c)
+  if (!cached || cached.levels !== levels || cached.key !== key) {
+    const layer = document.createElement('canvas')
+    layer.width = c.width
+    layer.height = c.height
+    const lg = layer.getContext('2d') as CanvasRenderingContext2D
+    lg.setTransform(c.width / Math.max(1, W), 0, 0, c.height / Math.max(1, H), 0, 0)
+    paintAmpMap(lg)
+    cached = { levels, key, layer }
+    ampMapLayers.set(c, cached)
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0)
+  g.clearRect(0, 0, c.width, c.height)
+  g.drawImage(cached.layer, 0, 0)
+  g.setTransform(c.width / Math.max(1, W), 0, 0, c.height / Math.max(1, H), 0, 0)
+  if (!total) return
+
+  // The current frame: a line across every harmonic, with its number at the left end.
+  const sel = Math.max(0, Math.min(total - 1, selFrame || 0))
+  const y = top + ((sel + 0.5) / total) * (bottom - top)
+  g.strokeStyle = themeVar(c, '--frame-sel')
+  g.shadowColor = themeVar(c, '--frame-sel-glow')
+  g.shadowBlur = 6
+  g.lineWidth = 1.5
+  g.beginPath()
+  g.moveTo(0, y)
+  g.lineTo(W, y)
+  g.stroke()
+  g.shadowBlur = 0
+  g.fillStyle = themeVar(c, '--frame-sel')
+  g.font = monoFont(c, 9)
+  g.textAlign = 'left'
+  g.fillText(String(sel + 1), 3, y < top + 12 ? y + 11 : y - 3)
+
+  function paintAmpMap(lg: CanvasRenderingContext2D): void {
+    lg.fillStyle = inset
+    lg.fillRect(0, 0, W, H)
+    if (!total || !show) return
+    const bw = W / show
+    // The widest a glow gets: most of its column, so neighbours stay apart.
+    const maxHalf = Math.max(0.5, bw * 0.45)
+    const wide = bw >= 3
+    const rowY = (f: number) => top + ((f + 0.5) / total) * (bottom - top)
+    const lblStep = show <= 64 ? 8 : show <= 128 ? 16 : show <= 256 ? 32 : 64
+    for (let q = 1; q <= show; q++) {
+      const pc = chromaOf(q)
+      const tone = `${hueOf(pc)} ${isChordTone(pc) ? chord : other}`
+      const x = (q - 0.5) * bw
+      // Brightness: one stop per frame, from faint at silence to full at the loudest.
+      const grad = lg.createLinearGradient(0, rowY(0), 0, rowY(total - 1) + 1e-3)
+      for (let f = 0; f < total; f++) {
+        const a = 0.12 + 0.88 * levels[f][q - 1]
+        grad.addColorStop(total > 1 ? f / (total - 1) : 0, `hsl(${tone} / ${a.toFixed(3)})`)
+      }
+      lg.fillStyle = grad
+      if (wide) {
+        // Width: the glow's outline, down the left edge and back up the right.
+        const half = (f: number) => 0.5 + levels[f][q - 1] * (maxHalf - 0.5)
+        lg.beginPath()
+        lg.moveTo(x - half(0), top)
+        for (let f = 0; f < total; f++) lg.lineTo(x - half(f), rowY(f))
+        lg.lineTo(x - half(total - 1), bottom)
+        lg.lineTo(x + half(total - 1), bottom)
+        for (let f = total - 1; f >= 0; f--) lg.lineTo(x + half(f), rowY(f))
+        lg.lineTo(x + half(0), top)
+        lg.closePath()
+        lg.fill()
+      } else {
+        lg.fillRect((q - 1) * bw, top, Math.max(1, bw), bottom - top)
+      }
+      if (q === 1 || q % lblStep === 0) {
+        lg.fillStyle = label
+        lg.font = monoFont(c, 9)
+        // The last label is kept inside the canvas rather than centred past its edge.
+        const text = String(q)
+        const fits = x + lg.measureText(text).width / 2 <= W - 2
+        lg.textAlign = fits ? 'center' : 'right'
+        lg.fillText(text, fits ? x : W - 2, H - 3)
+      }
+    }
+  }
 }

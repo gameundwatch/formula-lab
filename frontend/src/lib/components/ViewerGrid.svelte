@@ -6,6 +6,7 @@
   import PlusIcon from '@lucide/svelte/icons/plus'
   import { Button } from '$lib/components/ui/button'
   import * as Card from '$lib/components/ui/card'
+  import AmpMapView from './AmpMapView.svelte'
   import PhaseView from './PhaseView.svelte'
   import SpectrumView from './SpectrumView.svelte'
   import TableView from './TableView.svelte'
@@ -17,6 +18,7 @@
     'waveform-3d': { title: '3D Waveform', view: TableView },
     'spectral-amp': { title: 'Spectral Amp', view: SpectrumView },
     'spectral-phase': { title: 'Spectral Phase', view: PhaseView },
+    'spectral-amp-map': { title: 'Spectral Amp Map', view: AmpMapView },
   }
 
   const hidden = $derived(VIEWER_KINDS.filter((k) => !app.viewers.includes(k)))
