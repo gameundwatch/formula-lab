@@ -954,6 +954,9 @@
       式の性質として固定されない
     - Stage Compare: 段の Mute の切り替えで比べられる。generate.ts を変える価値がない
     - Waveform Delta: add-waveform-stats に1本の線として含めた
+    - Waveform Portrait(横にサンプル値、縦にその微分を取った現フレームの図): 2027-01-01 に一度実装したが、
+      利用者が「DSP の感覚でもほぼ使わない」として不要とした。倍音の番号は読めず、周期の端に段差のある
+      波形では微分が跳ねて図がつぶれる。ブランチ feature/add-waveform-portrait に実装が残る
 
 - id: add-spectral-phase-map
   type: feature
@@ -988,19 +991,6 @@
     ここに含めた。2つは別の量である。RMS はフレームの音量で、差の RMS は形の変化の大きさである。
     例えば極性を反転したフレームは、RMS は同じで、差の RMS は最大になる。ただし独立のビューアーにするほどの
     差はないので、1本の線にした。
-
-- id: add-waveform-portrait
-  type: feature
-  title: Waveform Portrait
-  version: null
-  priority: low
-  problem: |
-    波形の鋭い角や非対称が、どの倍音の量に対応するかを、2D Waveform の形からは読み取りにくい。
-  goal:
-    - 横にサンプル値、縦にその微分を取った位相平面図で、現フレームを見られる
-    - 名前が用語台帳に登録されている
-  notes: |
-    2026-12-31 にモック add-viewer-types-r1 で利用者が採った。使い道は限られるが、あると便利という判断。
 
 - id: add-polar-waveform
   type: feature
