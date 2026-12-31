@@ -102,7 +102,13 @@ export type Frame = Float32Array
 export interface Wavetable {
   table: Frame[]
   spectra: Float32Array[]
-  phases: (Float32Array | null)[]
+  /**
+   * Per frame, the phase of each harmonic of the output (after Out), from the same FFT as
+   * `spectra`: index q = 1..BINS, in cycles, sine basis (as the Phase stage), wrapped to
+   * [-0.5, 0.5). NaN where the harmonic is too quiet to have a meaningful phase (below
+   * PHASE_MIN_REL_MAGNITUDE of the frame's largest magnitude) and at index 0.
+   */
+  phases: Float32Array[]
   isSpectral: boolean
 }
 

@@ -233,7 +233,10 @@ export function drawTable(
   }
 }
 
-/** Returns the range info label. */
+/**
+ * Draws the output's phase per harmonic (`Wavetable.phases`: cycles in [-0.5, 0.5), NaN for a
+ * harmonic too quiet to have one, which is left out). Returns the range info label.
+ */
 export function drawPhase(
   c: HTMLCanvasElement,
   phaseArr: Float32Array | null,
@@ -244,26 +247,11 @@ export function drawPhase(
   const H = logicalH(c)
   clearToInset(c, g, W, H)
   const label = themeVar(c, '--canvas-label')
-  if (!phaseArr) {
-    g.fillStyle = label
-    g.font = monoFont(c, 11)
-    g.textAlign = 'center'
-    g.fillText('— No Phase stage —', W / 2, H / 2)
-    return ''
-  }
+  if (!phaseArr) return ''
   const SHOW = showBins
-  let lo = Infinity
-  let hi = -Infinity
-  for (let q = 1; q <= SHOW; q++) {
-    const p = phaseArr[q]
-    if (p < lo) lo = p
-    if (p > hi) hi = p
-  }
-  if (!Number.isFinite(lo) || lo === hi) {
-    lo = -0.5
-    hi = 0.5
-  }
-  const span = Math.max(hi - lo, 1e-9)
+  const lo = -0.5
+  const hi = 0.5
+  const span = hi - lo
   const yZero = H - 14 - ((0 - lo) / span) * (H - 22)
   if (yZero > 2 && yZero < H - 2) {
     g.strokeStyle = themeVar(c, '--canvas-zero')
@@ -282,6 +270,13 @@ export function drawPhase(
   const lblStep = SHOW <= 64 ? 8 : SHOW <= 128 ? 16 : SHOW <= 256 ? 32 : 64
   for (let q = 1; q <= SHOW; q++) {
     const p = phaseArr[q]
+    if (q === 1 || q % lblStep === 0) {
+      g.fillStyle = label
+      g.font = monoFont(c, 9)
+      g.textAlign = 'center'
+      g.fillText(String(q), (q - 0.5) * bw, H - 3)
+    }
+    if (Number.isNaN(p)) continue // too quiet: its phase is round-off
     const yTop = H - 14 - ((p - lo) / span) * (H - 22)
     const barH = Math.abs(yZero - yTop)
     const yBar = Math.min(yZero, yTop)
@@ -295,12 +290,6 @@ export function drawPhase(
       Math.max(1, bw - (bw > 2 ? 2 : 0)),
       Math.max(1, barH),
     )
-    if (q === 1 || q % lblStep === 0) {
-      g.fillStyle = label
-      g.font = monoFont(c, 9)
-      g.textAlign = 'center'
-      g.fillText(String(q), (q - 0.5) * bw, H - 3)
-    }
   }
   g.fillStyle = label
   g.font = monoFont(c, 9)

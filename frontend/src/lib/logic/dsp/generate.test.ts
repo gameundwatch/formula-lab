@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Stage } from '$lib/types'
-import { frameVars, generate } from './generate'
+import { frameVars, generate, PHASE_MIN_REL_MAGNITUDE } from './generate'
 
 const OPTS = { seed: 0xc0ffee, frameCount: 4 }
 const BASE = 'q==1' // one harmonic, sine basis: buf[n] = sin(2*pi*n/N)
@@ -113,5 +113,51 @@ describe('output modes', () => {
     for (const n of [0, 300, 1500]) expect(keep[n]).toBeCloseTo(plain[n], 4)
     const zero = generate(base, [{ type: 'phase', src: '0', isMuted: false }], opts).table[0]
     expect(zero[0]).toBeCloseTo(0, 5) // sines all start at 0 at the frame start (x = -1)
+  })
+})
+
+// show-output-phase: `phases` is the phase of what comes out, not a Phase stage's values.
+describe('output phase', () => {
+  const opts = { seed: 7, frameCount: 4 }
+  // distance on the circle of one cycle, so 0.4999 and -0.5 count as equal
+  const turn = (a: number, b: number) => {
+    const d = a - b
+    return Math.abs(d - Math.round(d))
+  }
+
+  it('is there without a Phase stage, in cycles with the sine basis', () => {
+    const sine = generate('q==1', [], opts).phases[0]
+    expect(turn(sine[1], 0)).toBeLessThan(1e-4)
+    const neg = generate('sin(pi*x)', [], opts).phases[0] // x = -1..1, so this is -sin
+    expect(turn(neg[1], 0.5)).toBeLessThan(1e-4)
+  })
+
+  it('equals the last Phase stage values, modulo one cycle, when nothing comes after it', () => {
+    const wt = generate('q<=8', [{ type: 'phase', src: '0.37*p+0.6*z-0.2', isMuted: false }], opts)
+    for (let f = 0; f < opts.frameCount; f++) {
+      const z = frameVars('phase', f, opts.frameCount).z
+      for (let q = 1; q <= 8; q++)
+        expect(turn(wt.phases[f][q], 0.37 * q + 0.6 * z - 0.2)).toBeLessThan(1e-4)
+    }
+  })
+
+  it('wraps to [-0.5, 0.5)', () => {
+    const wt = generate('1/q', [{ type: 'phase', src: 'p*0.11', isMuted: false }], opts)
+    for (const ph of wt.phases)
+      for (let q = 1; q < ph.length; q++)
+        if (!Number.isNaN(ph[q])) {
+          expect(ph[q]).toBeGreaterThanOrEqual(-0.5)
+          expect(ph[q]).toBeLessThan(0.5)
+        }
+  })
+
+  it('is NaN for a harmonic quiet relative to the loudest one in its frame', () => {
+    const r = PHASE_MIN_REL_MAGNITUDE
+    const quiet = generate(`(q==1)+${r / 10}*(q==2)`, [], opts).phases[0]
+    const heard = generate(`(q==1)+${r * 10}*(q==2)`, [], opts).phases[0]
+    expect(quiet[2]).toBeNaN()
+    expect(quiet[3]).toBeNaN()
+    expect(heard[2]).not.toBeNaN()
+    expect(generate('0', [], opts).phases[0].every(Number.isNaN)).toBe(true)
   })
 })
