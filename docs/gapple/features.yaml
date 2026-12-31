@@ -787,6 +787,8 @@
     - 無限キャンバスと、カード、カメラ(パン・ズーム)の語が、<canvas> 要素とぶつからない識別子で登録されている
   notes: |
     CLAUDE.md §5「新概念は使う前に台帳へ登録」。place-cards-on-canvas の実装より先に済ませる。
+    2026-12-31 に、4つのビューアーの名前を 2D Waveform / 3D Waveform / Spectral Amp / Spectral Phase に決め、
+    台帳に登録した。総称、識別子の改名、無限キャンバスの語は残っている。
 
 - id: place-cards-on-canvas
   type: feature
