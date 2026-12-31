@@ -1,10 +1,11 @@
 <script lang="ts">
   import { app } from '$lib/state.svelte'
   import { drawSpec } from '$lib/render/draw'
-  import * as Select from '$lib/components/ui/select'
+  import Legend from '$lib/components/Legend.svelte'
   import ViewerFrame from '$lib/components/kit/ViewerFrame.svelte'
+  import ZoomSelect from '$lib/components/kit/ZoomSelect.svelte'
 
-  const ZOOMS = [64, 128, 256, 512, 1024]
+  let { onremove }: { onremove?: () => void } = $props()
 
   function draw(canvas: HTMLCanvasElement) {
     void app.themeVersion // canvas colours come from the theme
@@ -15,13 +16,7 @@
   }
 </script>
 
-<ViewerFrame title="Spectrum" canvasId="spec" height={220} {draw}>
-  {#snippet controls()}
-    <Select.Root type="single" bind:value={() => String(app.zoom), (v) => (app.zoom = Number(v))}>
-      <Select.Trigger id="zoom" size="sm" aria-label="Zoom">~{app.zoom}</Select.Trigger>
-      <Select.Content>
-        {#each ZOOMS as z (z)}<Select.Item value={String(z)} label={`~${z}`} />{/each}
-      </Select.Content>
-    </Select.Root>
-  {/snippet}
+<ViewerFrame title="Spectral Amp" canvasId="spec" height={220} {draw} {onremove}>
+  {#snippet controls()}<ZoomSelect id="zoom" />{/snippet}
+  {#snippet footer()}<Legend id="legend" />{/snippet}
 </ViewerFrame>

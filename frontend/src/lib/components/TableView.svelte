@@ -3,6 +3,8 @@
   import { drawTable, type TableCamera } from '$lib/render/draw'
   import ViewerFrame from '$lib/components/kit/ViewerFrame.svelte'
 
+  let { onremove }: { onremove?: () => void } = $props()
+
   const cam = $state<TableCamera>({ yaw: -0.6, pitch: 0.5 })
   let dragging = false
   let lastX = 0
@@ -62,10 +64,11 @@
 </script>
 
 <ViewerFrame
-  title="Table"
+  title="3D Waveform"
   canvasId="table3d"
   height={150}
   {draw}
+  {onremove}
   style="cursor:grab"
   onmousedown={onDown}
   ontouchstart={onTouchStart}

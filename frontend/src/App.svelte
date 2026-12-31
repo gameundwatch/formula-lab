@@ -1,15 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { app } from '$lib/state.svelte'
-  import Legend from '$lib/components/Legend.svelte'
-  import PhaseView from '$lib/components/PhaseView.svelte'
   import SignalCard from '$lib/components/SignalCard.svelte'
+  import ViewerGrid from '$lib/components/ViewerGrid.svelte'
   import ThemeEditor from '$lib/components/ThemeEditor.svelte'
   import ThemeSelect from '$lib/components/ThemeSelect.svelte'
   import SnippetModal from '$lib/components/SnippetModal.svelte'
-  import SpectrumView from '$lib/components/SpectrumView.svelte'
-  import TableView from '$lib/components/TableView.svelte'
-  import WaveView from '$lib/components/WaveView.svelte'
   import { WavetablePlayer } from '$lib/data/player.svelte'
   import { loadPreset, savePreset, sharePreset } from '$lib/services/preset'
   import { exportWavetablePng, exportWavetableWav } from '$lib/services/wavetable-export'
@@ -184,17 +180,7 @@
 
   <SignalCard />
 
-  <div class="view-grid">
-    <Card.Root class="panel min-w-0 gap-0 p-3.5">
-      <WaveView />
-      <TableView />
-    </Card.Root>
-    <Card.Root class="panel min-w-0 gap-0 p-3.5">
-      <SpectrumView />
-      <PhaseView />
-      <Legend />
-    </Card.Root>
-  </div>
+  <ViewerGrid />
 
 </div>
 

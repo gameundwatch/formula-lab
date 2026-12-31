@@ -64,7 +64,7 @@ test('icon-only export buttons are reachable by role and name', async ({ page })
     ['Wav', 'formulalab-wavetable.wav'],
     ['Png', 'formulalab-wavetable.png'],
   ]) {
-    const button = page.getByRole('button', { name })
+    const button = page.getByRole('button', { name, exact: true })
     await expect(button).toBeVisible()
     const [download] = await Promise.all([page.waitForEvent('download'), button.click()])
     expect(download.suggestedFilename()).toBe(file)
