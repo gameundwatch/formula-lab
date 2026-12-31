@@ -522,6 +522,22 @@ h1 .grad {
     text-transform: uppercase;
     margin-bottom: 10px;
 }
+/* viewers (kit/ViewerFrame.svelte) */
+.viewer-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.viewer-readout {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--readout);
+    text-transform: none;
+    letter-spacing: 0;
+}
+.viewer + .viewer {
+    margin-top: 12px;
+}
 canvas {
     width: 100%;
     max-width: 100%;
