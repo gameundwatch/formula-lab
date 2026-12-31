@@ -1058,7 +1058,7 @@
     - "+ Viewer で種類を選んでビューアーを足せ、各ビューアーの × で外せる"
     - 同じ種類のビューアーは1つまで。+ Viewer のメニューには、出ていない種類だけが並ぶ
     - 出ているビューアーとその順序が、リロードの前後で同じ(Preset には含めない)
-    - 既定では今の4つ(2D Waveform / Spectral Amp / 3D Waveform / Spectral Phase)が出る
+    - 既定では 3D Waveform だけが出る
     - 複数のビューアーに効く Zoom と Legend は、効くビューアーのそれぞれに置かれ、連動する(show-shared-view-controls の案 C)
   notes: |
     2027-01-01 にモック choose-viewers-r1 の案 B を利用者が採った。
