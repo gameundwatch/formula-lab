@@ -891,3 +891,152 @@
     - visual.spec.ts は、既定の配置で撮り直したスナップショットを使う
     - パン・ズーム、カードの移動と大きさの変更、配置の保存を、Playwright で確かめている
     - behavior-checklist に、キャンバスの操作の項目がある
+
+- id: show-output-phase
+  type: feature
+  title: Spectral Phase に出力の位相を出す
+  version: null
+  priority: medium
+  problem: |
+    Spectral Phase は、出力の位相ではなく、最後の Phase 段が出した値を描く(generate.ts の phases)。
+    Phase 段がない式では何も描かない。後ろの段が位相を変えても、その結果は見えない。
+  goal:
+    - Spectral Phase が、Out の後の各フレームを FFT した位相を描く
+    - Phase 段がない式でも、位相が描かれる
+    - 振幅がほぼ 0 の倍音の位相は、描かないか薄く描く(雑音の位相を見せない)
+    - table と spectra のバイトは変わらず、generate.parity.test.ts が通る
+  notes: |
+    2026-12-31 にモック add-viewer-types-r1 で利用者が決めた。
+    generate.ts は、表示用の振幅を出すために出力を FFT している(display magnitude の節)。位相は同じ
+    FFT の re / im から atan2 で取れる。Wavetable の phases の意味が変わるので、型のコメントと用語台帳の
+    Spectral Phase の定義も直す。
+
+- id: overlay-adjacent-frames
+  type: feature
+  title: 2D Waveform に前後のフレームを重ねる
+  version: null
+  priority: medium
+  problem: |
+    2D Waveform は現フレームだけを描く。近いフレームとの間で形がなめらかにつながるかを見るには、
+    Position を動かして見比べるしかない。
+  goal:
+    - 2D Waveform が、現フレームの前後のフレームを薄く重ねて描く
+    - 重ねるフレームの数を選べ、0 にすれば今と同じ表示になる
+  notes: |
+    2026-12-31 にモック add-viewer-types-r1 で利用者が決めた。別のビューアー(2D Waveform Overlay)にはせず、
+    既存の 2D Waveform を置き換える。
+
+- id: add-spectral-amp-map
+  type: feature
+  title: Spectral Amp Map
+  version: null
+  priority: medium
+  problem: |
+    Spectral Amp は現フレームの倍音だけを描く。Position をスキャンしたとき、どの倍音がいつ出入りするかを、
+    全フレームについて一度に見られない。3D Waveform は形を見せるが、倍音の出入りは見せない。
+  goal:
+    - 横が倍音の番号、縦がフレームの図で、全フレームの振幅を一度に見られる
+    - 現フレームの位置が、横軸に平行な線で示される
+    - 振幅を色で表すか、太さで表すかをモックで決めてある
+    - 名前が用語台帳に登録されている
+  notes: |
+    2026-12-31 にモック add-viewer-types-r1 で利用者が採った。現フレームの線を横軸に平行にするため、
+    フレームを縦軸に取る(モックの案は縦が倍音で、逆だった)。
+    データは今の spectra で足りる。
+    追加の方針: 今のビューアーの体系はまとまっているので、分かりにくいものでなければ足してよい。
+    採らなかった候補(同じモック):
+    - Spectral Alias、Output Scope、Output Spectrum: 試聴の Note(q=1 の基音の周波数)で表示が変わり、
+      式の性質として固定されない
+    - Stage Compare: 段の Mute の切り替えで比べられる。generate.ts を変える価値がない
+    - Waveform Delta: add-waveform-stats に1本の線として含めた
+
+- id: add-spectral-phase-map
+  type: feature
+  title: Spectral Phase Map
+  version: null
+  priority: medium
+  problem: |
+    フレームの間で位相が飛ぶと、モーフでうなりやコムのような音が出る。今はその場所を、フレームを
+    1つずつ見比べないと探せない。
+  goal:
+    - Spectral Amp Map と同じ軸(横が倍音、縦がフレーム)で、全フレームの位相を一度に見られる
+    - 現フレームの位置が、Spectral Amp Map と同じ線で示される
+    - 名前が用語台帳に登録されている
+  notes: |
+    2026-12-31 にモック add-viewer-types-r1 で利用者が採った。Spectral Amp Map と対になる。
+    前提: show-output-phase(出力の位相の計算)。
+
+- id: add-waveform-stats
+  type: feature
+  title: Waveform Stats
+  version: null
+  priority: low
+  problem: |
+    フレームごとの音量の差や、DC、ループの端の段差がクリックを生むかを確かめる手段がない。2D Waveform は
+    現フレームの crest だけを出す。
+  goal:
+    - フレームごとの peak / RMS / crest / DC / ループの端の段差を、フレーム順の線で見られる
+    - 前のフレームとの差の RMS(形の変化の大きさ)を、同じ図の1本の線で見られる
+    - 名前が用語台帳に登録されている
+  notes: |
+    モック add-viewer-types-r1 の候補 Waveform Delta を、利用者が「RMS とほぼ変わらない」と指摘したので
+    ここに含めた。2つは別の量である。RMS はフレームの音量で、差の RMS は形の変化の大きさである。
+    例えば極性を反転したフレームは、RMS は同じで、差の RMS は最大になる。ただし独立のビューアーにするほどの
+    差はないので、1本の線にした。
+
+- id: add-waveform-portrait
+  type: feature
+  title: Waveform Portrait
+  version: null
+  priority: low
+  problem: |
+    波形の鋭い角や非対称が、どの倍音の量に対応するかを、2D Waveform の形からは読み取りにくい。
+  goal:
+    - 横にサンプル値、縦にその微分を取った位相平面図で、現フレームを見られる
+    - 名前が用語台帳に登録されている
+  notes: |
+    2026-12-31 にモック add-viewer-types-r1 で利用者が採った。使い道は限られるが、あると便利という判断。
+
+- id: add-polar-waveform
+  type: feature
+  title: Polar Waveform
+  version: null
+  priority: low
+  problem: |
+    波形の対称性と、1周期のどこが盛り上がるかを、直交座標の 2D Waveform では見比べにくい。
+  goal:
+    - 現フレームの1周期を円周に巻いた図で見られる
+    - 名前が用語台帳に登録されている
+  notes: |
+    モック add-viewer-types-r1 で付箋がなかった。「分かりにくいものでなければ足す」方針で採った。
+    Ableton Live の Wavetable に、同じ極座標の表示がある。
+
+- id: add-spectral-contour
+  type: feature
+  title: Spectral Contour
+  version: null
+  priority: low
+  problem: |
+    スキャンで音色の明るさが単調に変わるかや、奇数倍音に寄る区間を、数値で確かめる手段がない。
+  goal:
+    - スペクトルの重心・広がり・奇数と偶数の比を、フレーム順の線で見られる
+    - 名前が用語台帳に登録されている
+  notes: |
+    モック add-viewer-types-r1 で付箋がなかった。「分かりにくいものでなければ足す」方針で採った。
+    3本の量の意味が分かりにくいと判断したら、この項目を見直す。
+
+- id: add-spectral-chroma
+  type: feature
+  title: 倍音の構成を音程で見るビューアー
+  version: null
+  priority: low
+  problem: |
+    倍音の構成がどの音程や和音に寄るか、どの倍音が濁るかを、Spectral Amp の棒の色からしか読み取れない。
+  goal:
+    - 倍音の構成を音程の観点で見せる表し方が決まっている
+    - その表し方のビューアーがある
+    - 名前が用語台帳に登録されている
+  notes: |
+    2026-12-31 にモック add-viewer-types-r1 で、利用者は「欲しい」とした。ただし、モックの案
+    (エネルギーを12の音名に畳む Spectral Chroma)には、12音に寄せる利点が少ないとした。
+    表し方を決めるまで着手しない。
