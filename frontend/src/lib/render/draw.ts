@@ -1,15 +1,16 @@
 import { chromaOf, hueOf, isChordTone } from '$lib/logic/dsp/chroma'
 import { N } from '$lib/logic/dsp/generate'
 
-/** The logical (CSS) height is snapshotted in dataset.h to avoid DPR compounding. */
+/**
+ * Sizes the backing store to the canvas's CSS box times the device pixel ratio. The
+ * CSS box is set by the viewer's frame, never by the backing store, so redrawing
+ * cannot make the canvas grow.
+ */
 export function fitCanvas(c: HTMLCanvasElement): CanvasRenderingContext2D {
   const d = window.devicePixelRatio || 1
-  if (!c.dataset.h) c.dataset.h = c.getAttribute('height') || '0'
-  const hCss = parseInt(c.dataset.h, 10)
-  if (c.style.height !== hCss + 'px') c.style.height = hCss + 'px'
   const r = c.getBoundingClientRect()
   const bw = Math.round(r.width * d)
-  const bh = Math.round(hCss * d)
+  const bh = Math.round(r.height * d)
   if (c.width !== bw) c.width = bw
   if (c.height !== bh) c.height = bh
   const g = c.getContext('2d') as CanvasRenderingContext2D
@@ -17,9 +18,9 @@ export function fitCanvas(c: HTMLCanvasElement): CanvasRenderingContext2D {
   return g
 }
 
+/** The canvas height in CSS pixels. */
 export function logicalH(c: HTMLCanvasElement): number {
-  if (!c.dataset.h) c.dataset.h = c.getAttribute('height') || '0'
-  return parseInt(c.dataset.h, 10)
+  return c.getBoundingClientRect().height
 }
 
 /**

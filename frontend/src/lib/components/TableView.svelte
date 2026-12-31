@@ -1,15 +1,15 @@
 <script lang="ts">
   import { app } from '$lib/state.svelte'
   import { drawTable, type TableCamera } from '$lib/render/draw'
+  import ViewerFrame from '$lib/components/kit/ViewerFrame.svelte'
 
-  let canvas: HTMLCanvasElement
   const cam = $state<TableCamera>({ yaw: -0.6, pitch: 0.5 })
   let dragging = false
   let lastX = 0
   let lastY = 0
 
-  function redraw() {
-    if (!canvas) return
+  function draw(canvas: HTMLCanvasElement) {
+    void app.themeVersion // canvas colours come from the theme
     const wt = app.wavetable
     drawTable(canvas, wt ? wt.table : [], app.pos, cam)
   }
@@ -50,32 +50,25 @@
     e.preventDefault()
   }
 
+  // The drag continues outside the canvas, so the pointer is followed on the window.
   $effect(() => {
-    void app.themeVersion // canvas colours come from the theme
-    void app.wavetable
-    void app.pos
-    void cam.yaw
-    void cam.pitch
-    redraw()
-    window.addEventListener('resize', redraw)
     window.addEventListener('mousemove', onMove)
     window.addEventListener('mouseup', onUp)
     return () => {
-      window.removeEventListener('resize', redraw)
       window.removeEventListener('mousemove', onMove)
       window.removeEventListener('mouseup', onUp)
     }
   })
 </script>
 
-<h2 style="margin-top:12px">Table</h2>
-<canvas
-  bind:this={canvas}
-  id="table3d"
-  height="150"
+<ViewerFrame
+  title="Table"
+  canvasId="table3d"
+  height={150}
+  {draw}
   style="cursor:grab"
   onmousedown={onDown}
   ontouchstart={onTouchStart}
   ontouchmove={onTouchMove}
   ontouchend={onUp}
-></canvas>
+/>
