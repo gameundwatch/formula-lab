@@ -20,6 +20,7 @@ test('viewers are added and removed, and the list survives a reload', async ({ p
     '2D Waveform',
     'Spectral Amp',
     'Spectral Phase',
+    'Spectral Contour',
   ])
   await menu.getByRole('menuitem', { name: 'Spectral Amp' }).click()
   await expect(menu).toHaveCount(0)
@@ -35,11 +36,14 @@ test('viewers are added and removed, and the list survives a reload', async ({ p
 test('the + Viewer button goes away once every kind is shown', async ({ page }) => {
   await page.addInitScript(
     (key) =>
-      localStorage.setItem(key, '["waveform-2d","waveform-3d","spectral-amp","spectral-phase"]'),
+      localStorage.setItem(
+        key,
+        '["waveform-2d","waveform-3d","spectral-amp","spectral-phase","spectral-contour"]',
+      ),
     VIEWERS_KEY,
   )
   await page.goto('./')
-  await expect.poll(() => shown(page)).toHaveLength(4)
+  await expect.poll(() => shown(page)).toHaveLength(5)
   await expect(addButton(page)).toHaveCount(0)
 })
 

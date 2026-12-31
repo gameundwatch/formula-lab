@@ -1,4 +1,5 @@
 import { chromaOf, hueOf, isChordTone } from '$lib/logic/dsp/chroma'
+import { type ContourPoint, oddShare } from '$lib/logic/dsp/contour'
 import { N } from '$lib/logic/dsp/generate'
 
 /**
@@ -296,4 +297,146 @@ export function drawPhase(
   g.textAlign = 'right'
   g.fillText(hi.toFixed(2) + ' cyc', W - 3, 11)
   g.fillText(lo.toFixed(2), W - 3, H - 16)
+}
+
+/** The smallest 1, 2 or 5 times a power of ten at or above `v` (at least 1). */
+function niceCeil(v: number): number {
+  if (!(v > 1)) return 1
+  const p = 10 ** Math.floor(Math.log10(v))
+  for (const m of [1, 2, 5, 10]) if (m * p >= v) return m * p
+  return 10 * p
+}
+
+/**
+ * Draws the Spectral Contour: centroid and spread (left axis, in harmonics, from 0 to a
+ * rounded maximum over all frames) and the odd/even energy ratio (right axis, drawn as
+ * the odd share r / (1 + r) so that "odd only" stays on the chart), one point per
+ * frame. A vertical line marks the frame at the current Position. A silent frame
+ * breaks the lines.
+ */
+export function drawContour(c: HTMLCanvasElement, points: ContourPoint[], selFrame: number): void {
+  const g = fitCanvas(c)
+  const W = c.getBoundingClientRect().width
+  const H = logicalH(c)
+  clearToInset(c, g, W, H)
+  if (!points.length) return
+  const label = themeVar(c, '--canvas-label')
+  const colCentroid = themeVar(c, '--wave-from')
+  const colSpread = themeVar(c, '--wave-mid')
+  const colOddEven = themeVar(c, '--wave-to')
+  const L = 30
+  const R = W - 22
+  const T = 18
+  const B = H - 14
+  const total = points.length
+  const sel = Math.max(0, Math.min(total - 1, selFrame || 0))
+  const xOf = (f: number) => (total > 1 ? L + (f / (total - 1)) * (R - L) : (L + R) / 2)
+  let hiH = 0
+  for (const p of points) {
+    if (p.centroid > hiH) hiH = p.centroid
+    if (p.spread > hiH) hiH = p.spread
+  }
+  const maxH = niceCeil(hiH)
+  const yH = (v: number) => B - (v / maxH) * (B - T)
+  const yShare = (s: number) => B - s * (B - T)
+
+  // grid at 0, half and full scale, shared by both axes
+  g.lineWidth = 1
+  g.strokeStyle = themeVar(c, '--canvas-grid')
+  g.beginPath()
+  for (const s of [0, 0.5, 1]) {
+    const y = Math.round(yShare(s)) + 0.5
+    g.moveTo(L, y)
+    g.lineTo(R, y)
+  }
+  g.stroke()
+  g.font = monoFont(c, 9)
+  g.textBaseline = 'middle'
+  g.fillStyle = label
+  g.textAlign = 'right'
+  for (const v of [0, maxH / 2, maxH]) g.fillText(String(v), L - 4, yH(v))
+  g.textAlign = 'left'
+  g.fillStyle = colOddEven
+  // the ratio at each grid line: share 0 -> 0, 0.5 -> 1, 1 -> only odd
+  g.fillText('0', R + 4, yShare(0))
+  g.fillText('1', R + 4, yShare(0.5))
+  g.fillText('∞', R + 4, yShare(1))
+  g.textBaseline = 'alphabetic'
+  g.fillStyle = label
+  g.textAlign = 'left'
+  g.fillText('frame 1', L, H - 3)
+  g.textAlign = 'right'
+  g.fillText(String(total), R, H - 3)
+
+  const line = (y: (p: ContourPoint) => number, color: string, dash: number[]) => {
+    g.strokeStyle = color
+    g.fillStyle = color
+    g.lineWidth = 1.6
+    g.setLineDash(dash)
+    g.beginPath()
+    let open = false
+    for (let f = 0; f < total; f++) {
+      const v = y(points[f])
+      if (!Number.isFinite(v)) {
+        open = false
+        continue
+      }
+      open ? g.lineTo(xOf(f), v) : g.moveTo(xOf(f), v)
+      open = true
+    }
+    g.stroke()
+    g.setLineDash([])
+    const v = y(points[sel])
+    if (Number.isFinite(v)) {
+      g.beginPath()
+      g.arc(xOf(sel), v, 2.5, 0, 2 * Math.PI)
+      g.fill()
+    }
+  }
+
+  // the frame at the current Position, under the lines
+  g.strokeStyle = themeVar(c, '--frame-sel')
+  g.lineWidth = 1
+  g.globalAlpha = 0.5
+  g.beginPath()
+  g.moveTo(Math.round(xOf(sel)) + 0.5, T)
+  g.lineTo(Math.round(xOf(sel)) + 0.5, B)
+  g.stroke()
+  g.globalAlpha = 1
+
+  line((p) => yShare(oddShare(p.oddEven)), colOddEven, [])
+  line((p) => yH(p.spread), colSpread, [4, 3])
+  line((p) => yH(p.centroid), colCentroid, [])
+
+  // each axis's unit above it: harmonics on the left, the odd/even ratio on the right
+  g.textBaseline = 'middle'
+  g.textAlign = 'left'
+  g.fillStyle = label
+  g.fillText('harm', 2, 8)
+  g.textAlign = 'right'
+  g.fillStyle = colOddEven
+  g.fillText('O/E', W - 2, 8)
+
+  // legend: one swatch per line, in its line's style
+  const items: [string, string, number[]][] = [
+    ['Centroid', colCentroid, []],
+    ['Spread', colSpread, [4, 3]],
+    ['Odd/Even', colOddEven, []],
+  ]
+  g.textAlign = 'left'
+  let x = L
+  for (const [name, color, dash] of items) {
+    g.strokeStyle = color
+    g.lineWidth = 1.6
+    g.setLineDash(dash)
+    g.beginPath()
+    g.moveTo(x, 8)
+    g.lineTo(x + 14, 8)
+    g.stroke()
+    g.setLineDash([])
+    g.fillStyle = label
+    g.fillText(name, x + 18, 8)
+    x += 18 + g.measureText(name).width + 12
+  }
+  g.textBaseline = 'alphabetic'
 }
