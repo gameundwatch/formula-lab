@@ -3,6 +3,8 @@
   import { drawWave } from '$lib/render/draw'
   import ViewerFrame from '$lib/components/kit/ViewerFrame.svelte'
 
+  let { onremove }: { onremove?: () => void } = $props()
+
   let crest = $state('')
 
   function draw(canvas: HTMLCanvasElement) {
@@ -13,4 +15,4 @@
   }
 </script>
 
-<ViewerFrame title="Waveform" canvasId="wave" height={220} {draw} readout={crest} readoutId="crest" />
+<ViewerFrame title="2D Waveform" canvasId="wave" height={220} {draw} {onremove} readout={crest} readoutId="crest" />
