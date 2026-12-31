@@ -10,13 +10,8 @@ export const VIEWER_KINDS: readonly ViewerKind[] = [
   'spectral-phase',
 ]
 
-/** The viewers shown before the user changes anything: two columns, as before. */
-export const DEFAULT_VIEWERS: readonly ViewerKind[] = [
-  'waveform-2d',
-  'spectral-amp',
-  'waveform-3d',
-  'spectral-phase',
-]
+/** The viewers shown before the user changes anything: the whole table at a glance. */
+export const DEFAULT_VIEWERS: readonly ViewerKind[] = ['waveform-3d']
 
 function isViewerKind(v: unknown): v is ViewerKind {
   return VIEWER_KINDS.includes(v as ViewerKind)

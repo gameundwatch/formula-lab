@@ -7,45 +7,55 @@ const VIEWERS_KEY = 'formulaLab.viewers.v1'
 const shown = (page: Page) =>
   page.locator('[data-viewer]').evaluateAll((els) => els.map((e) => e.getAttribute('data-viewer')))
 
-test('a viewer is removed and added back, and the list survives a reload', async ({ page }) => {
+const addButton = (page: Page) => page.getByRole('button', { name: 'Viewer', exact: true })
+
+test('viewers are added and removed, and the list survives a reload', async ({ page }) => {
   await page.goto('./')
-  await expect
-    .poll(() => shown(page))
-    .toEqual(['waveform-2d', 'spectral-amp', 'waveform-3d', 'spectral-phase'])
-  // every kind is shown, so there is nothing to add
-  await expect(page.getByRole('button', { name: 'Viewer', exact: true })).toHaveCount(0)
+  // the default is the 3D Waveform alone
+  await expect.poll(() => shown(page)).toEqual(['waveform-3d'])
 
-  await page.getByRole('button', { name: 'Remove 3D Waveform' }).click()
-  await expect.poll(() => shown(page)).toEqual(['waveform-2d', 'spectral-amp', 'spectral-phase'])
-
-  await page.getByRole('button', { name: 'Viewer', exact: true }).click()
+  await addButton(page).click()
   const menu = page.getByRole('menu', { name: 'Add a viewer' })
-  await expect(menu.getByRole('menuitem')).toHaveText(['3D Waveform'])
-  await menu.getByRole('menuitem', { name: '3D Waveform' }).click()
+  await expect(menu.getByRole('menuitem')).toHaveText([
+    '2D Waveform',
+    'Spectral Amp',
+    'Spectral Phase',
+  ])
+  await menu.getByRole('menuitem', { name: 'Spectral Amp' }).click()
   await expect(menu).toHaveCount(0)
   // an added viewer goes to the end
-  await expect
-    .poll(() => shown(page))
-    .toEqual(['waveform-2d', 'spectral-amp', 'spectral-phase', 'waveform-3d'])
+  await expect.poll(() => shown(page)).toEqual(['waveform-3d', 'spectral-amp'])
 
-  await page.getByRole('button', { name: 'Remove 2D Waveform' }).click()
+  await page.getByRole('button', { name: 'Remove 3D Waveform' }).click()
   await page.reload()
-  await expect.poll(() => shown(page)).toEqual(['spectral-amp', 'spectral-phase', 'waveform-3d'])
-  expect(await page.evaluate((k) => localStorage.getItem(k), VIEWERS_KEY)).toBe(
-    '["spectral-amp","spectral-phase","waveform-3d"]',
+  await expect.poll(() => shown(page)).toEqual(['spectral-amp'])
+  expect(await page.evaluate((k) => localStorage.getItem(k), VIEWERS_KEY)).toBe('["spectral-amp"]')
+})
+
+test('the + Viewer button goes away once every kind is shown', async ({ page }) => {
+  await page.addInitScript(
+    (key) =>
+      localStorage.setItem(key, '["waveform-2d","waveform-3d","spectral-amp","spectral-phase"]'),
+    VIEWERS_KEY,
   )
+  await page.goto('./')
+  await expect.poll(() => shown(page)).toHaveLength(4)
+  await expect(addButton(page)).toHaveCount(0)
 })
 
 test('the menu closes on Escape', async ({ page }) => {
   await page.goto('./')
-  await page.getByRole('button', { name: 'Remove Spectral Phase' }).click()
-  await page.getByRole('button', { name: 'Viewer', exact: true }).click()
+  await addButton(page).click()
   await expect(page.getByRole('menu')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('menu')).toHaveCount(0)
 })
 
 test('the two harmonic viewers share Zoom and the chord legend', async ({ page }) => {
+  await page.addInitScript(
+    (key) => localStorage.setItem(key, '["spectral-amp","spectral-phase"]'),
+    VIEWERS_KEY,
+  )
   await page.goto('./')
   const ampLegend = page.locator('[data-viewer="spectral-amp"] .legend')
   const phaseLegend = page.locator('[data-viewer="spectral-phase"] .legend')

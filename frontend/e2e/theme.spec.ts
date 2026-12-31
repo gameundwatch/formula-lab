@@ -50,6 +50,7 @@ for (const theme of ['default', 'manuscript']) {
 test('the views repaint their background when the theme changes back', async ({ page }) => {
   // The waveform has to be on screen already: scrolling to it would repaint it anyway.
   await page.setViewportSize({ width: 1400, height: 1000 })
+  await page.addInitScript((key) => localStorage.setItem(key, '["waveform-2d"]'), VIEWERS_KEY)
   await page.goto('./')
   for (const name of ['Brutal', 'Default']) {
     await page.getByTestId('theme-select').click()
@@ -77,6 +78,7 @@ test('the views repaint their background when the theme changes back', async ({ 
 })
 
 // Spelled out rather than imported, for the same reason as THEME_STORE_KEY.
+const VIEWERS_KEY = 'formulaLab.viewers.v1'
 const CUSTOM_THEMES_KEY = 'formulaLab.customThemes.v1'
 
 test('a user theme is made in the panel, saved, and comes back after a reload', async ({
