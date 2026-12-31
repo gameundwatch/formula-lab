@@ -7,6 +7,7 @@
   import { Button } from '$lib/components/ui/button'
   import * as Card from '$lib/components/ui/card'
   import PhaseView from './PhaseView.svelte'
+  import PolarView from './PolarView.svelte'
   import SpectrumView from './SpectrumView.svelte'
   import TableView from './TableView.svelte'
   import WaveView from './WaveView.svelte'
@@ -17,6 +18,7 @@
     'waveform-3d': { title: '3D Waveform', view: TableView },
     'spectral-amp': { title: 'Spectral Amp', view: SpectrumView },
     'spectral-phase': { title: 'Spectral Phase', view: PhaseView },
+    'waveform-polar': { title: 'Polar Waveform', view: PolarView },
   }
 
   const hidden = $derived(VIEWER_KINDS.filter((k) => !app.viewers.includes(k)))

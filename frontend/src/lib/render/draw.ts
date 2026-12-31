@@ -1,5 +1,6 @@
 import { chromaOf, hueOf, isChordTone } from '$lib/logic/dsp/chroma'
 import { N } from '$lib/logic/dsp/generate'
+import { polarAngle, polarPath, polarZeroRadius } from '$lib/logic/polar'
 
 /**
  * Sizes the backing store to the canvas's CSS box times the device pixel ratio. The
@@ -98,6 +99,42 @@ export function drawWave(c: HTMLCanvasElement, buf: Float32Array | undefined): s
   }
   g.stroke()
   return crest
+}
+
+/**
+ * Draws the frame wound once around a circle: the zero circle and a spoke at
+ * 12 o'clock, where the cycle starts, then the waveform clockwise from there.
+ */
+export function drawPolar(c: HTMLCanvasElement, buf: Float32Array | undefined): void {
+  const g = fitCanvas(c)
+  const W = c.getBoundingClientRect().width
+  const H = logicalH(c)
+  clearToInset(c, g, W, H)
+  const cx = W / 2
+  const cy = H / 2
+  const outer = Math.max(0, Math.min(W, H) / 2 - 10)
+  g.strokeStyle = themeVar(c, '--canvas-grid')
+  g.lineWidth = 1
+  g.beginPath()
+  g.arc(cx, cy, polarZeroRadius(outer), 0, 2 * Math.PI)
+  g.moveTo(cx, cy)
+  g.lineTo(cx + outer * Math.cos(polarAngle(0)), cy + outer * Math.sin(polarAngle(0)))
+  g.stroke()
+  if (!buf) return
+  // The colour follows the amplitude as in the 2D Waveform: --wave-from at +1 (the
+  // outer radius), --wave-to at -1 (the centre).
+  const grad = g.createRadialGradient(cx, cy, 0, cx, cy, Math.max(1, outer))
+  grad.addColorStop(0, themeVar(c, '--wave-to'))
+  grad.addColorStop(0.5, themeVar(c, '--wave-mid'))
+  grad.addColorStop(1, themeVar(c, '--wave-from'))
+  g.strokeStyle = grad
+  g.lineWidth = 2
+  g.lineJoin = 'round'
+  const pts = polarPath(buf, N, cx, cy, outer)
+  g.beginPath()
+  g.moveTo(pts[0], pts[1])
+  for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1])
+  g.stroke()
 }
 
 export function drawSpec(
