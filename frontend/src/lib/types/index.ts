@@ -138,3 +138,10 @@ export type CompiledFn = (
   VF: VfHelpers,
   IN: number,
 ) => number
+
+/**
+ * A kind of viewer. Each kind is shown at most once, so the kind also names the
+ * viewer on screen. The list shown and its order are kept per browser, never in a
+ * preset.
+ */
+export type ViewerKind = 'waveform-2d' | 'waveform-3d' | 'spectral-amp' | 'spectral-phase'

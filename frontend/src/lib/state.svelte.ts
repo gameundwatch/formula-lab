@@ -1,11 +1,13 @@
 import { saveWorkingState } from '$lib/data/preset'
 import { saveSnippets } from '$lib/data/snippet-store'
 import { saveCustomThemes, saveTheme } from '$lib/data/theme-store'
+import { saveViewers } from '$lib/data/viewer-store'
 import { generate } from '$lib/logic/dsp/generate'
 import { unformatFormula } from '$lib/logic/format'
 import { getFormulaSpace, serumReadsDifferently, varsFor } from '$lib/logic/formula/language'
 import { loadInitialState } from '$lib/services/preset'
 import { isCustomThemeId, loadCustomThemes, loadTheme } from '$lib/services/theme'
+import { loadViewers } from '$lib/services/viewer'
 import type {
   CustomTheme,
   EditTarget,
@@ -16,6 +18,7 @@ import type {
   Snippet,
   Stage,
   ThemeId,
+  ViewerKind,
   Wavetable,
 } from '$lib/types'
 
@@ -40,6 +43,8 @@ class AppState {
   zoom = $state(128)
   editTarget = $state<EditTarget>({ kind: 'base' })
   chordVersion = $state(0)
+  /** The viewers on screen, in order. Read before mount so the first paint has them. */
+  viewers = $state<ViewerKind[]>(loadViewers())
   // snippet dictionary
   snippets = $state<Snippet[]>([])
   showSnippets = $state(false)
@@ -185,6 +190,21 @@ class AppState {
 
   persistTheme(): void {
     saveTheme(this.theme)
+  }
+
+  addViewer(kind: ViewerKind): void {
+    if (this.viewers.includes(kind)) return
+    this.viewers = [...this.viewers, kind]
+    this.persistViewers()
+  }
+
+  removeViewer(kind: ViewerKind): void {
+    this.viewers = this.viewers.filter((k) => k !== kind)
+    this.persistViewers()
+  }
+
+  persistViewers(): void {
+    saveViewers(this.viewers)
   }
 
   persistCustomThemes(): void {
