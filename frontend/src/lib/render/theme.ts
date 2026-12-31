@@ -137,6 +137,14 @@ export function deriveThemeVars(spec: ThemeSpec): Record<string, string> {
     '--frame-sel': withAlpha(c.text, 0.95),
     '--frame-sel-glow': withAlpha(c.text, 0.6),
     '--frame-fade': '0.25 0.8',
+    // The Waveform Stats lines: six hues at least 30° apart. Crest takes the readout
+    // colour, as the 2D Waveform's crest readout.
+    '--stat-peak': h.func,
+    '--stat-rms': h.ok,
+    '--stat-crest': h.readout,
+    '--stat-dc': h.constant,
+    '--stat-edge': h.spectrum,
+    '--stat-delta': h.paren6,
     // Pitch-class colours: the hue is the pitch. Chord tones take the theme's tone;
     // the rest sit between it and the background.
     '--chroma-chord': hsl(sat, hl),

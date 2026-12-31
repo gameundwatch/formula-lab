@@ -1,5 +1,6 @@
 import { chromaOf, hueOf, isChordTone } from '$lib/logic/dsp/chroma'
 import { N } from '$lib/logic/dsp/generate'
+import type { WaveformStats } from '$lib/logic/dsp/stats'
 
 /**
  * Sizes the backing store to the canvas's CSS box times the device pixel ratio. The
@@ -296,4 +297,160 @@ export function drawPhase(
   g.textAlign = 'right'
   g.fillText(hi.toFixed(2) + ' cyc', W - 3, 11)
   g.fillText(lo.toFixed(2), W - 3, H - 16)
+}
+
+/**
+ * The lines of the Waveform Stats viewer, in legend order. `axis` says which scale a
+ * line is read on: `amp` is the left axis (sample units, full scale = 1), `db` the
+ * right one. The dB line is dashed so its scale can be told apart at a glance.
+ */
+export const STAT_LINES = [
+  { key: 'peak', label: 'Peak', color: '--stat-peak', axis: 'amp', dash: false },
+  { key: 'rms', label: 'RMS', color: '--stat-rms', axis: 'amp', dash: false },
+  { key: 'crest', label: 'Crest', color: '--stat-crest', axis: 'db', dash: true },
+  { key: 'dc', label: 'DC', color: '--stat-dc', axis: 'amp', dash: false },
+  { key: 'edge', label: 'Edge', color: '--stat-edge', axis: 'amp', dash: false },
+  { key: 'delta', label: 'Delta', color: '--stat-delta', axis: 'amp', dash: false },
+] as const satisfies readonly {
+  key: keyof WaveformStats
+  label: string
+  color: string
+  axis: 'amp' | 'db'
+  dash: boolean
+}[]
+
+/** Rounds up to a multiple of `step`, at least `min`. */
+function ceilTo(v: number, step: number, min: number): number {
+  return Math.max(min, Math.ceil(v / step - 1e-9) * step)
+}
+
+/**
+ * Draws per-frame statistics as lines over the frames, the current frame marked by a
+ * vertical line with a dot on each line. Two scales share the plot: amplitudes on the
+ * left (down to the most negative DC, so a negative offset stays visible), the crest
+ * factor in dB on the right, its labels in the crest colour.
+ */
+export function drawStats(
+  c: HTMLCanvasElement,
+  stats: WaveformStats | null,
+  selFrame: number,
+): void {
+  const g = fitCanvas(c)
+  const W = c.getBoundingClientRect().width
+  const H = logicalH(c)
+  clearToInset(c, g, W, H)
+  if (!stats?.peak.length) return
+  const F = stats.peak.length
+  const sel = Math.max(0, Math.min(F - 1, selFrame || 0))
+  const label = themeVar(c, '--canvas-label')
+  const crestColor = themeVar(c, '--stat-crest')
+
+  // scales
+  let ampHi = 0
+  let ampLo = 0
+  let dbHi = 0
+  for (const line of STAT_LINES) {
+    for (const v of stats[line.key]) {
+      if (Number.isNaN(v)) continue
+      if (line.axis === 'db') dbHi = Math.max(dbHi, v)
+      else {
+        ampHi = Math.max(ampHi, v)
+        ampLo = Math.min(ampLo, v)
+      }
+    }
+  }
+  ampHi = ceilTo(ampHi, 0.25, 0.25)
+  ampLo = ampLo < 0 ? -ceilTo(-ampLo, 0.25, 0.25) : 0
+  dbHi = ceilTo(dbHi, 3, 6)
+
+  const L = 32
+  const R = 34
+  const T = 8
+  const B = 16
+  const plotW = Math.max(1, W - L - R)
+  const plotH = Math.max(1, H - T - B)
+  const xOf = (f: number) => L + (F > 1 ? (f / (F - 1)) * plotW : plotW / 2)
+  const yAmp = (v: number) => T + ((ampHi - v) / (ampHi - ampLo)) * plotH
+  const yDb = (v: number) => T + ((dbHi - v) / dbHi) * plotH
+
+  // grid: the top and bottom of the plot, and amplitude zero
+  g.lineWidth = 1
+  g.strokeStyle = themeVar(c, '--canvas-grid')
+  g.beginPath()
+  g.moveTo(L, T)
+  g.lineTo(L + plotW, T)
+  g.moveTo(L, T + plotH)
+  g.lineTo(L + plotW, T + plotH)
+  g.stroke()
+  if (ampLo < 0) {
+    g.strokeStyle = themeVar(c, '--canvas-zero')
+    g.setLineDash([3, 3])
+    g.beginPath()
+    g.moveTo(L, yAmp(0))
+    g.lineTo(L + plotW, yAmp(0))
+    g.stroke()
+    g.setLineDash([])
+  }
+
+  // axis labels: amplitude on the left, dB on the right, frames along the bottom
+  g.font = monoFont(c, 9)
+  g.fillStyle = label
+  g.textAlign = 'right'
+  g.textBaseline = 'middle'
+  g.fillText(ampHi.toFixed(2), L - 4, yAmp(ampHi))
+  g.fillText('0', L - 4, yAmp(0))
+  if (ampLo < 0) g.fillText(ampLo.toFixed(2), L - 4, yAmp(ampLo))
+  g.fillStyle = crestColor
+  g.textAlign = 'left'
+  g.fillText(`${dbHi} dB`, L + plotW + 4, yDb(dbHi))
+  g.fillText('0 dB', L + plotW + 4, yDb(0))
+  g.fillStyle = label
+  g.textBaseline = 'alphabetic'
+  g.textAlign = 'left'
+  g.fillText('0', L, H - 3)
+  if (F > 1) {
+    g.textAlign = 'right'
+    g.fillText(String(F - 1), L + plotW, H - 3)
+  }
+
+  // the current frame
+  const xs = xOf(sel)
+  g.strokeStyle = themeVar(c, '--frame-sel')
+  g.globalAlpha = 0.5
+  g.beginPath()
+  g.moveTo(xs, T)
+  g.lineTo(xs, T + plotH)
+  g.stroke()
+  g.globalAlpha = 1
+
+  // the lines; NaN (no previous frame, a silent frame) leaves a gap
+  g.lineWidth = 1.5
+  for (const line of STAT_LINES) {
+    const arr = stats[line.key]
+    const y = line.axis === 'db' ? yDb : yAmp
+    const color = themeVar(c, line.color)
+    g.strokeStyle = color
+    g.setLineDash(line.dash ? [4, 3] : [])
+    g.beginPath()
+    let pen = false
+    for (let f = 0; f < F; f++) {
+      const v = arr[f]
+      if (Number.isNaN(v)) {
+        pen = false
+        continue
+      }
+      if (pen) g.lineTo(xOf(f), y(v))
+      else g.moveTo(xOf(f), y(v))
+      pen = true
+    }
+    g.stroke()
+    g.setLineDash([])
+    const v = arr[sel]
+    if (!Number.isNaN(v)) {
+      g.fillStyle = color
+      g.beginPath()
+      g.arc(xs, y(v), 2.5, 0, Math.PI * 2)
+      g.fill()
+    }
+  }
 }
