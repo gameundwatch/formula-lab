@@ -618,6 +618,7 @@
     - 小さい画面でも、式の編集から書き出しまでできる
   notes: |
     open-reference-dock は編集面を狭めるので、この項目とぶつかる。
+    place-cards-on-canvas ともぶつかる。小さい画面では、キャンバスより1列のレイアウトに切り替える案がある。
   aliases: [ISSUE-007, U-12]
 
 - id: write-manual
@@ -654,6 +655,7 @@
     採らない。
     後回しの理由: 説明書(write-manual)が先に要る。
     代償: 開くと編集面が 255px 狭くなり、fit-small-screens とぶつかる。開閉の状態を持つ場所も要る。
+    place-cards-on-canvas を入れるなら、ドックをキャンバスの外の固定の UI にするか、カードにするかを決め直す。
 
 - id: write-english-readme
   type: feature
@@ -723,3 +725,157 @@
   notes: |
     backend を持たない今の構成の外にある。着手するときは data 層(preset.ts / snippet-store.ts)が
     差し替え点になる。
+
+- id: unify-viewer-shell
+  type: debt
+  title: ビューアーの共通の枠
+  version: null
+  priority: medium
+  problem: |
+    WaveView / SpectrumView / PhaseView / TableView が、再描画の $effect と window の resize の購読を
+    それぞれ複製している。canvas の高さは height 属性の固定値(220 / 150)で、見出しの書式も各ファイルの
+    インラインの style にある。読み値の置き方も揃っていない: Waveform は crest、Phase は位相の情報を見出しに
+    出し、Spectrum と Table は出さない。ビューアーを足すたびに同じ複製が増え、カードの大きさを変える
+    UI(place-cards-on-canvas)には、window の resize だけでは追従できない。
+  goal:
+    - 4つのビューアーが、見出し・読み値・操作・canvas の置き場所を持つ1つの枠のコンポーネントを使う
+    - 再描画は、canvas 自身の大きさの変化(ResizeObserver)と描画の依存の変化で起き、window の resize に依存しない
+    - canvas の高さは、属性の固定値ではなく枠の大きさから決まる
+    - 読み値を出すビューアーと出さないビューアーの基準が決まっている
+    - 描画の出力(draw.ts)は変わらず、visual.spec.ts のスナップショットが通る
+  notes: |
+    place-cards-on-canvas の前提。先にこちらを済ませると、カード化は枠の差し替えだけになる。
+
+- id: show-shared-view-controls
+  type: feature
+  title: 複数のビューアーにかかる操作の置き場所
+  version: null
+  priority: medium
+  problem: |
+    ビューアーの束ね方と、操作が効く範囲が一致していない。
+    - Zoom(app.zoom)は Spectrum と Phase の両方に効くが、Spectrum の見出しにだけある
+    - Legend(和音キー)は Spectrum と Phase の両方の色に効くが、Phase の下にだけある
+    - 左のパネルは Waveform と Table(時間の領域)、右のパネルは Spectrum と Phase(倍音の領域)を束ねるが、
+      その区分は画面のどこにも示されていない
+    操作を変えたとき、どのビューアーが変わるのかを画面から読めない。
+  goal:
+    - 時間の領域(Waveform / Table)と倍音の領域(Spectrum / Phase)の区分が、画面の構造から分かる
+    - Zoom と Legend は、効く全てのビューアーにまたがる位置にあるか、効く範囲が見た目で分かる
+    - Position のように全ビューアーに効く操作と、領域だけに効く操作の置き場所が区別されている
+  notes: |
+    place-cards-on-canvas ではビューアーがばらばらのカードになるので、この区分を「領域のカード」として
+    束ねるか、操作を各カードに複製するかを、そのときに決め直す。案はモックで示す。
+
+- id: register-view-and-canvas-terms
+  type: debt
+  title: ビューアーとキャンバスの用語の登録
+  version: null
+  priority: medium
+  problem: |
+    ビューアーの名前が場所ごとに違う。見出しは Waveform、コンポーネントは WaveView、描画関数は drawWave、
+    CLAUDE.md は「3D 俯瞰」、画面は Table と書く。ビューアー全体を指す総称(スコープ、アナライザー、ビュー)も
+    決まっていない。用語台帳に、ビューアーの語は1つもない。さらに、無限キャンバス(place-cards-on-canvas)を
+    「Canvas」と呼ぶと、描画に使う HTML の <canvas> 要素と識別子がぶつかる。
+  goal:
+    - ビューアーの総称と、4つのビューアーと Legend の名前が docs/lexicon/terms.csv に登録されている
+    - 見出し・コンポーネント・描画関数の名前が、台帳の名前に揃っている(表示の文言を変えるかは別に決める)
+    - 無限キャンバスと、カード、カメラ(パン・ズーム)の語が、<canvas> 要素とぶつからない識別子で登録されている
+  notes: |
+    CLAUDE.md §5「新概念は使う前に台帳へ登録」。place-cards-on-canvas の実装より先に済ませる。
+
+- id: place-cards-on-canvas
+  type: feature
+  title: 無限キャンバスのレイアウト
+  version: null
+  priority: medium
+  problem: |
+    画面は縦に固定された1列(ヘッダー → 操作の行 → Base と Chain → ビューアーの2列のグリッド)で、
+    利用者は配置を変えられない。長い式を書くと、ビューアーが画面の外に押し出され、式と波形を同時に
+    見られない。見たいビューアーだけを大きくすることもできない。
+  goal:
+    - Base と Chain、4つのビューアー、試聴の操作(Play / Note / Position / Frames)、書き出しが、それぞれカードになっている
+    - パン(空いた所のドラッグ、ホイール)とズーム(Ctrl+ホイール、ピンチ)で、キャンバスを動かせる
+    - カードを動かせ、大きさを変えられる。大きさを変えたカードの描画は追従する
+    - 全てのカードが収まる表示と、既定の配置に戻す操作がある
+    - ズームしても、ビューアーの描画がぼやけない(canvas の画素数がズームの倍率と devicePixelRatio に追従する)
+    - キャンバスの外に固定する UI(ヘッダー、SnippetModal、ThemeEditor)と、カードにする UI の線引きが決まっている
+    - パン・ズームを自作するか依存を足すかを決め、codifier に記事がある
+    - 既定の配置で、今の画面と同じ情報を、スクロールなしに1画面で見られる
+  notes: |
+    2026-12-31 に利用者が決めた方針。「Canvas ライク」は無限キャンバス(パン・ズームできる面にカードを
+    自由に置く)を指す。
+    採らなかった案:
+    - ノードグラフ(Base → 段 → Out を配線で描く): Chain は1列の順序で、分岐も合流もない。配線は情報を足さない
+    - 可動パネル(今のグリッドの並べ替えと開閉だけ): 式とビューアーを並べる自由が足りない
+    範囲の外:
+    - 同じビューアーを複数置く(例: Zoom の違う Spectrum を2つ)。カードの仕組みが固まってから再検討する
+    - 段ごとに別カードにする。まず Base と Chain を1枚のカードにする
+    - 配置の Undo
+    前提: unify-viewer-shell、register-view-and-canvas-terms。
+    CLAUDE.md §3 は重い依存を避ける。依存を足すなら、その理由を codifier の記事に書く。
+    ぶつかる項目: fit-small-screens(小さい画面ではキャンバスより1列の方が使いやすい)、
+    open-reference-dock(ドックを固定の UI にするか、カードにするか)。
+  links:
+    - docs/behavior-checklist.md
+
+- id: keep-canvas-layout
+  type: feature
+  title: キャンバスの配置の保存
+  version: null
+  priority: medium
+  problem: |
+    カードの位置と大きさ、パン・ズームの状態は、リロードすると既定に戻る。
+  goal:
+    - カードの位置・大きさとカメラ(パン・ズーム)が、リロードの前後で同じ
+    - 保存は data 層だけが行い、UI は保存の形式を知らない
+    - 配置を Preset と共有リンクに含めるかを決め、codifier に記事がある
+  notes: |
+    配置は作業の状態で、音の契約(Preset / Stage)ではない。混ぜると、共有リンクを開いた人の配置を
+    上書きする。既定の判断は「Preset に含めない」。
+    localStorage のキーは版を付けて分ける(既存の formulaLab.customThemes.v1 と同じ流儀)。
+
+- id: navigate-canvas-by-keyboard
+  type: feature
+  title: キャンバスのキーボード操作
+  version: null
+  priority: low
+  problem: |
+    パン・ズームとカードの移動がポインタだけだと、キーボードとスクリーンリーダーの利用者は、
+    画面外のカードに届かず、配置も変えられない。Chain の並べ替えはキーボードと読み上げに対応している
+    (reorder-chain)ので、キャンバスだけが後退する。Table の回転も、今はポインタだけで回せる。
+  goal:
+    - Tab でカードの間を移動すると、そのカードが表示の中に入る
+    - キーボードでパン・ズームとカードの移動ができ、Esc で移動を取り消せる
+    - カードの移動が、英語で読み上げられる
+    - Table の回転を、キーボードでもできる
+
+- id: skip-offscreen-redraws
+  type: debt
+  title: 表示の外のビューアーの再描画
+  version: null
+  priority: low
+  problem: |
+    今は4つのビューアーが、式・Position・テーマが変わるたびに必ず再描画する。キャンバスでは、表示の外の
+    カードや縮小して読めないカードも再描画し、パン・ズームのたびに全カードの再描画が重なる。
+  goal:
+    - 表示の外にあるカードのビューアーは再描画せず、表示に入ったときに最新の状態で描く
+    - パン・ズームの最中に、試聴の音が途切れない
+  notes: |
+    stop-preview-dropouts と同じく、主スレッドの負荷が試聴に響く。
+
+- id: update-tests-for-canvas
+  type: debt
+  title: キャンバス化に合わせたテストとチェックリスト
+  version: null
+  priority: medium
+  problem: |
+    テストとチェックリストが、今の固定のレイアウトを前提にしている。
+    - visual.spec.ts のスナップショットは、画面全体の配置を撮る
+    - theme.spec.ts は #wave の canvas を撮る
+    - behavior-checklist の項目 1 と 25 は、4つの canvas が並ぶ画面を前提にする
+    キャンバス化すると、これらは配置の変化だけで落ちるか、確かめる対象を失う。
+  goal:
+    - "e2e が使う id(#wave / #spec / #phasec / #table3d / #zoom / #legend など)が、カードの中でも残っている"
+    - visual.spec.ts は、既定の配置で撮り直したスナップショットを使う
+    - パン・ズーム、カードの移動と大きさの変更、配置の保存を、Playwright で確かめている
+    - behavior-checklist に、キャンバスの操作の項目がある
