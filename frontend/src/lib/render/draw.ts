@@ -235,19 +235,19 @@ export function drawTable(
 
 /**
  * Draws the output's phase per harmonic (`Wavetable.phases`: cycles in [-0.5, 0.5), NaN for a
- * harmonic too quiet to have one, which is left out). Returns the range info label.
+ * harmonic too quiet to have one, which is left out).
  */
 export function drawPhase(
   c: HTMLCanvasElement,
   phaseArr: Float32Array | null,
   showBins: number,
-): string {
+): void {
   const g = fitCanvas(c)
   const W = c.getBoundingClientRect().width
   const H = logicalH(c)
   clearToInset(c, g, W, H)
   const label = themeVar(c, '--canvas-label')
-  if (!phaseArr) return ''
+  if (!phaseArr) return
   const SHOW = showBins
   const lo = -0.5
   const hi = 0.5
@@ -296,5 +296,4 @@ export function drawPhase(
   g.textAlign = 'right'
   g.fillText(hi.toFixed(2) + ' cyc', W - 3, 11)
   g.fillText(lo.toFixed(2), W - 3, H - 16)
-  return `range ${lo.toFixed(2)}…${hi.toFixed(2)} cyc (1 cyc = 360°)`
 }
