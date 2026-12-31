@@ -4,8 +4,9 @@ name: Test
 # (Chromium only — see webkit-runs-locally in docs/codifier/articles.yaml) for the paths
 # that only break in a browser. Runs during PRs (and on main after merge).
 on:
+  # Every pull request, whatever its base: a PR stacked on another branch gets its
+  # checks on its head commit, and they still count when GitHub retargets it to main.
   pull_request:
-    branches: [main]
   push:
     branches: [main]
 
