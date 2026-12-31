@@ -15,6 +15,12 @@ import { makeR } from './rand'
 
 export { BINS, N }
 
+/**
+ * A harmonic whose magnitude is below this fraction of its frame's largest magnitude has no
+ * shown phase (NaN in `Wavetable.phases`): its phase is FFT round-off, not signal. 1e-3 = -60 dB.
+ */
+export const PHASE_MIN_REL_MAGNITUDE = 1e-3
+
 export interface GenerateOptions {
   seed: number
   frameCount: number
@@ -145,7 +151,6 @@ export function generate(src: string, chain: Stage[], opts: GenerateOptions): Wa
   }
 
   // ---- chain stages, in order ----
-  let phases: Float32Array[] | null = null
   for (const st of stages) {
     const RS = {
       rand: (s: number) => R.rand(s + 512 * (st.si + 1)),
@@ -243,25 +248,42 @@ export function generate(src: string, chain: Stage[], opts: GenerateOptions): Wa
       fft(re, im, true)
       bufs[f] = re
     }
-    if (st.type === 'phase') phases = values
   }
 
   // ---- out ----
   applyMode(bufs, opts.output?.out ?? DEFAULT_OUT, -1, 1)
 
-  // ---- display magnitude, from what comes out ----
-  const specs = bufs.map((buf) => {
+  // ---- display magnitude and phase, from what comes out ----
+  const specs: Float32Array[] = []
+  const phases: Float32Array[] = []
+  for (const buf of bufs) {
     const re = Float32Array.from(buf)
     const im = new Float32Array(N)
     fft(re, im, false)
     const mag = new Float32Array(BINS + 1)
-    for (let q = 1; q <= BINS; q++) mag[q] = (2 * Math.hypot(re[q], im[q])) / N
-    return mag
-  })
+    let peak = 0
+    for (let q = 1; q <= BINS; q++) {
+      mag[q] = (2 * Math.hypot(re[q], im[q])) / N
+      if (mag[q] > peak) peak = mag[q]
+    }
+    // Phase in cycles, sine basis (as the Phase stage), wrapped to [-0.5, 0.5).
+    const ph = new Float32Array(BINS + 1).fill(Number.NaN)
+    const floor = peak * PHASE_MIN_REL_MAGNITUDE
+    if (peak > 1e-9) {
+      for (let q = 1; q <= BINS; q++) {
+        if (mag[q] < floor) continue
+        const p = (Math.atan2(im[q], re[q]) + Math.PI / 2) / (2 * Math.PI)
+        const w = Math.fround(p - Math.floor(p + 0.5))
+        ph[q] = w >= 0.5 ? w - 1 : w // float32 rounding can land on +0.5
+      }
+    }
+    specs.push(mag)
+    phases.push(ph)
+  }
   return {
     table: bufs,
     spectra: specs,
-    phases: bufs.map((_, f) => (phases ? phases[f] : null)),
+    phases,
     isSpectral: spectral,
   }
 }
