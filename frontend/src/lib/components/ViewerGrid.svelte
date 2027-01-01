@@ -9,6 +9,7 @@
   import AmpMapView from './AmpMapView.svelte'
   import PhaseMapView from './PhaseMapView.svelte'
   import ContourView from './ContourView.svelte'
+  import IntervalView from './IntervalView.svelte'
   import PhaseView from './PhaseView.svelte'
   import PolarView from './PolarView.svelte'
   import SpectrumView from './SpectrumView.svelte'
@@ -27,6 +28,7 @@
     'waveform-stats': { title: 'Waveform Stats', view: StatsView },
     'waveform-polar': { title: 'Polar Waveform', view: PolarView },
     'spectral-contour': { title: 'Spectral Contour', view: ContourView },
+    'spectral-interval': { title: 'Spectral Interval', view: IntervalView },
   }
 
   const hidden = $derived(VIEWER_KINDS.filter((k) => !app.viewers.includes(k)))

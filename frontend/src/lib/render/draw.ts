@@ -4,6 +4,7 @@ import { N } from '$lib/logic/dsp/generate'
 import { frameRowCenter, phaseMapPixels } from '$lib/logic/phase-map'
 import type { WaveformStats } from '$lib/logic/dsp/stats'
 import { polarAngle, polarPath, polarZeroRadius } from '$lib/logic/polar'
+import { intervalOf } from '$lib/logic/dsp/interval'
 
 /**
  * Sizes the backing store to the canvas's CSS box times the device pixel ratio. The
@@ -172,6 +173,71 @@ export function drawSpec(
       g.fillText(String(q), (q - 0.5) * bw, H - 3)
     }
   }
+}
+
+/** Harmonics quieter than this, relative to the loudest shown, get no interval label. */
+const INTERVAL_MIN_REL = 1e-3
+/** The least distance in CSS pixels between two interval labels. */
+const INTERVAL_LABEL_GAP = 11
+/** Room above the tallest bar for a label written upward. */
+const INTERVAL_LABEL_ROOM = 30
+
+/**
+ * Draws the harmonic magnitudes as bars, like drawSpec, each with its interval above the
+ * fundamental written upward over it. When labels would overlap, the louder harmonic keeps
+ * its label.
+ */
+export function drawInterval(
+  c: HTMLCanvasElement,
+  mag: Float32Array | undefined,
+  showBins: number,
+): void {
+  const g = fitCanvas(c)
+  const W = c.getBoundingClientRect().width
+  const H = logicalH(c)
+  clearToInset(c, g, W, H)
+  if (!mag) return
+  const label = themeVar(c, '--canvas-label')
+  const SHOW = showBins
+  let mx = 0
+  for (let q = 1; q <= SHOW; q++) mx = Math.max(mx, Math.abs(mag[q]))
+  if (mx < 1e-9) mx = 1
+  const bw = W / SHOW
+  const lblStep = SHOW <= 64 ? 8 : SHOW <= 128 ? 16 : SHOW <= 256 ? 32 : 64
+  const tops = new Float32Array(SHOW + 1)
+  g.font = monoFont(c, 9)
+  for (let q = 1; q <= SHOW; q++) {
+    const v = Math.abs(mag[q]) / mx
+    const pc = chromaOf(q)
+    const h = v ** 0.7 * (H - 14 - INTERVAL_LABEL_ROOM)
+    tops[q] = H - 14 - h
+    g.fillStyle = chromaFill(c, hueOf(pc), isChordTone(pc))
+    g.fillRect((q - 1) * bw + (bw > 2 ? 1 : 0), H - 14 - h, Math.max(1, bw - (bw > 2 ? 2 : 0)), h)
+    if (q === 1 || q % lblStep === 0) {
+      g.fillStyle = label
+      g.textAlign = 'center'
+      g.fillText(String(q), (q - 0.5) * bw, H - 3)
+    }
+  }
+  // Loudest first, so a quiet harmonic never hides a loud one's label.
+  const order: number[] = []
+  for (let q = 1; q <= SHOW; q++) if (Math.abs(mag[q]) / mx >= INTERVAL_MIN_REL) order.push(q)
+  order.sort((a, b) => Math.abs(mag[b]) - Math.abs(mag[a]))
+  const placed: number[] = []
+  g.fillStyle = label
+  g.textAlign = 'left'
+  g.textBaseline = 'middle'
+  for (const q of order) {
+    const x = (q - 0.5) * bw
+    if (placed.some((p) => Math.abs(p - x) < INTERVAL_LABEL_GAP)) continue
+    placed.push(x)
+    g.save()
+    g.translate(x, tops[q] - 3)
+    g.rotate(-Math.PI / 2)
+    g.fillText(intervalOf(q).label, 0, 0)
+    g.restore()
+  }
+  g.textBaseline = 'alphabetic'
 }
 
 export interface TableCamera {
