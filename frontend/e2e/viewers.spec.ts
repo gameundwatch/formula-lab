@@ -43,32 +43,23 @@ test('the + Viewer button goes away once every kind is shown', async ({ page }) 
     (key) =>
       localStorage.setItem(
         key,
-        '["waveform-2d","waveform-3d","spectral-amp","spectral-phase","spectral-amp-map"]',
-      ),
-      localStorage.setItem(
-        key,
-        '["waveform-2d","waveform-3d","spectral-amp","spectral-phase","spectral-phase-map"]',
-      ),
-      localStorage.setItem(
-        key,
-        '["waveform-2d","waveform-3d","spectral-amp","spectral-phase","waveform-stats"]',
-      ),
-      localStorage.setItem(
-        key,
-        '["waveform-2d","waveform-3d","spectral-amp","spectral-phase","waveform-polar"]',
-      ),
-      localStorage.setItem(
-        key,
-        '["waveform-2d","waveform-3d","spectral-amp","spectral-phase","spectral-contour"]',
-      ),
-      localStorage.setItem(
-        key,
-        '["waveform-2d","waveform-3d","spectral-amp","spectral-phase","spectral-interval"]',
+        JSON.stringify([
+          'waveform-2d',
+          'waveform-3d',
+          'spectral-amp',
+          'spectral-phase',
+          'spectral-amp-map',
+          'spectral-phase-map',
+          'waveform-stats',
+          'waveform-polar',
+          'spectral-contour',
+          'spectral-interval',
+        ]),
       ),
     VIEWERS_KEY,
   )
   await page.goto('./')
-  await expect.poll(() => shown(page)).toHaveLength(5)
+  await expect.poll(() => shown(page)).toHaveLength(10)
   await expect(addButton(page)).toHaveCount(0)
 })
 

@@ -1,10 +1,10 @@
 import { CHORD_ENABLED, chromaOf, hueOf, isChordTone } from '$lib/logic/dsp/chroma'
 import { type ContourPoint, oddShare } from '$lib/logic/dsp/contour'
 import { N } from '$lib/logic/dsp/generate'
-import { frameRowCenter, phaseMapPixels } from '$lib/logic/phase-map'
-import type { WaveformStats } from '$lib/logic/dsp/stats'
-import { polarAngle, polarPath, polarZeroRadius } from '$lib/logic/polar'
 import { intervalOf } from '$lib/logic/dsp/interval'
+import type { WaveformStats } from '$lib/logic/dsp/stats'
+import { frameRowCenter, phaseMapPixels } from '$lib/logic/phase-map'
+import { polarAngle, polarPath, polarZeroRadius } from '$lib/logic/polar'
 
 /**
  * Sizes the backing store to the canvas's CSS box times the device pixel ratio. The
