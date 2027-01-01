@@ -626,6 +626,31 @@ canvas {
         hsl(360 var(--chroma-chord))
     );
 }
+/* Waveform Stats legend: one entry per line, with its value at the current frame */
+.stat-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-top: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+}
+.stat-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+.stat-legend output {
+    color: var(--text);
+}
+.stat-swatch {
+    width: 14px;
+    border-top: 2px solid var(--swatch);
+}
+.stat-swatch.dashed {
+    border-top-style: dashed;
+}
 .section-title {
     /* a block with room under it, like the panels' headings (.panel h2): 10px at 11px */
     display: block;

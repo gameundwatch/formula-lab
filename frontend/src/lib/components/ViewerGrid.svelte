@@ -10,6 +10,7 @@
   import PhaseMapView from './PhaseMapView.svelte'
   import PhaseView from './PhaseView.svelte'
   import SpectrumView from './SpectrumView.svelte'
+  import StatsView from './StatsView.svelte'
   import TableView from './TableView.svelte'
   import WaveView from './WaveView.svelte'
 
@@ -21,6 +22,7 @@
     'spectral-phase': { title: 'Spectral Phase', view: PhaseView },
     'spectral-amp-map': { title: 'Spectral Amp Map', view: AmpMapView },
     'spectral-phase-map': { title: 'Spectral Phase Map', view: PhaseMapView },
+    'waveform-stats': { title: 'Waveform Stats', view: StatsView },
   }
 
   const hidden = $derived(VIEWER_KINDS.filter((k) => !app.viewers.includes(k)))
