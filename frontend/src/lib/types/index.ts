@@ -168,3 +168,9 @@ export type ViewerKind =
   | 'spectral-amp'
   | 'spectral-phase'
   | 'waveform-polar'
+export type ViewerKind =
+  | 'waveform-2d'
+  | 'waveform-3d'
+  | 'spectral-amp'
+  | 'spectral-phase'
+  | 'spectral-contour'

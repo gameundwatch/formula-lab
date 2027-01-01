@@ -8,6 +8,7 @@
   import * as Card from '$lib/components/ui/card'
   import AmpMapView from './AmpMapView.svelte'
   import PhaseMapView from './PhaseMapView.svelte'
+  import ContourView from './ContourView.svelte'
   import PhaseView from './PhaseView.svelte'
   import PolarView from './PolarView.svelte'
   import SpectrumView from './SpectrumView.svelte'
@@ -25,6 +26,7 @@
     'spectral-phase-map': { title: 'Spectral Phase Map', view: PhaseMapView },
     'waveform-stats': { title: 'Waveform Stats', view: StatsView },
     'waveform-polar': { title: 'Polar Waveform', view: PolarView },
+    'spectral-contour': { title: 'Spectral Contour', view: ContourView },
   }
 
   const hidden = $derived(VIEWER_KINDS.filter((k) => !app.viewers.includes(k)))

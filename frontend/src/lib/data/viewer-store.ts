@@ -12,6 +12,7 @@ export const VIEWER_KINDS: readonly ViewerKind[] = [
   'spectral-phase-map',
   'waveform-stats',
   'waveform-polar',
+  'spectral-contour',
 ]
 
 /** The viewers shown before the user changes anything: the whole table at a glance. */
