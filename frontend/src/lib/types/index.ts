@@ -144,4 +144,14 @@ export type CompiledFn = (
  * viewer on screen. The list shown and its order are kept per browser, never in a
  * preset.
  */
-export type ViewerKind = 'waveform-2d' | 'waveform-3d' | 'spectral-amp' | 'spectral-phase'
+export type ViewerKind =
+  | 'waveform-2d'
+  | 'waveform-3d'
+  | 'spectral-amp'
+  | 'spectral-phase'
+  | 'spectral-amp-map'
+  | 'spectral-phase-map'
+  | 'waveform-stats'
+  | 'waveform-polar'
+  | 'spectral-contour'
+  | 'spectral-interval'

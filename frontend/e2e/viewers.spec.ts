@@ -20,8 +20,14 @@ test('viewers are added and removed, and the list survives a reload', async ({ p
     '2D Waveform',
     'Spectral Amp',
     'Spectral Phase',
+    'Spectral Amp Map',
+    'Spectral Phase Map',
+    'Waveform Stats',
+    'Polar Waveform',
+    'Spectral Contour',
+    'Spectral Interval',
   ])
-  await menu.getByRole('menuitem', { name: 'Spectral Amp' }).click()
+  await menu.getByRole('menuitem', { name: 'Spectral Amp', exact: true }).click()
   await expect(menu).toHaveCount(0)
   // an added viewer goes to the end
   await expect.poll(() => shown(page)).toEqual(['waveform-3d', 'spectral-amp'])
@@ -35,11 +41,25 @@ test('viewers are added and removed, and the list survives a reload', async ({ p
 test('the + Viewer button goes away once every kind is shown', async ({ page }) => {
   await page.addInitScript(
     (key) =>
-      localStorage.setItem(key, '["waveform-2d","waveform-3d","spectral-amp","spectral-phase"]'),
+      localStorage.setItem(
+        key,
+        JSON.stringify([
+          'waveform-2d',
+          'waveform-3d',
+          'spectral-amp',
+          'spectral-phase',
+          'spectral-amp-map',
+          'spectral-phase-map',
+          'waveform-stats',
+          'waveform-polar',
+          'spectral-contour',
+          'spectral-interval',
+        ]),
+      ),
     VIEWERS_KEY,
   )
   await page.goto('./')
-  await expect.poll(() => shown(page)).toHaveLength(4)
+  await expect.poll(() => shown(page)).toHaveLength(10)
   await expect(addButton(page)).toHaveCount(0)
 })
 
