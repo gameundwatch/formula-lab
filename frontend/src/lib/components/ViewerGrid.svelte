@@ -7,6 +7,7 @@
   import { Button } from '$lib/components/ui/button'
   import * as Card from '$lib/components/ui/card'
   import AmpMapView from './AmpMapView.svelte'
+  import PhaseMapView from './PhaseMapView.svelte'
   import PhaseView from './PhaseView.svelte'
   import SpectrumView from './SpectrumView.svelte'
   import TableView from './TableView.svelte'
@@ -19,6 +20,7 @@
     'spectral-amp': { title: 'Spectral Amp', view: SpectrumView },
     'spectral-phase': { title: 'Spectral Phase', view: PhaseView },
     'spectral-amp-map': { title: 'Spectral Amp Map', view: AmpMapView },
+    'spectral-phase-map': { title: 'Spectral Phase Map', view: PhaseMapView },
   }
 
   const hidden = $derived(VIEWER_KINDS.filter((k) => !app.viewers.includes(k)))

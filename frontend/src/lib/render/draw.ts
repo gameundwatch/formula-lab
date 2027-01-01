@@ -1,5 +1,6 @@
 import { CHORD_ENABLED, chromaOf, hueOf, isChordTone } from '$lib/logic/dsp/chroma'
 import { N } from '$lib/logic/dsp/generate'
+import { frameRowCenter, phaseMapPixels } from '$lib/logic/phase-map'
 
 /**
  * Sizes the backing store to the canvas's CSS box times the device pixel ratio. The
@@ -407,5 +408,56 @@ export function drawAmpMap(c: HTMLCanvasElement, levels: Float32Array[], selFram
         lg.fillText(text, fits ? x : W - 2, H - 3)
       }
     }
+  }
+}
+
+/**
+ * Draws the phase of every frame at once: harmonics 1..showBins across, frames down
+ * (frame 0 at the top), each cell coloured by its phase on a closed hue wheel. A harmonic
+ * with no phase (NaN) is left as the well. The current frame is marked by a line parallel
+ * to the harmonic axis, in the colour the 3D Waveform marks it with.
+ */
+export function drawPhaseMap(
+  c: HTMLCanvasElement,
+  phases: readonly Float32Array[],
+  selFrame: number,
+  showBins: number,
+): void {
+  const g = fitCanvas(c)
+  const W = c.getBoundingClientRect().width
+  const H = logicalH(c)
+  clearToInset(c, g, W, H)
+  if (!phases.length) return
+  const SHOW = showBins
+  const mapH = H - 14
+  // The chord-tone saturation and lightness ("S% L%"), so the map follows the theme.
+  const [sat, light] = themeVar(c, '--chroma-chord')
+    .split(/\s+/)
+    .map((v) => parseFloat(v) / 100)
+  const px = phaseMapPixels(phases, SHOW, sat || 0.7, light || 0.55)
+  const img = new OffscreenCanvas(SHOW, phases.length)
+  const ig = img.getContext('2d') as OffscreenCanvasRenderingContext2D
+  ig.putImageData(new ImageData(px, SHOW, phases.length), 0, 0)
+  g.imageSmoothingEnabled = false
+  g.drawImage(img, 0, 0, W, mapH)
+
+  const y = frameRowCenter(selFrame, phases.length, mapH)
+  g.strokeStyle = themeVar(c, '--frame-sel')
+  g.shadowColor = themeVar(c, '--frame-sel-glow')
+  g.shadowBlur = 6
+  g.lineWidth = 1.5
+  g.beginPath()
+  g.moveTo(0, y)
+  g.lineTo(W, y)
+  g.stroke()
+  g.shadowBlur = 0
+
+  const bw = W / SHOW
+  const lblStep = SHOW <= 64 ? 8 : SHOW <= 128 ? 16 : SHOW <= 256 ? 32 : 64
+  g.fillStyle = themeVar(c, '--canvas-label')
+  g.font = monoFont(c, 9)
+  g.textAlign = 'center'
+  for (let q = 1; q <= SHOW; q++) {
+    if (q === 1 || q % lblStep === 0) g.fillText(String(q), (q - 0.5) * bw, H - 3)
   }
 }

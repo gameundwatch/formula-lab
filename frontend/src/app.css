@@ -601,6 +601,31 @@ canvas {
     margin-top: 10px;
     align-items: center;
 }
+/* the phase colours of the Spectral Phase Map: -0.5 cycles at the left, 0.5 at the right */
+.phase-key {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--canvas-label);
+}
+.phase-key-bar {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(
+        to right,
+        hsl(0 var(--chroma-chord)),
+        hsl(60 var(--chroma-chord)),
+        hsl(120 var(--chroma-chord)),
+        hsl(180 var(--chroma-chord)),
+        hsl(240 var(--chroma-chord)),
+        hsl(300 var(--chroma-chord)),
+        hsl(360 var(--chroma-chord))
+    );
+}
 .section-title {
     /* a block with room under it, like the panels' headings (.panel h2): 10px at 11px */
     display: block;

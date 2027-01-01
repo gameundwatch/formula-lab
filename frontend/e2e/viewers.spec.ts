@@ -21,6 +21,7 @@ test('viewers are added and removed, and the list survives a reload', async ({ p
     'Spectral Amp',
     'Spectral Phase',
     'Spectral Amp Map',
+    'Spectral Phase Map',
   ])
   await menu.getByRole('menuitem', { name: 'Spectral Amp', exact: true }).click()
   await expect(menu).toHaveCount(0)
@@ -39,6 +40,10 @@ test('the + Viewer button goes away once every kind is shown', async ({ page }) 
       localStorage.setItem(
         key,
         '["waveform-2d","waveform-3d","spectral-amp","spectral-phase","spectral-amp-map"]',
+      ),
+      localStorage.setItem(
+        key,
+        '["waveform-2d","waveform-3d","spectral-amp","spectral-phase","spectral-phase-map"]',
       ),
     VIEWERS_KEY,
   )
